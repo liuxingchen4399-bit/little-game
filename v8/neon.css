@@ -68,7 +68,7 @@
 #supply8{background:#03121df5}
 #supply8.warn8{background:#312215fa}
 #buff8{bottom:clamp(104px,16%,160px)}
-#toast6{top:16%}
+#toast6{top:138px}
 #toast6 span{animation:stat8 .4s ease-out}
 @keyframes stat8{from{opacity:.25;transform:translateX(-12px)}}
 @media(max-width:900px){
@@ -104,9 +104,19 @@
  .menu4 .answer5{padding:9px 12px;text-align:left}
  .menu4 .answer5 p{margin:3px 0 0;font-size:14px}
 }
-#quest8{position:absolute;left:20px;top:222px;max-width:25vw;background:linear-gradient(105deg,#041a2af0,#0c2136d9);border-left:3px solid #ffd878;padding:6px 10px;font-size:12px;line-height:1.5;color:#e7f6ff;pointer-events:none;box-shadow:inset 0 1px #ffdf8a33;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
-#quest8 b{color:#ffe285;font-size:12px;display:block}
-#quest8 small{display:block;color:#85ecff;font-size:11px;letter-spacing:0;margin-top:2px}
+#quest8{position:absolute;left:50%;top:74px;transform:translateX(-50%);min-width:min(360px,78vw);max-width:min(540px,84vw);background:linear-gradient(105deg,#041a2af5,#11263be8);border:1px solid #ffd87888;border-left:4px solid #ffd878;padding:7px 14px;font-size:13px;line-height:1.4;color:#eef9ff;pointer-events:auto;cursor:pointer;text-align:left;box-shadow:0 4px 18px #00000066,inset 0 1px #ffdf8a44;clip-path:polygon(0 0,97% 0,100% 24%,100% 100%,0 100%);z-index:4}
+#quest8 b{color:#ffe285;font-size:13px;display:block}
+#quest8 span{display:block;color:#a9ebff;font-size:12px;margin-top:1px}
+#quest8.hotQuest8{border-color:#ff7852;border-left-color:#ff5c38;background:linear-gradient(105deg,#2d1018f5,#161b30ee);animation:pulse8 1.2s ease-in-out infinite}
+#quest8.hotQuest8 b{color:#ffd878}
+#hud:has(#toast6:not([hidden])) #zone8{display:none!important}
+#zone8{position:absolute;left:50%;top:134px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#041524f0 16%,#041524f0 84%,transparent);border-top:2px solid var(--zt,#45faff);border-bottom:1px solid var(--zt,#45faff);padding:6px 28px;text-align:center;pointer-events:none;z-index:3;animation:enter8 .3s ease-out}
+#zone8 b{display:block;color:var(--zt,#45faff);font-size:16px;letter-spacing:1px}
+#zone8 span{display:block;color:#d6f1ff;font-size:12px}
+#buff8 span.goldBuff8{--tone:#ffdc76;color:#ffe68a;border-color:#ffdc76;background:#2e1d0ef0}
+.actions button.readyBtn8{border-color:#68ffdf;box-shadow:inset 0 -3px 16px #45faff33}
+#pulse8.readyBtn8{border-color:#ffdc76;color:#fff4b8;box-shadow:inset 0 -3px 18px #ffd85940}
+#boardBtn8{display:none}
 .hrMeta8{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 10px}
 .hrMeta8 span{background:#071b2d;border-left:3px solid #55eeff;padding:8px 12px;font-size:13px;color:#cde8f5;text-align:left}
 .hrMeta8 b{color:#78f6ff;margin-right:8px}
@@ -141,9 +151,26 @@
 .mobSub8{background:#061522;padding:8px 10px;font-size:12px;line-height:1.7;color:#c0d8e8;border-left:2px solid #55e7ff}
 .mobSub8 b{color:#fff}
 @media(max-width:780px),(max-height:550px){
- #quest8{left:5px;top:184px;max-width:46vw;padding:4px 6px;font-size:10px;line-height:1.35}
- #quest8 b,#quest8 small{font-size:10px}
- #hud:has(#toast6:not([hidden])) #quest8{opacity:.18}
+ #boardBtn8{display:inline-block}
+ #tabBtn8,#restock,#goal6{display:none!important}
+ #stats{max-width:56vw;font-size:11px;padding:5px 7px}
+ #radar{top:44px!important;right:6px!important;width:70px!important;height:70px!important}
+ #rank4{top:48px!important;left:6px!important;font-size:10px!important;max-width:34vw!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #cash5{top:65px!important;left:6px!important;font-size:10px!important;max-width:34vw!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #dispatch{top:83px!important;left:6px!important;padding:0;font-size:9px;opacity:.9}
+ #clock{top:48px!important;left:57%!important;font-size:13px!important;white-space:nowrap}
+ #quest8{left:50%;top:118px;transform:translateX(-50%);min-width:0;width:92vw;max-width:92vw;padding:6px 10px;font-size:12px;line-height:1.35}
+ #quest8 b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #quest8 span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #zone8{top:174px;padding:5px 16px;width:86vw}
+ #zone8 b{font-size:14px}
+ #zone8 span{font-size:11px}
+ #toast6{top:176px!important;width:86vw!important;max-width:86vw!important}
+ #hud .actions{left:auto;right:8px;width:auto;bottom:12px;gap:6px;justify-content:flex-end}
+ #hud .actions button{flex:none;min-width:66px;max-width:84px;min-height:48px;padding:10px 5px;font-size:12px;border-width:2px;touch-action:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #supply8{right:8px;bottom:68px;max-width:54vw;padding:5px 8px}
+ #hud #gear{bottom:12px;left:6px;width:30vw;max-width:116px;max-height:52px;font-size:9.5px;line-height:1.3}
+ #buff8{bottom:70px;left:6px;max-width:36vw}
  .hrGrid8,.hrGrid8.two8,.mobGrid8,.affixGrid8{grid-template-columns:1fr}
  .hrOpt8{padding:10px}
  .hrOpt8 b{font-size:16px}

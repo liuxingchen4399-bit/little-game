@@ -1,4 +1,4 @@
-const areas=['坂田运营区','华强北','义乌商贸城','盐田港','平台总部','美国海外仓','洛杉矶','培训大厦','暗网交易区'];
+const areas=['坂田运营区','华强北','义乌商贸城','盐田港','洛杉矶海外仓','平台总部 · 暗网'];
 const facilities=['瑞幸咖啡站','便利店','华强北改装铺','盐田集装箱','产业园','海外仓','招聘市场','竞品总部','供应链展会','客服中心','卖家交流群','拍卖行','湾区售楼处'];
 const towns=['恢复 40 健康，冲刺加速','获得 2 层护盾','攻击 +12%','开箱盘点','接受蓝海悬赏','领取 45 件库存','招聘一名员工','击败竞对抢排名','采购成本 −8%','清除异常，风险 −20','查看同行情报','花 $240 竞拍增益','净利 $3000 解锁金冠'];
 const colors4=[cyan,purple,red,yellow,green,'#ff812c','#ff73dc'];
@@ -32,8 +32,16 @@ function map4(){
  paintMap4($('large4'),true)
 }
 function paintMap4(el,big=false){
- let ctx=el.getContext('2d'),w=el.width,r=w/2,range=big?Math.max(1200,...v.points.map(o=>dist(p,o)+70)):640;
- ctx.fillStyle='#00121feb';ctx.fillRect(0,0,w,w);ctx.strokeStyle='#38cddd55';
+ let ctx=el.getContext('2d'),w=el.width,r=w/2,range=big?Math.max(1200,...v.points.map(o=>dist(p,o)+70)):760;
+ ctx.fillStyle='#00121feb';ctx.fillRect(0,0,w,w);
+ // Subtle biome zone tinting on radar
+ for(let gx=-1;gx<=1;gx++)for(let gy=-1;gy<=1;gy++){
+  let bx=Math.round(p.x/1400)+gx,by=Math.round(p.y/1100)+gy,zi=zoneIndex8(bx,by)
+  let rx=r+(bx*1400-700-p.x)*r/range,ry=r+(by*1100-550-p.y)*r/range,rw=1400*r/range,rh=1100*r/range
+  ctx.fillStyle=biomeColors8[zi]+'1a';ctx.fillRect(rx,ry,rw,rh)
+  ctx.strokeStyle=biomeColors8[zi]+'44';ctx.lineWidth=1;ctx.strokeRect(rx,ry,rw,rh)
+ }
+ ctx.strokeStyle='#38cddd55';
  for(let i=1;i<=4;i++){ctx.beginPath();ctx.arc(r,r,r*i/4,0,tau);ctx.stroke()}
  for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(r,r);ctx.lineTo(r+r*cos(i*tau/8),r+r*sin(i*tau/8));ctx.stroke()}
  ctx.beginPath();ctx.moveTo(r,r);ctx.arc(r,r,r,s.t*2,s.t*2+.55);ctx.fillStyle='#1fd9ed2c';ctx.fill();
@@ -43,6 +51,8 @@ function paintMap4(el,big=false){
  if(o===v.target)ctx.strokeRect(x-13,y-13,26,26);hits.push({x,y,o})
  }
  for(let e of s.foes)if(e.rival||e.boss)marker(e,'☠',red,22);
+ if(v.stage1Zone8&&v.qStage8===0)marker(v.stage1Zone8,'★',yellow,24);
+ if(v.hotspot8)marker(v.hotspot8,v.hotspot8.kind==='pit'?'⚡':'🚢',v.hotspot8.kind==='pit'?'#ff6644':'#55ffbb',24);
  if(office.ship)marker({x:p.x+Math.min(W*.4,280)*clamp((office.ship.eta-s.t)/office.ship.t,0,1),y:p.y-126},'▣',cyan,19);
  if(office.task)marker(office.task,'!',yellow,22);
  for(let o of v.points)marker(o,pin7(o)[0],pin7(o)[1],big?26:21);
@@ -50,9 +60,6 @@ function paintMap4(el,big=false){
  el.onclick=e=>{if(s.boss)return notice("决战中 · 雷达导航暂停");let a=el.getBoundingClientRect(),x=(e.clientX-a.left)*w/a.width,y=(e.clientY-a.top)*w/a.height;let q=hits.filter(h=>v.points.includes(h.o)).sort((a,b)=>dist(a,{x,y})-dist(b,{x,y}))[0];if(q&&dist(q,{x,y})<22)navigate4(v.points.indexOf(q.o));else map4()}
 }
 function explore4(){if(v.disaster>s.t){c.save();c.strokeStyle=red;c.lineWidth=20;c.globalAlpha=.55+.4*sin(s.t*28);c.strokeRect(p.x-W/2,p.y-H/2,W,H);c.restore()}
- let i=v.zone;
- c.save();c.globalAlpha=.11;rect(p.x-W/2,p.y-H/2,W,H,colors4[i%7]);c.restore();
- let sx=Math.round(p.x/680)*680,sy=Math.round(p.y/570)*570;txt('SECTOR 0'+(i+1)+' // '+areas[i],sx,sy+146,'#95e8fb78',22);
  if(v.radar>s.t)ring(p.x,p.y,680*(1.2+s.t-v.radar),cyan,4);
  if(s.boss)return;
  for(let o of v.points){

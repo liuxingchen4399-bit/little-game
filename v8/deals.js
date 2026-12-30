@@ -56,7 +56,7 @@ function holiday4(){
  switch(i){case 0:u4('会员日',12);wave(120);break;case 1:s.boost=12;break;case 2:wave(90,2);break;case 3:wave(120,4);break;case 4:cargo(60);break;case 5:wave(80,6);break;case 6:u4('停产',10);break;case 7:s.barrage=true;wave(60,7)}
 }
 function tick4(dt){
- v.zone=((Math.round(p.x/680)+Math.round(p.y/570)*3)%9+9)%9;
+ v.zone=zoneAt8(p.x,p.y);
  let t=s.t;
  if(v.alarm<t)$('flash4').textContent='';
  if(v.thief&&t-v.thief.born>=8){if(v.thief.hp>0)ticket6("追击超时","对方已注销公司",-1);v.thief.hp=0;v.thief=null}
@@ -67,7 +67,7 @@ function tick4(dt){
  boost4();if(state!=='play'||s.boss)return;
  if(v.risk>=100&&!paying5()){v.risk=100;begin4(6);return}
  if(!paying5()&&t>v.festival)holiday4();
- v.points=v.points.filter(o=>o.type===0&&o.n===6?dist(o,p)<1100:dist(o,p)<1900||o===v.target);
+ v.points=v.points.filter(o=>o.type===0&&o.n===6?dist(o,p)<1100:o.type===3||dist(o,p)<2200||o===v.target);
  for(let i=0;i<7;i++)if((i!==3||v.cycle<6)&&!v.points.some(o=>o.type===i&&!o.review)){
  if(i===2&&v.dark>t)continue;point4(i,rand(tau),540+rand(320),i===3?v.cycle:0)
  }
