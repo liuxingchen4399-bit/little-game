@@ -1,0 +1,6 @@
+const fs=require('fs');
+process.chdir(__dirname);
+const read=x=>fs.readFileSync(x,'utf8');
+let html=read('index.html').replace('<link rel="stylesheet" href="neon.css">',()=>'<style>'+read('neon.css')+'</style>').replace(/<script src="(.+?\.js)"><\/script>/g,(_,file)=>'<script>'+read(file)+'</script>');
+for(let name of ['../hangar.png','arena.png','units.png','bugs.png','faces.png','gear.png','heroes.png','boss.png'])html=html.replace(name,()=> 'data:image/png;base64,'+fs.readFileSync(name==='arena.png'?'../arena.png':name).toString('base64'));
+fs.writeFileSync('play.html',html)
