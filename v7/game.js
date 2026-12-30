@@ -21,7 +21,7 @@ function home(){
 }
 function init(){if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume();mix7()}
 function sound(){init();enabled=!enabled;mix7();if(!enabled)window.speechSynthesis?.cancel();$('audio').textContent='音效 '+(enabled?'ON':'OFF');beep(660)}
-function beep(f,d){if(ready7('ui',.24))play7(f<150?'impactMetal_heavy':f>600?'confirmation':'metalLatch',.11,.94,0,0,'alerts')}
+function beep(f,d){uiSound7(f)}
 function show(mode,title,html,tag='BANTIAN　//　2077'){
  state=mode;keys={};stick=null;$('overlay').hidden=false;$('overlay').innerHTML='<section><small><em>'+tag+'</em></small><h2>'+title+'</h2>'+html+'</section>';$('overlay').scrollTop=0
 }
@@ -33,7 +33,7 @@ function start(){if(!ready){Promise.all([unit.decode(),bug.decode(),heroes.decod
 }
 const has=i=>+s.perks.has(i),tool=i=>s.tool[i]*(id===2?1.3:1),link=i=>!!(s.tool[pairs[i][0]]&&s.tool[pairs[i][1]]),evolved=i=>s.gun[i]>=4&&(i!==1||tool(1)),maxhp=()=>Math.max(50,base6()-20*has(20)-(v?.reduce||0)),profit=()=>s.sales-6*s.orders-s.cost-s.ads-office.bill;
 function notice(str,t=2){$('note').classList.toggle('bossMsg',!!s.boss);$('note').textContent=str;s.msg=t}
-function dash(){if(state!=='play'||s.dash>0)return;s.dash=own6(4)?2:2.2;if(own6(6)){boom(p,140);for(let e of s.foes.slice())if(dist(p,e)<135)damage(e,95,cyan)};s.inv=.38;v.decoy=tool(7)?s.t+tool(7):0;s.rush=.16*(1+.3*!!tool(6)+.3*active("咖啡"));play7('swish',.32,.85,p.dx*.5)}
+function dash(){if(state!=='play'||s.dash>0)return;s.dash=own6(4)?2:2.2;if(own6(6)){boom(p,140);for(let e of s.foes.slice())if(dist(p,e)<135)damage(e,95,cyan)};s.inv=.38;v.decoy=tool(7)?s.t+tool(7):0;s.rush=.16*(1+.3*!!tool(6)+.3*active("咖啡"));dashSound7(p.dx*.5)}
 function ult(){if(state==="play"&&s.ult<=0)office.lastUlt=s.t;supernova()}
 function upgrade(){
  s.xp=Math.min(40,s.xp-s.need);let h=maxhp();s.lv++;p.hp+=maxhp()-h;s.need=Math.min(310,38+s.lv*6);s.readyAt=s.t+10;promote5();offer4()
@@ -55,8 +55,8 @@ function burst(o,col,n=9){for(let i=0;i<n;i++){let a=rand(tau),v=40+rand(220);s.
 function label(o,str,col){s.fx.push({x:o.x,y:o.y-14,vx:0,vy:-52,t:.72,str,col})}
 function beam(o,b,col,width){s.fx.push({x:o.x,y:o.y,bx:b.x,by:b.y,t:.16,col,width})}
 function hurt(n){
- if(paying5()||s.inv>0||v.decoy>s.t||state!=='play')return;s.inv=duel5()?1.32:fast?1.03:.92;if(s.shield){s.shield--;play7("forceField",.24,1.25);return}
- v.cause=duel5()?(v.collect7?'坂田银行 · 追债人':guards[s.boss.side]):s.boss?bosses[s.stage]:"同行围攻";p.hp-=n*(1-.15*has(41)-.35*has(10));s.combo=0;s.shake=7;play7("impactMetal_heavy",.32,.74);burst(p,red);
+ if(paying5()||s.inv>0||v.decoy>s.t||state!=='play')return;s.inv=duel5()?1.32:fast?1.03:.92;if(s.shield){s.shield--;shieldSound7();return}
+ v.cause=duel5()?(v.collect7?'坂田银行 · 追债人':guards[s.boss.side]):s.boss?bosses[s.stage]:"同行围攻";p.hp-=n*(1-.15*has(41)-.35*has(10));s.combo=0;s.shake=7;hurtSound7();burst(p,red);
  if(p.hp<maxhp()*.22&&v.staff.includes(2)&&s.t>=(v.undo7||0)){v.undo7=s.t+60;p.hp=Math.min(maxhp(),p.hp+65);s.shots=s.shots.filter(b=>!b.enemy);notice("Ctrl+Z · 撤回伤害 +65")}revive4();if(p.hp<=0){if(tool(4)&&s.save<=0){Object.assign(p,s.history[0]||{hp:50});s.save=75-tool(4)*14;p.hp=Math.max(p.hp,30);notice('Keepa // 回溯成功');s.inv=2}else if(s.revive){s.revive--;if(has(37)){s.course=true;notice("不卖货了，改卖课！")}p.hp=has(70)?80:50;notice('前运营已背锅')}else finish(false)}
 }
 function damage(e,n,col){
@@ -81,12 +81,12 @@ function fight(dt){
  if(active("停火")&&i===id)continue;let free=duel5()||paying5()||s.power>0&&id===0,cost=[2,3,2,3,0,0,0,0,0][i]*(id===1?.2:1)*(free?0:1)*(s.old>s.t?.2:1)*(1-.2*has(4)+.35*has(9)-.15*has(26)-.1*tool(5))*(link(3)?.75:1);
  cost*=v.ads*(active("会员日")?1.4:1);cost*=active("免费")?0:active("狂热8")?5:1;cost*=id===0?.75:1;cost*=.32;if(cost>0&&s.money-cost<(id===0?-180:0))continue;s.money-=cost;s.ads+=cost;
  let evoOn=i<6&&evolved(i),n=[9,58,16,38,23,10,10,28,35][i]*(1+(l-1)*.46)*(evoOn?1.6:1),col=[yellow,cyan,purple,'#ff853a',green,cyan,purple,green,cyan][i],aim=(i===3||tool(5)&&near.d>110)?targets.find(e=>e.boss||e.k===5)||near:near,a=angle(p,aim);
- if(i===id)fx6(id,aim);else if(i<6&&ready7("extra"+i,[.45,.5,.6,1,.82,.45][i]))play7(["sfx_wpn_cannon","knifeSlice","laserSmall","thrusterFire","forceField","phaseJump"][i],.082,.92,(aim.x-p.x)/580,0,"effects",.35);s.cd[i]=[.115,.32,.28,1.64,.23,.38,.9,.5,1.6][i]/((free?2.5:1)*(1+has(19)+.3*has(35))*(id===0?1+Math.min(.45,s.ads/1600):1));
+ if(i===id)fx6(id,aim);else if(i<6)extraWeapon7(i,aim);s.cd[i]=[.115,.32,.28,1.64,.23,.38,.9,.5,1.6][i]/((free?2.5:1)*(1+has(19)+.3*has(35))*(id===0?1+Math.min(.45,s.ads/1600):1));
  s.cd[i]/=1+v.cool;if(i===5&&v.cycle)s.cd[i]*=.78;if(i===5&&v.rank<=50000)s.cd[i]/=v.rank===1?4:1.2;if(active("机械狗"))s.cd[i]*=2;if(i===0){for(let j=-3-2*evoOn;j<=3+2*evoOn;j++)shot({x:p.x+Math.sign(j)*43,y:p.y+4},a+j*.22,n*1.55,"#ffb523");}
  else if(i===1||i===8){
  let end={x:p.x+cos(a)*1250,y:p.y+sin(a)*1250};beam(p,end,col,evoOn?22:10);
  for(let e of targets){let b=angle(p,e)-a;if(cos(b)>0&&Math.abs(sin(b)*e.d)<e.r+38+35*evoOn)damage(e,n*(1+tool(1)*.14),col)}
- if(evoOn)beam(aim,{x:aim.x,y:aim.y-900},yellow,26);beep(850,.22,'triangle',.08,85)
+ if(evoOn)beam(aim,{x:aim.x,y:aim.y-900},yellow,26)
  }else if(i===4){for(let e of targets)if(e.d<110)damage(e,n,col);s.shots=s.shots.filter(b=>!b.enemy||dist(p,b)>104||Math.random()>.65)}
  else if(i===2||i===6||i===7){for(let j=0;j<(i===2?l+5+2*evoOn:1);j++){let o=drone(i,j),b=targets[j%Math.min(targets.length,12)];beam(o,b,col,3);damage(b,n,col)}}
  else for(let j=0;j<(evoOn?4:1);j++)shot(p,a+j*1.5,n,col,false,i===3?aim:null)

@@ -130,8 +130,7 @@ function pulse7(){
   if(i===14)s.surge=3
   if(i===15)cargo(30)
   if(i===16)s.money+=400
-  let sound=['lowFrequency_explosion','knifeSlice','glitch','thrusterFire','phaseJump','metalLatch','handleCoins','forceField'][i-10]
-  play7(sound,.26,.85)
+  mythSound7(i-10)
   if(i===10){boom(p,540,0,.75);s.shake=10;for(let e of foes.slice(0,6))boom(e,112,0,.6,true)}
   if(i===11)for(let j=0;j<12;j++){let a=s.t+j*tau/12;beam({x:p.x-78*cos(a),y:p.y-78*sin(a)},{x:p.x+540*cos(a),y:p.y+540*sin(a)},cyan,6)}
   if(i===12){s.gridUntil=s.t+1.8;boom(p,420,2,.8)}
@@ -162,7 +161,7 @@ function hit7(e,n){
   if(e.mods7.includes(4)&&cos(angle(e,p)-e.facing7)>.25)n*=.36
  }
  if(!e.boss&&!e.fixed&&n>80){e.x-=cos(e.a)*4;e.y-=sin(e.a)*4}
- if(ready7('impact',.17))play7(e.unit||e.boss?'impactMetal_heavy':'impactMetal_light',.115/(1+dist(e,p)/330),.82,(e.x-p.x)/460)
+ hitSound7(e)
  return n
 }
 function revive7(e){
@@ -171,8 +170,7 @@ function revive7(e){
 }
 function break7(e){
  if(e.unit||e.boss||e.mods7){
-  burst(e,yellow,19);play7('explosionCrunch',.26,.81,(e.x-p.x)/440);v.slow=s.t+.14
-  if(e.boss){voice7('war_target_destroyed');duck7(.5)}
+  burst(e,yellow,19);explodeSound7(e);v.slow=s.t+.14
  }
  if(e.unit&&s.boss&&e.fixed){
   let b=s.boss;b.breach=s.t+1.35;b.next6+=.6
@@ -228,7 +226,7 @@ function empire7(dt){
   e.shield7=e.mods7.includes(0)?6:0;e.facing7=angle(e,p)
   e.r=e.mods7.includes(7)?42:25;e.hp=e.max=(e.r===42?950:490)*(1+s.lv*.1)
   if(e.mods7.includes(6)&&!v.staff.includes(3)){e.lock7=Math.min(200,Math.max(0,s.money));s.money-=e.lock7;notice('TRO 精英 · 击破解冻 '+cash(e.lock7))}
-  play7('spaceEngineLow',.31,.8)
+  eliteSpawn7()
  }
  v.elite7=s.foes.some(e=>e.mods7&&e.hp>0)
  if(t>(v.perkAt7||20)){
