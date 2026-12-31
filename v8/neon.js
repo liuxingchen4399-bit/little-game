@@ -1616,9 +1616,9 @@ function draftState85(){
  const el=$('draft85'),hide=state!=='play'||!inboxState86()||!v.picks85||v.cut8>wall
  if(el.hidden!==hide)el.hidden=hide
  if(hide)return
- const key=v.picks85+':'+s.lv+':'+!!v.fold85+':'+!!(v.free||s.money>=120)
+ const key=v.picks85+':'+s.lv+':'+!!(v.free||s.money>=120)
  if(el.dataset.key===key)return
- el.dataset.key=key;el.classList.toggle('fold',!!v.fold85)
+ el.dataset.key=key
  el.querySelector('strong').textContent='LV.'+s.lv+'　强化 ×'+v.picks85
 
  el.querySelector('button[onclick="refresh4()"]').disabled=!v.free&&s.money<120
@@ -1745,10 +1745,9 @@ async function install86(){
  prompt8('请在系统浏览器打开线上版。iPhone 用 Safari 的分享菜单选「添加到主屏幕」，Android 用浏览器菜单选「安装应用」或「添加到主屏幕」。确认预览是红色补给箱再添加。')
 }
 
-function fold86(){v.fold85=true;draftState85();checkpoint5()}
-function pickTab86(k){v.tab86=k;v.fold85=false;draftState85()}
+function pickTab86(k){v.tab86=k;draftState85()}
 function respond86(k,j){
- if(state!=='play'||v.fold85||v.tab86!==k)return
+ if(state!=='play'||v.tab86!==k)return
  if(k==='draft')return choose(j)
  if(k==='hr')return chooseHr8(j)
  if(k==='mail')return decide3(j)
@@ -1763,22 +1762,29 @@ function choiceBody86(title,html){return '<b class="subject86">'+title+'</b>'+ht
 function inboxState86(){
  const box=$('inbox86'),body=$('choice86')
  if(state!=='play'||v.cut8>wall){box.hidden=true;return false}
- if(!s.boss&&v.inFight86){v.inFight86=false;v.fold85=false}
- if(!v.picks85&&!v.hr86&&v.mail86==null&&!office.ship?.wait86&&!v.black86){if(box.hidden&&!v.tab86)return false;box.hidden=true;v.tab86=null;box.dataset.key='';return false}
+ if(!v.picks85&&!v.hr86&&v.mail86==null&&!office.ship?.wait86&&!v.black86){if(box.hidden&&!v.tab86)return false;v.pendingAt86=null;box.hidden=true;v.tab86=null;box.dataset.key='';return false}
  if(v.hr86&&hrTask8()?.kind!==v.hr86){v.hr86=null;v.hrActions8=null}
- if(!!s.boss!==!!v.inFight86){v.inFight86=!!s.boss;v.fold85=!!s.boss}
  const names={draft:'强化 ×'+v.picks85,hr:'阿星',mail:'来电',ship:'海盗',black:'黑帽'}
  const tabs=[v.picks85&&'draft',v.hr86&&'hr',v.mail86!=null&&'mail',office.ship?.wait86&&'ship',v.black86&&'black'].filter(Boolean)
  if(!tabs.length){box.hidden=true;return false}
  if(!tabs.includes(v.tab86))v.tab86=tabs[0]
- const k=v.tab86,open=!v.fold85
- const key=[tabs.join(),k,open,v.picks85,v.hr86,v.mail86,s.money>=300].join('/')
+ const k=v.tab86
+ const since=v.pendingAt86??={}
+ let age=0
+ for(const tab in names){
+  if(!tabs.includes(tab)){delete since[tab];continue}
+  if(!Number.isFinite(since[tab]))since[tab]=s.t
+  age=Math.max(age,s.t-since[tab])
+ }
+ const level=age>=12?'urgent':age>=5?'warn':'normal'
+ if(box.dataset.level!==level)box.dataset.level=level
+ const key=[tabs.join(),k,v.picks85,v.hr86,v.mail86,s.money>=300].join('/')
  box.hidden=false
  if(key!==box.dataset.key){
-  box.dataset.key=key;box.classList.toggle('mini86',!open)
-  box.querySelector('nav').innerHTML=tabs.map(t=>'<button data-tab="'+t+'" class="'+(t===k&&open?'selected86':'')+'">'+names[t]+'</button>').join('')+(open?'<button data-tab="fold">收起</button>':'')
-  box.querySelector('nav').onclick=e=>{let t=e.target.dataset.tab;if(t==='fold')fold86();else if(t)pickTab86(t)}
-  body.hidden=!open||k==='draft'
+  box.dataset.key=key;box.scrollTop=0
+  box.querySelector('nav').innerHTML=tabs.map(t=>'<button data-tab="'+t+'" class="'+(t===k?'selected86':'')+'">'+names[t]+'</button>').join('')+'<strong class="prompt86">请选择</strong>'
+  box.querySelector('nav').onclick=e=>{let t=e.target.dataset.tab;if(t)pickTab86(t)}
+  body.hidden=k==='draft'
   if(!body.hidden){
    if(k==='hr')body.innerHTML=openHr8()||''
    else{
@@ -1790,5 +1796,5 @@ function inboxState86(){
    }
   }
  }
- return open&&k==='draft'
+ return k==='draft'
 }

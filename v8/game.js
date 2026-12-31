@@ -66,7 +66,7 @@ function upgrade(){
  s.xp=Math.min(s.need*.25,s.xp-s.need);let h=maxhp();s.lv++;p.hp+=maxhp()-h;s.need=need8(s.lv);s.readyAt=s.t+14;v.npc=Math.max(v.npc,s.t+10);promote5();v.picks85=(v.picks85||0)+1;if(v.picks85===1)offer4();else{draftState85();checkpoint5()}
 }
 function choose(j){
- if(state!=='play'||v.tab86!=='draft'||v.fold85||!v.picks85||!Number.isInteger(s.opts[j])||v.cut8>wall)return;
+ if(state!=='play'||v.tab86!=='draft'||!v.picks85||!Number.isInteger(s.opts[j])||v.cut8>wall)return;
  applyPick85(j);v.picks85--;s.opts=[];document.activeElement?.blur()
  if(v.picks85)offer4();else{draftState85();checkpoint5()}
 }
@@ -90,7 +90,7 @@ function label(o,str,col){s.fx.push({x:o.x,y:o.y-14,vx:0,vy:-52,t:.72,str,col})}
 function beam(o,b,col,width){s.fx.push({x:o.x,y:o.y,bx:b.x,by:b.y,t:.16,col,width})}
 function hurt(n,source='同行攻击'){
  if(paying5()||s.inv>0||v.decoy>s.t||state!=='play')return;s.inv=mode5===2?1.0:duel5()?.78:.68;if(s.shield){s.shield--;if(has(76))s.shots=s.shots.filter(b=>!b.enemy||dist(p,b)>180);shieldSound7();return}
- v.cause=duel5()?(v.collect7?'坂田银行 · 追债人':guards[s.boss.side]):s.boss?bosses[s.stage]:"同行围攻";let hit=n*(1-.15*has(41)-.35*has(10));p.hp-=hit;v.lastHit85={source,hit:Math.round(hit),t:s.t};label(p,'−'+Math.round(hit)+' HP',red);if(p.hp<maxhp()*.15&&!v.alarm85){v.alarm85=true;tone7('sine',145,44,.55,.25,0,0,'alerts')}if(v.bounty8?.kind===3)v.bounty8.safeAt=s.t;if(has(76))s.shots=s.shots.filter(b=>!b.enemy||dist(p,b)>150);s.combo=0;s.shake=7;hurtSound7();burst(p,red);
+ v.cause=duel5()?(v.collect7?'坂田银行 · 追债人':guards[s.boss.side]):s.boss?bosses[s.stage]:"同行围攻";let hit=n*(1-.15*has(41)-.35*has(10));const before=Math.ceil(p.hp);p.hp-=hit;s.ui=0;v.lastHit85={before,source,hit:Math.round(hit),t:s.t};label(p,'−'+Math.round(hit)+' HP',red);if(p.hp<maxhp()*.15&&!v.alarm85){v.alarm85=true;tone7('sine',145,44,.55,.25,0,0,'alerts')}if(v.bounty8?.kind===3)v.bounty8.safeAt=s.t;if(has(76))s.shots=s.shots.filter(b=>!b.enemy||dist(p,b)>150);s.combo=0;s.shake=7;hurtSound7();burst(p,red);
  if(p.hp<maxhp()*.22&&v.staff.includes(2)&&s.t>=(v.undo7||0)){v.undo7=s.t+60;p.hp=Math.min(maxhp(),p.hp+65);s.shots=s.shots.filter(b=>!b.enemy);notice("Ctrl+Z · 撤回伤害 +65")}revive4();if(p.hp<=0){if(tool(4)&&s.save<=0){Object.assign(p,s.history[0]||{hp:50});s.save=75-tool(4)*14;p.hp=Math.max(p.hp,30);notice('Keepa // 回溯成功');s.inv=2}else if(s.revive){s.revive--;if(has(37)){s.course=true;notice("不卖货了，改卖课！")}p.hp=has(70)?80:50;notice('前运营已背锅')}else finish(false)}
 }
 function damage(e,n,col,chainDepth=0,stored=false){
@@ -245,8 +245,11 @@ function draw(){
  if(p.hp<maxhp()*.3){c.globalAlpha=.45+.25*sin(wall*5);c.strokeStyle=red;c.lineWidth=18;c.strokeRect(0,0,W,H);c.globalAlpha=1}
  if(p.hp<maxhp()*.16){c.strokeStyle=red;c.lineWidth=9;c.strokeRect(0,0,W,H)}
 }
+function health86(){
+ $('stats').innerHTML='生命 HP '+Math.ceil(Math.max(0,p.hp))+'/'+maxhp()+'<span class="funds85"><em>'+cash(s.money)+'</em> 库存 '+s.stock+'</span><div style="width:'+Math.max(0,p.hp/maxhp()*100)+'%"></div>';
+}
 function hud(){
- $('stats').innerHTML='健康 '+Math.ceil(Math.max(0,p.hp))+'/'+maxhp()+'<span class="funds85"><em>'+cash(s.money)+'</em> 库存 '+s.stock+'</span><div style="width:'+Math.max(0,p.hp/maxhp()*100)+'%"></div>';
+ health86()
  $('clock').innerHTML=time(s.t)+'<br><small>'+(s.boss?bosses[s.stage]+' '+Math.ceil(s.boss.hp/s.boss.max*100)+'%':['新品推广','同行入场','黑五大促'][s.stage]+'　'+time(s.period-s.progress))+'</small>';
  $('xp').style.width=Math.min(100,s.xp/s.need*100)+'%';
  $('gear').innerHTML='<em>LV.'+s.lv+'　击破 '+s.kills+'　订单 '+s.orders+'　净利 '+cash(profit())+'</em><br>'+guns.map((g,i)=>s.gun[i]?evolved(i)?evo[i]:g+s.gun[i]:'').filter(Boolean).join(' / ')+'<br>'+tools.map((t,i)=>s.tool[i]?t+' '+s.tool[i]:'').filter(Boolean).join(' · ');
@@ -259,8 +262,14 @@ function finish(win){
  career5.keepsake7=s.gun.indexOf(Math.max(...s.gun));voice7(win?'mission_completed':'game_over');let title=v.title6|| (profit()<0?'跨境慈善家':!win&&s.stage===2?'黑五受害者':win&&s.stock===0?'库存管理大师':win&&s.ads<100?'亚马逊公务员':s.ads>s.sales*.45?'广告公司年度客户':s.tool.filter(Boolean).length===3?'Excel 之神':win&&p.hp>90?'老板克星':id===1?'两毛战神':profit()>1000?'坂田巴菲特':'运营牛马');
  high=Math.max(high,Math.round(profit()));try{localStorage.cbHighV8=high}catch{}
  s.report=[pilots[id][0]+'　/　'+time(s.t)+'　/　击破 '+s.kills,'订单 '+s.orders+'　 销售额 '+cash(s.sales),'广告 '+cash(s.ads)+'　货本 '+cash(s.cost),'平台配送 '+cash(6*s.orders),'净利润 '+cash(profit()),profit()<0?'养活了整条产业链，除了自己。':win?'老板说，明天目标翻倍。':'老板说，先复盘一下。'];s.title=title;s.win=win;ending3(win);s.report.push("BSR #"+v.rank+" · 风险 "+v.risk+" · 挑战 "+v.cycle+"/6"+(endless?" · 第 "+(v.round+1)+" 年":""));end5();title=s.title;
- if(!win&&v.lastHit85&&p.hp<=0)s.report.push('机甲报废 · '+String(v.lastHit85.source).replace(/[<>&]/g,'')+' −'+v.lastHit85.hit+' HP · 护盾 '+s.shield+' · 冲刺 '+Math.max(0,s.dash).toFixed(1)+'s · '+cash(s.money),s.money<50?'老板：连 50 美金的保命钱都没留？':'老板：下次看见红圈记得冲出去。');
- show('end',title,'<p>'+s.report.join('<br>')+'</p><button class="primary" onclick="start()">再战一局</button> <button class="shareAct8" onclick="openShare8(\'end\')">分享战绩</button> <button onclick="saveReport()">战报 PNG</button> <button onclick="home()">机库</button> <button onclick="archive3()">档案</button>',win?'通关　//　老板已下线':'账号停用　//　运营结束')
+ $('tip85').hidden=true
+ let fatal=''
+ if(!win&&v.lastHit85&&p.hp<=0){
+  health86()
+  const h=v.lastHit85
+  fatal='<div class="fatal86"><b>账号健康归零 · '+h.before+' → 0 HP</b><br>'+String(h.source).replace(/[<>&]/g,'')+' −'+h.hit+' HP　护盾 '+s.shield+'　冲刺 '+Math.max(0,s.dash).toFixed(1)+'s<br>公司余额 '+cash(s.money)+' · 资金耗尽不会直接战败</div>'
+ }
+ show('end',title,fatal+'<p>'+s.report.join('<br>')+'</p><button class="primary" onclick="start()">再战一局</button> <button class="shareAct8" onclick="openShare8(\'end\')">分享战绩</button> <button onclick="saveReport()">战报 PNG</button> <button onclick="home()">机库</button> <button onclick="archive3()">档案</button>',win?'通关　//　老板已下线':'账号停用　//　运营结束')
 }
 function saveReport(){
  let el=document.createElement('canvas');el.width=850;el.height=1450;finishArt8(el.getContext('2d'));let a=document.createElement('a');a.download='跨境幸存者-'+s.title+'.png';a.href=el.toDataURL();a.click()

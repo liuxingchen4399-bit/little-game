@@ -1,6 +1,6 @@
 function field3(dt){
  let o=office,t=s.t;
- if(active('缩圈')&&dist(p,o.center)>185)hurt(5);
+ if(active('缩圈')&&dist(p,o.center)>185)hurt(5,'缩圈越界');
  if(o.ship){
  let q=o.ship;if(q.wait86)q.eta+=dt;else if(active('提速')){q.eta=Math.min(q.eta,t+1);o.until.提速=0;q.delay=false}
  if(q.i===0&&!q.pirate8&&q.eta-t<q.t*.55&&q.eta-t>4&&!s.boss&&!paying5()&&state==='play'){

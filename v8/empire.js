@@ -55,7 +55,7 @@ function hrTask8(){
  if(!a)return null
  if(a.lv>=3&&a.route==null)return {kind:'convert',a,title:'实习生阿星 · 转正审批',sub:'LV.'+a.lv+' 达标 · 选择专精方向',danger:false}
  if(a.lv>=7&&a.major==null)return {kind:'promote',a,title:staffName7(a)+' · 晋升审批',sub:'LV.'+a.lv+' 达标 · 选择终极专长',danger:false}
- if(a.major!=null&&a.mood<=65&&!a.retained&&!v.depart7)return {kind:'offer',a,title:'留任谈判 · 阿星收到竞对 Offer',sub:'忠诚度 '+a.mood+'（≤65 触发）· 决定去留',danger:true}
+ if(a.major!=null&&(a.mood<=65||v.hr86==='offer')&&!a.retained&&!v.depart7)return {kind:'offer',a,title:'留任谈判 · 阿星收到竞对 Offer',sub:'忠诚度 '+a.mood+'（≤65 触发）· 决定去留',danger:true}
  return null
 }
 function axingStatus8(){
@@ -126,19 +126,16 @@ function openHr8(){
  }
  v.hrActions8=choices
  let cards=choices.map((c,j)=>'<button class="hrOpt8 '+(c.danger?'danger8':'')+'" onclick="chooseHr8('+j+')" '+(c.disabled?'disabled':'')+'><div class="hrHead8"><small>0'+(j+1)+'</small><b>'+c.title+'</b><em>'+c.effect+'</em></div><p>'+c.sub+'</p></button>').join('')
- return choiceBody86(task.title,meta+'<p class="hrIntro8">'+intro+'</p><div class="hrGrid8 '+(choices.length===2?'two8':'')+'">'+cards+'</div><div class="hrFoot8"><button onclick="closeHr8()">收起 (Esc)</button><small>按 1'+(choices.length===3?'/2/3':'/2')+' 或点击确认</small></div>',tag)
+ return choiceBody86(task.title,meta+'<p class="hrIntro8">'+intro+'</p><div class="hrGrid8 '+(choices.length===2?'two8':'')+'">'+cards+'</div><div class="hrFoot8"><small>按 1'+(choices.length===3?'/2/3':'/2')+' 或点击确认</small></div>',tag)
 }
 function chooseHr8(j){
- if(state!=='play'||v.tab86!=='hr'||v.fold85||!v.hrActions8?.[j])return
+ if(state!=='play'||v.tab86!=='hr'||!v.hrActions8?.[j])return
  if(hrTask8()?.kind!==v.hr86)return draftState85()
  let item=v.hrActions8[j]
- if(item.disabled){notice('现金不足 · 可按 Esc 稍后攒够 $300 再留任',2.4);return}
+ if(item.disabled){notice('现金不足 · 可继续战斗攒够 $300 再留任',2.4);return}
  let ok=item.run()
  if(ok===false)return
  v.hr86=null;v.hrActions8=null;v.hrAt7=s.t+12;s.readyAt=Math.max(s.readyAt,s.t+8);v.npc=Math.max(v.npc,s.t+12);draftState85();checkpoint5()
-}
-function closeHr8(){
- if(state==='play'&&v.tab86==='hr')fold86()
 }
 const firms7=['广告工作室 · 广告半价','义乌工厂 · 采购半价','海外仓 · 到货提速 50%','设计所 · 转化 +50%','AI 公司 · 分身 +3']
 function venue7(o){
