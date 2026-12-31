@@ -3,7 +3,7 @@ const modes5=['打工人','离职单干','老板今天不在','接盘侠','类�
 const palette5=['#edf7ff','#64ff9c','#41c9ff','#d896ff','#ffd054','#ff5268'],rarity5=['普通','精良','稀有','史诗','传奇','神话'];
 const jobs5=['实习生','采购','美工','财务','货代','程序员','广告专家','运营总监'],traits5=['独立扫射，击杀成长','采购成本 −15%','转化 +30%','每分钟抵扣一次费用','运输提速 30%','大招冷却 −25%','广告费 −30%','全队伤害 +30%'];
 const story5=['建议竞价 · CPC-999','义乌卷王','董事长 · 无限增长','库容锁链','退货海啸','代运营幻影','财务追债者','绕港巨轮','黑帽之王','美国品牌堡垒','黑五吞噬者','Amazon 主脑'];
-const taunts5=['您的竞价仍缺乏竞争力。','你报成本，我来包邮。','这个月目标翻倍。','预约已满，明年再来。','用了半年，和描述不符。','链接给我，人可以走。','这笔其他费用是什么？','预计到港时间待定。','凌晨三点，购物车没了。','只卖生活方式。','历史最低价还不够低。','系统发现您的生活与工作高度关联。'];
+const taunts5=['您的竞价缺乏竞争力，建议降低竞价。','你报成本，我来包邮。','这个月目标翻倍。','预约已满，明年再来。','用了半年，和描述不符。','链接给我，人可以走。','这笔其他费用是什么？','预计到港时间待定。','凌晨三点，购物车没了。','只卖生活方式。','历史最低价还不够低。','系统发现您的生活与工作高度关联。'];
 const titles5=['试用运营','正式运营','高级运营','小组长','运营主管','运营经理','运营总监','事业合伙人','独立老板','跨境大亨'],base5=[4500,6000,8000,12000,16000,25000,40000,60000,0,0],rates5=[1,2,3,4,5,6,8,15,100,100];
 let mode5=0,career5={xp:0,wealth:0,spent:0,office:0,history:[],runs:[],low:false},pending5=false;
 try{Object.assign(career5,JSON.parse(localStorage.cb8career||'{}'))}catch{}
@@ -62,8 +62,10 @@ function decide3(j){
 }
 const shipments5=()=>[office.ship,...v.extraShip].filter(Boolean);
 function order3(i,auto=false){
- if((!auto&&state!=='shipping')||duel5()||active('停产')||shipments5().length>=3)return;
- let q=quote3(i);if(q.cost>s.money)return;s.money-=q.cost;q.eta=s.t+q.t;q.delay=false;
+ if(!auto&&state!=='shipping')return
+ let q=quote3(i),reason=duel5()?'决斗期间物流冻结':active('停产')?'工厂停产 '+Math.ceil(office.until.停产-s.t)+' 秒':shipments5().length>=3?'在途已满 · 最多 3 批':q.cost>s.money?'资金不足 · 还差 '+cash(q.cost-s.money):''
+ if(reason){if(!auto)tip85(reason);return}
+ s.money-=q.cost;q.eta=s.t+q.t;q.delay=false;
  if(office.ship)v.extraShip.push(q);else office.ship=q;
  if(!auto){resume();voice7("war_reloading")}if(i===2)badge(27);notice((auto?'自动补货 · ':'')+q.name+' 已发出 · '+q.n+' 件 / '+Math.ceil(q.t)+'s')
 }
@@ -168,13 +170,14 @@ function armor5(e){
 function boss5(){
  let b=s.boss;b.theme=(v.month-1)%12;
  let pwr=playerPower8(),calm=mode5===2?.72:1
- let mult=18+2.4*Math.min(10,v.month-1)
+ let mult=40+2.4*Math.min(10,v.month-1)
  b.hp=b.max=Math.round(Math.max(9500+6200*v.month,pwr*mult)*calm*(1+.45*v.round))
+ if(v.month===1){b.hp=b.max=Math.round(b.max*1.6);b.cpc85=true;for(let sign of [-1,1]){let t=spawn(0,120,3);Object.assign(t,{turret85:sign,fixed:true,hp:b.max*.045,max:b.max*.045,r:22,x:b.x+sign*103,y:b.y})}}
  b.tier8=threatLabel8(b.max);b.armor=s.t+1.35;s.phase=0;impact5(4)
 }
 function pattern5(e){
  let i=e.theme,a=e.a;
- if(i>=1){e.round=(e.round||0)+1;if(e.round%2===0){s.warning={x:p.x+p.dx*46,y:p.y+p.dy*46,end:s.t+.76};label(e,pick3(['绩效审判','建议竞价翻倍','AI 0.03s 秒拒']),red)}}
+ if(i>=1){e.round=(e.round||0)+1;if(e.round%2===0){s.warning={x:p.x+p.dx*46,y:p.y+p.dy*46,end:s.t+.76};label(e,pick3(['绩效审判','建议降低竞价','AI 0.03s 秒拒']),red)}}
  if(i===0)return;
  if(i===1||i===4)wave(10,i===1?4:6);
  if(i===2||i===8||i===11)s.warning={x:p.x,y:p.y,end:s.t+.8};
@@ -183,9 +186,9 @@ function pattern5(e){
  if(i===6)fee(12);
  if(i===7||i===10||i===11)for(let j=-5;j<=5;j++)shot(e,a+j*.14,13+Math.min(10,v.month),red,true)
 }
-function defeat5(){v.beaten=s.boss.month===v.month;v.bossCount=(v.bossCount||0)+1;if(!v.beaten)setBoss5()}
+function defeat5(){for(let t of s.foes)if(t.turret85)t.hp=0;v.beaten=s.boss.month===v.month;v.bossCount=(v.bossCount||0)+1;if(!v.beaten)setBoss5()}
 function step5(dt){
- step6(dt);if(state!=="play")return;if(s.boss&&!duel5())hazards5();else v.danger=null;if(state!=="play")return;
+ step6(dt);if(state!=="play")return;if(s.boss&&!duel5()&&!s.boss.cpc85)hazards5();else v.danger=null;if(state!=="play")return;
  if(duel5()){
  for(let q of shipments5())q.eta+=dt;
  for(let k of ['npc','festival','scan','heat','payEnd'])v[k]+=dt;
@@ -209,7 +212,7 @@ function step5(dt){
  if(s.t>=v.autoSave){v.autoSave=s.t+12;checkpoint5()}
 }
 function payday5(){
- let b=v.monthStart,now={sales:s.sales,orders:s.orders,kills:s.kills,profit:profit(),ads:s.ads,cost:s.cost,bill:office.bill},m=v.month;
+ $('radio85').hidden=true;let b=v.monthStart,now={sales:s.sales,orders:s.orders,kills:s.kills,profit:profit(),ads:s.ads,cost:s.cost,bill:office.bill},m=v.month;
  let r={month:m,rank:Math.min(v.rank,v.best),job:v.job};for(let k in now)r[k]=Math.round(now[k]-b[k]);
  r.base=base5[v.job];r.commission=Math.floor(Math.max(0,r.profit)*7.2*rates5[v.job]/100);r.bonus=v.job>=8?0:(v.beaten?1500:0)+(r.orders>=100?1000:0)+(r.rank<=100?2000:0);
  if(r.profit>0&&v.reports[0]?.profit<0)highlight8(1,'财务奇迹','扭亏为盈 · 净利 '+cash(r.profit));if(r.orders>=100)highlight8(2,'爆单机器','月度成交 '+r.orders+' 单');if(r.sales>500&&r.ads/r.sales<.02)highlight8(3,'两毛战神','广告费占销售额低于 2%');r.bonus+=dividend6(r);fx6(7);r.commission=Math.floor(r.commission*(v.staff.includes(4)?1.3:1));r.pay=r.base+r.commission+r.bonus;r.highlight=r.profit<0?pick3(['全产业链都赚钱了，除了公司。','你养活了工厂、货代和亚马逊，自己喜提大号折叠床。','老板喜提帕拉梅拉，你喜提公摊水电账单。']):r.rank===1?pick3(['类目登顶，同行开始抄你的水印。','你靠一己之力拉动了盐田港 0.01% 的吞吐量。']):r.orders>=100?pick3(['百单达成！老板已把峰值填进下月 KPI。','旺季没断货，但头发断货了。']):pick3(['广告在烧，工资到账，今晚准点下班。','明天老板又要讲「底层逻辑与降本增效」。','下月目标：按最高那天乘以三十。']);
@@ -237,7 +240,7 @@ function hud5(){
  let q=shipments5();$('restock').textContent='R 补货'+(q.length?' · '+q.length+'批 '+Math.ceil(Math.min(...q.map(x=>x.eta))-s.t)+'s':'');
  let bal=Math.max(0,(career5.wealth||0)-(career5.spent||0));
  $('cash5').textContent=titles5[v.job]+'　余额 '+yuan5(bal)+'　/　'+phases5[tier5()];
- if(s.boss&&duel5())$('clock').innerHTML=(v.collect7?'坂田银行 · 追债人':guards[s.boss.side])+'　'+Math.ceil(s.boss.hp/s.boss.max*100)+'%<br><small>独立决斗 · 威胁 '+(s.boss.tier8||'A')+'</small>';else if(s.boss)$('clock').innerHTML=bosses[s.stage]+'　'+Math.ceil(s.boss.hp/s.boss.max*100)+'%<br><small>月度首领 · 动态威胁 '+(s.boss.tier8||'A')+'</small>';else $('clock').innerHTML='M'+String(v.month).padStart(2,'0')+'　'+time(Math.ceil(180-s.progress))+'<br><small>发薪倒计时 · '+(v.beaten?'首领已击破':time(Math.max(0,Math.ceil(140-s.progress)))+' 首领')+'</small>';
+ if(s.boss&&duel5())$('clock').innerHTML=(v.collect7?'坂田银行 · 追债人':guards[s.boss.side])+'　'+Math.ceil(s.boss.hp/s.boss.max*100)+'%<br><small>独立决斗 · 威胁 '+(s.boss.tier8||'A')+'</small>';else if(s.boss)$('clock').innerHTML=bosses[s.stage]+'　'+Math.ceil(s.boss.hp/s.boss.max*100)+'%<br><small>月度首领 · 动态威胁 '+(s.boss.tier8||'A')+'</small>';else $('clock').innerHTML='M'+String(v.month).padStart(2,'0')+'　'+time(Math.ceil(180-s.progress))+'<br><small>发薪倒计时 · '+(v.beaten?'首领已击破':time(Math.max(0,Math.ceil((v.month===1?120:v.month===2?112:105)-s.progress)))+' 首领')+'</small>';
  $('salary5').hidden=v.payEnd-s.t<2;if(!$('salary5').hidden)$('salary5').innerHTML=report5(v.reports[0]);
  $('rank4').textContent=areas[v.zone]+' · BSR #'+v.rank+' · 风险 '+v.risk+(biomeTag8(v.zone)?' · '+biomeTag8(v.zone):'');
  $('radar').style.opacity=s.boss?.side!=null?.25:1
@@ -266,7 +269,7 @@ function slip5(i){
 function pause(){
  if(state==='pause')return resume();if(['guide','hall'].includes(state))return home();if(!['home','play'].includes(state))return;
  let live=state==='play';if(live)checkpoint5();
- show(live?'pause':'guide',live?role5():'上岗指南','<div class="archive">'+book7(live)+bestiary8()+'方向键 / WASD / 拖动移动，自动射击。战斗只需 2 个爽键：空格「爆单冲刺」（无敌突进 + 落地清弹冲击波 + 半屏磁吸 + 1.8s 攻速爆发 + 免费齐射 + 三机甲专属技，亮了就按！）、E「大招」。每击破 40 只同行自动触发全屏重炮轰炸 + 吸金！<br>全自动 0 点击指引：无需点条幅，地面常驻柔和虚线 + 脚下罗盘自动指引当前目标（限时热点 LD 黄金坑 / 美森快船护航 / 招聘市场 / 守护者）。LD 黄金坑纯靠走位贪婪：站满 5s 稳拿奖，扛到 8s 自动爆出 ×3 超级大奖！<br>F 主动进建筑，R 补货，Tab 查看经营，Esc 暂停。六大生态分区自带显性 Buff 与非阻挡机关（华强北超频圈、义乌采购八折、盐田传送带+海运七折、洛杉矶转化+35%、暗网风控扫光+掉金×2）。<br>升级、阿星转正与紧急决策均为三选一（1/2/3）。第 140 秒迎战首领，180 秒自动发薪。5 / 10 / 16 / 23 级进化。<br>'+modes5.map((m,i)=>m+' · '+modeDesc5[i]).join('<br>')+(live?'<p>'+titles5[v.job]+' · 提成 '+rates5[v.job]+'% · 本月订单 '+(s.orders-v.monthStart.orders)+' · 下个挑战 '+(ranks[v.cycle]||'已登顶')+'</p><em>伤害 / 击破</em><br>'+Object.entries(v.totals).map(([n,a])=>n+'　'+Math.round(a.d)+' / '+a.k).join('<br>')+'<p>'+v.team.map(a=>staffName7(a)+' LV.'+a.lv+' · '+quirks7[a.i]).join('<br>')+'</p>战利品 '+v.loot.map(i=>prizes5[i]).join(' / ')+'<p>已选 '+v.cards.map(([i,g])=>'<span style="color:'+palette5[g]+'">'+cardName5(i)+'</span>').join(' · ')+'</p>'+v.reports.map(r=>'<p>'+report5(r)+'</p>').join(''):'')+(live?stats6():'')+controls6()+'<details><summary>装备图鉴</summary>'+[...guns,...tools,...perks].map((n,i)=>n+' · '+[...desc.slice(0,6),...details,...tips][i]).join('<br>')+'</details></div><p>'+(live?'<button onclick="resume()">继续</button> <button onclick="openShare8()">分享</button> <button onclick="home()">保存回机库</button> <button onclick="export5()">导出</button> <button onclick="prompt8(\'确定退休并结算本局？\',()=>{resume();finish(true)})">退休结算</button>':'<button onclick="home()">返回</button> <button onclick="openShare8()">分享</button>')+'</p>')
+ show(live?'pause':'guide',live?role5():'上岗指南','<div class="archive">'+book7(live)+bestiary8()+'方向键 / WASD / 拖动移动，自动射击。战斗只需 2 个爽键：空格「爆单冲刺」（无敌突进 + 落地清弹冲击波 + 半屏磁吸 + 1.8s 攻速爆发 + 免费齐射 + 三机甲专属技，就绪免费，冷却时再按每次消耗 $50 公司资金，超频不追加无敌时间）、E「大招」。强化卡可收起，战斗不停，按 1/2/3 选择。每击破 40 只同行自动触发全屏重炮轰炸 + 吸金！<br>全自动 0 点击指引：无需点条幅，地面常驻柔和虚线 + 脚下罗盘自动指引当前目标（限时热点 LD 黄金坑 / 美森快船护航 / 招聘市场 / 守护者）。LD 黄金坑纯靠走位贪婪：站满 5s 稳拿奖，扛到 8s 自动爆出 ×3 超级大奖！<br>F 主动进建筑，R 补货，Tab 查看经营，Esc 暂停。六大生态分区自带显性 Buff 与非阻挡机关（华强北超频圈、义乌采购八折、盐田传送带+海运七折、洛杉矶转化+35%、暗网风控扫光+掉金×2）。<br>升级、阿星转正与紧急决策均为三选一（1/2/3）。首月第 120 秒迎战首领，次月第 112 秒，之后第 105 秒，180 秒自动发薪。5 / 10 / 16 / 23 级进化。<br>'+modes5.map((m,i)=>m+' · '+modeDesc5[i]).join('<br>')+(live?'<p>'+titles5[v.job]+' · 提成 '+rates5[v.job]+'% · 本月订单 '+(s.orders-v.monthStart.orders)+' · 下个挑战 '+(ranks[v.cycle]||'已登顶')+'</p><em>伤害 / 击破</em><br>'+Object.entries(v.totals).map(([n,a])=>n+'　'+Math.round(a.d)+' / '+a.k).join('<br>')+'<p>'+v.team.map(a=>staffName7(a)+' LV.'+a.lv+' · '+quirks7[a.i]).join('<br>')+'</p>战利品 '+v.loot.map(i=>prizes5[i]).join(' / ')+'<p>已选 '+v.cards.map(([i,g])=>'<span style="color:'+palette5[g]+'">'+cardName5(i)+'</span>').join(' · ')+'</p>'+v.reports.map(r=>'<p>'+report5(r)+'</p>').join(''):'')+(live?stats6():'')+controls6()+'<details><summary>装备图鉴</summary>'+[...guns,...tools,...perks].map((n,i)=>n+' · '+[...desc.slice(0,6),...details,...tips][i]).join('<br>')+'</details></div><p>'+(live?'<button onclick="resume()">继续</button> <button onclick="openShare8()">分享</button> <button onclick="home()">保存回机库</button> <button onclick="export5()">导出</button> <button onclick="prompt8(\'确定退休并结算本局？\',()=>{resume();finish(true)})">退休结算</button>':'<button onclick="home()">返回</button> <button onclick="openShare8()">分享</button>')+'</p>')
 }
 function cardName5(i){return i>=200?fallback5(i):i>=100?tools[i-100]:i<6?guns[i]:perks[i-12]}
 function saved5(){try{return localStorage.cb8run}catch{return null}}
@@ -280,8 +283,14 @@ function load5(){
  let o=JSON.parse(saved5());if(!o)return;
  ({s,p,v,office,id,mode5}=o);s.boss=s.foes[s.boss]||null;v.target=v.points[v.target];v.thief=s.foes[v.thief]||v.field?.foes[v.fieldThief8];for(let b of s.shots)b.target=s.foes[b.target];
  for(let [obj,key] of [[s,'perks'],[v,'ban'],[office,'won'],[office,'seen'],[office,'asks']])obj[key]=new Set(obj[key]);
- setup7();syncXP8();skip8();v.low=false;s.ui=0;pending5=false;init();resume();$('home').hidden=$('art').hidden=$('brand').hidden=true;$('hud').hidden=false;$('boardBtn8').hidden=false;$('help').textContent='Ⅱ 暂停';$('note').textContent=$('flash4').textContent='';setBoss5();if(s.boss?.theme!=null){s.stage=s.boss.k;bosses[s.stage]=story5[s.boss.theme]}
- hud();if(o.state==='decision')deal3(office.deal);if(o.state==='choose')panel4()
+ setup7();syncXP8();syncGate85();
+ if(s.boss?.side===1&&!s.boss.scaled85){
+  const boss=s.boss,limit=guardHp85(1)
+  for(let a of [boss,...linked6(boss)]){let next=Math.min(a.max,a===boss?limit:Math.max(260,limit*.022));if(a.max>0){a.hp*=next/a.max;a.max=next}}
+  boss.scaled85=true
+ }
+ skip8();v.low=false;s.ui=0;pending5=false;init();resume();$('home').hidden=$('art').hidden=$('brand').hidden=true;$('hud').hidden=false;$('boardBtn8').hidden=false;$('help').textContent='Ⅱ 暂停';$('note').textContent=$('flash4').textContent='';setBoss5();if(s.boss?.theme!=null){s.stage=s.boss.k;bosses[s.stage]=story5[s.boss.theme]}
+ hud();if(o.state==='decision')deal3(office.deal);if(o.state==='choose')v.picks85=1;if(v.picks85)panel4();else draftState85()
 }
 function export5(){
  let a=document.createElement('a');a.download='跨境幸存者-V8.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({version:8,career5,badges:[...collection],run:JSON.parse(saved5()||'null')})],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
@@ -308,8 +317,8 @@ onkeydown=e=>{
  if(state==='hr'){if(e.repeat)return;if(k==='Escape')closeHr8();else if(k==='KeyR'){closeHr8();supply()}else if([0,1,2].includes(j))chooseHr8(j);return}
  if(state==='play'&&k==='Tab'){e.preventDefault();if(!e.repeat)dashboard8();return}
  if(e.repeat)return;
- if(state==='garage'&&k==='Escape')return home();if(state==='decision'){if(k==='KeyR')pending5=true;return decide3(j)}
- if(state==='choose'){if(k==='KeyR')pending5=true;if([0,1,2].includes(j))choose(j);return}
+ if(state==='garage'&&k==='Escape')return home();if(state==='decision'){if(k==='KeyR')return supply();return decide3(j)}
+ if(state==='play'&&v.picks85&&!v.fold85&&[0,1,2].includes(j)&&e.target.tagName!=='SELECT')return choose(j)
  if(state==='spot'){if(k==='KeyR'){decline4();supply();return}if(k==='Escape')decline4();else if(j>=0)accept4(j);return}
  if(state==='shipping'){if(k==='Escape'||k==='KeyR')resume();else if([0,1,2].includes(j))order3(j);return}
  if(k==='Escape'){if(state==='archive')return $('return3').click();if(state==='map')return resume();return pause()}
@@ -335,7 +344,7 @@ function hazards5(){
  }
  let d=v.danger;if(d.end>s.t)return;
  let dx=Math.abs(p.x-d.x),dy=Math.abs(p.y-d.y);
- if(d.k===0?dx<69:d.k===1?dy<69:Math.hypot(dx,dy)<125)hurt(28+Math.min(24,v.month*2+(e.side||0)*3));
+ if(d.k===0?dx<69:d.k===1?dy<69:Math.hypot(dx,dy)<125)hurt(43+Math.min(17,v.month*2+(e.side||0)*3),'首领重击');
  boom(d,160,4,.45,true);v.danger=null;e.nextHazard=s.t+(e.hp/e.max<.45?1.0:1.9)
 }
 function drawDanger5(){

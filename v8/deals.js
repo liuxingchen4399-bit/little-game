@@ -68,12 +68,12 @@ function tick4(dt){
  if(v.risk>=100&&!paying5()){v.risk=100;begin4(6);return}
  if(!paying5()&&t>v.festival)holiday4();
  v.points=v.points.filter(o=>o.type===0&&o.n===6?dist(o,p)<1100:o.type===3||dist(o,p)<2200||o===v.target);
- for(let i=0;i<7;i++)if((i!==3||v.cycle<6)&&!v.points.some(o=>o.type===i&&!o.review)){
+ for(let i=0;i<7;i++)if(i!==3&&!v.points.some(o=>o.type===i&&!o.review)){
  if(i===2&&v.dark>t)continue;point4(i,rand(tau),540+rand(320),i===3?v.cycle:0)
  }
  if(v.points.filter(o=>o.type===1&&!o.review).length<1&&t>v.due){point4(1,rand(tau),560);v.due=t+46}if(v.points.filter(o=>o.type===0&&o.n!==6&&o.n!==12).length<5)point4(0,rand(tau),700+rand(320),pick3([0,1,2,3,4,5,7,8,9,10,10,11,13,14,16]));
  if(v.points.length>24)v.points.splice(v.points.findIndex(o=>o!==v.target&&o.type!==3&&!(o.type===0&&o.n===6)),1);
- v.near=null;let best=115;
+ const gate=gatePoint85();v.near=null;let best=115;
  for(let o of v.points){
  let d=dist(p,o);
  if(o.type===2&&!o.touched&&d>89&&d<170&&!o.warn){o.warn=true;alert4("黑帽红圈 · 接触扣健康，攻击 +15%")}if(o.type===2&&!o.touched&&d<89&&!paying5()){
@@ -81,5 +81,6 @@ function tick4(dt){
  }
  if(d>115)o.away=false;if(!o.away&&d<best&&!(o.ignore>t)){best=d;v.near=o}
  }
+ if(gate&&dist(p,gate)<65&&!gate.away&&!(gate.ignore>t))v.near=gate
  contact5(dt)
 }

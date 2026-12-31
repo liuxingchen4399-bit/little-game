@@ -43,21 +43,21 @@ function panel4(){
  color=palette5[v.grades[j]];let label=i>=200?fallback5(i):g?guns[i]:t?tools[u]:perks[i-12];
  let tip=i>=200?late5(i):g?desc[i]:t?details[u]:tips[i-12];
  let link=t&&pairs.find(a=>a.slice(0,2).includes(u)&&!level&&s.tool[a[0]+a[1]-u]);
- return '<article><button data-grade="'+v.grades[j]+'" class="pick" style="--p:'+color+'" onclick="choose('+j+')"><small>0'+(j+1)+'　'+rarity5[v.grades[j]]+' · '+(g||t?(g?'武器':'义体')+' LV.'+level+' → '+(level+1):'运营卡')+'</small><b class="sig5">'+sig5(i)+'</b>'+label+'<p>'+tip+extra5(j)+'</p><em style="font-size:13px">'+(hint7(i)||(link?link[2]+' · '+link[3]:g?'进化 / '+evo[i]:v.wish===i?'★ 心愿':''))+'</em></button><button class="tiny" onclick="block4('+i+')">本局屏蔽</button></article>'
+ return '<article><button data-grade="'+v.grades[j]+'" class="pick" style="--p:'+color+'" onclick="if(this.isConnected)choose('+j+')"><small>0'+(j+1)+'　'+rarity5[v.grades[j]]+' · '+(g||t?(g?'武器':'义体')+' LV.'+level+' → '+(level+1):'运营卡')+'</small><b class="sig5">'+sig5(i)+'</b>'+label+'<p>'+tip+extra5(j)+'</p><em style="font-size:13px">'+(hint7(i)||(link?link[2]+' · '+link[3]:g?'进化 / '+evo[i]:v.wish===i?'★ 心愿':''))+'</em></button><button class="tiny" onclick="block4('+i+')">本局屏蔽</button></article>'
  }).join('');
  let mythBar=''
  if(typeof formulas7!=='undefined'&&typeof has7==='function'){
   let near=formulas7.slice(10).map((q,idx)=>({q,idx:idx+10,have:q[1].filter(has7).length,tot:q[1].length})).filter(x=>x.have>0&&x.have<x.tot).sort((a,b)=>(a.tot-a.have)-(b.tot-b.have)||b.have-a.have).slice(0,2)
   if(near.length)mythBar='<p style="margin:6px 0 2px;font-size:12.5px;color:#ffdc76">★ 神话觉醒进度：'+near.map(x=>x.q[0]+' <b>'+x.have+'/'+x.tot+'</b>'+(x.tot-x.have===1?' ⚡差1件':'')).join('　·　')+'</p>'
  }
- fx6(10+Math.max(...v.grades));show('choose','选择强化','<div id="cards" class="row">'+list+'</div>'+mythBar+'<p><button onclick="refresh4()" '+(!v.free&&s.money<120?'disabled':'')+'>换一组 · '+(v.free?'免费 × '+v.free:'$120')+'</button>　心愿 <select onchange="v.wish=+this.value;panel4()">'+['随机',...tools].map((n,i)=>'<option value="'+(i?99+i:-1)+'" '+(v.wish===(i?99+i:-1)?'selected':'')+'>'+n+'</option>').join('')+'</select></p>','LEVEL '+s.lv+'　/　同卡间隔 3 次升级 · 义体 '+s.tool.filter(Boolean).length+'/3')
+ fx6(10+Math.max(...v.grades));showDraft85('<div id="cards" class="row">'+list+'</div>'+mythBar+'<p><button onclick="refresh4()" '+(!v.free&&s.money<120?'disabled':'')+'>换一组 · '+(v.free?'免费 × '+v.free:'$120')+'</button>　心愿 <select onchange="v.wish=+this.value;panel4()">'+['随机',...tools].map((n,i)=>'<option value="'+(i?99+i:-1)+'" '+(v.wish===(i?99+i:-1)?'selected':'')+'>'+n+'</option>').join('')+'</select></p>','LEVEL '+s.lv+'　/　同卡间隔 3 次升级 · 义体 '+s.tool.filter(Boolean).length+'/3')
 }
 function block4(i){if(v.ban.size>=45)return;v.ban.add(i);if(v.wish===i)v.wish=-1;offer4()}
 function refresh4(){if(v.free)v.free--;else if(s.money>=120)fee(120);else return;offer4()}
 function remember4(i){for(let n of s.opts)if(i!==n)v.skip[n]=(v.skip[n]||0)+1}
 function equip4(i){
- if(i>=200){late5(i,true);resume();return}
- s.tool[i-100]++;resume();if(i===113){s.ai=true;bot6()}boom(p,175,2);beep(300,.32,'triangle',.08,1100);
+ if(i>=200){late5(i,true);return}
+ s.tool[i-100]++;if(i===113){s.ai=true;bot6()}boom(p,175,2);beep(300,.32,'triangle',.08,1100);
  let msg=combo4(6,1,2)?'紫翼情报之神':combo4(13,3,5)?'无人运营公司':tools[i-100]+' 已装配';
  notice(msg);if(combo4(6,1,2))badge(41)
 }

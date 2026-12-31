@@ -1,7 +1,7 @@
 const bossSheet=new Image();bossSheet.src='boss.png'
 const bios6=[
 ['我上架的时候，你还不知道什么叫跨境。','击碎五星卫星和历史核心，阻止复活','祖传 ASIN · 自然炮增幅','链接还在，运营又换了一个。'],
-['这个类目我亏了三年，你准备亏多久？','近身锁定差评服务商，躲过十二束激光后反击','集团黑卡 · 广告费减半','这个项目我们早就战略性放弃了。'],
+['这个类目我亏了三年，你准备亏多久？','拆掉广告炮台，每座解除 5% 减伤。激光结束后集中反击','集团黑卡 · 广告费减半','这个项目我们早就战略性放弃了。'],
 ['我的品牌故事比你的保修期还长。','绕到背面，摧毁诉讼节点解冻资金','品牌翼盾 · 售价 +20%','我们正在全球业务重组。'],
 ['你说的成本价，是我的零售价。','靠近生产线优先拆厂，阻断量产','源头工厂 · 采购七折，自动供货','模具钱你还是要付一下。'],
 ['感谢您帮助我们验证市场需求。','站进青色购物车圈，夺回火力控制权','Prime 舰队 · 加速到货与拦截','您的 Case 已转交相关团队。'],
@@ -11,24 +11,29 @@ const bios6=[
 const crew6=['差评服务商','跟卖机器人','点击工作室','黑帽顾问','离职运营','低价清货部','广告总监']
 function challenge4(o){
  let i=o.n;if(i!==v.cycle)return notice('先击破上一档守护者')
- let b=bios6[i],lock=mode5!==4&&v.rank>[2200,220,25,4,3,2][i]
- modal4('BSR #'+ranks[i]+' · '+guards[i],b[0]+'<br>'+b[1]+'<br>掉落　'+b[2]+'<br>独立战场 · 主线与物流冻结',lock?[['需要进入前 '+[2200,220,25,4,3,2][i]+' 名 · 继续冲榜',()=>{}]]:[['接受挑战',()=>{remove4(o);begin4(i)}]])
+ if(!gateReady85()||!v.points.includes(o))return notice('先冲到 #'+floor6())
+ let b=bios6[i]
+ modal4('BSR #'+ranks[i]+' · '+guards[i],b[0]+'<br>'+b[1]+'<br>掉落　'+b[2]+'<br>独立战场 · 主线与物流冻结',[['接受挑战',()=>{remove4(o);begin4(i)}]])
 }
 function begin4(i){
- arena5(i);s.msg=0;$('note').textContent='';v.savedTime=s.progress;v.target=null;s.warning=null;v.danger=null
+ if(s.boss||i<6&&(i!==v.cycle||mode5!==4&&!gateReady85()))return
+ $('radio85').hidden=true;arena5(i);s.msg=0;$('note').textContent='';v.savedTime=s.progress;v.target=null;s.warning=null;v.danger=null
  let e=s.boss=spawn(-1.57,210,Math.min(2,i),true);e.side=i
  if(mode5===4&&i<6){s.lv=Math.max(s.lv,13+i*5);syncXP8();p.hp=maxhp();v.damage+=.25;s.shield+=4;s.ult=0;if(i===5){s.revive++;s.gun[4]=Math.max(2,s.gun[4])}}
- let base=[12000,32000,68000,135000,240000,420000,36000,120000][i]
- let mult=[22,30,38,46,56,68,36,52][i]
- let pwr=playerPower8(),calm=mode5===2?.72:1
- e.hp=e.max=Math.round(Math.max(base,pwr*mult)*calm*(1+v.round*.4))
+ e.hp=e.max=guardHp85(i);e.scaled85=true
  e.tier8=threatLabel8(e.max)
  Object.assign(e,{phase6:-1,cd:1.15,next6:s.t+2.6,cart:40,cast:0,face:Math.PI/2})
  v.intro6=0;intro8(i);bossSound7(i);impact5(4);say(v.collect7?"上次您说下周到账，今天第几个下周了？":bios6[i][0]);e.r=80
 }
+function guardHp85(i){
+ let base=[9200,18000,21000,25000,28000,34000,36000,120000][i]
+ let mult=[22,54,56,58,61,65,36,52][i]
+ let pwr=playerPower8(),calm=mode5===2?.72:1
+ return Math.round(Math.max(base,pwr*mult)*calm*(1+v.round*.4))
+}
 function summon6(e,names,fixed=false){
  for(let [j,n] of names.entries()){
- let u=spawn(j*tau/names.length+.4,170+rand(66),j%5);u.unit=n;u.fixed=fixed;u.hp=u.max=Math.round(Math.max(260,e.max*(fixed?.055:.032)));u.r=23;u.speed=64;u.cd=.6+rand(.65);u.exp=s.t+22
+ let u=spawn(j*tau/names.length+(fixed&&e.side===1?Math.PI/4:.4),170+rand(66),j%5);u.unit=n;u.fixed=fixed;u.hp=u.max=Math.round(Math.max(260,e.max*(e.side===1?.022:fixed?.038:.026)));u.r=23;u.speed=64;u.cd=.6+rand(.65);u.exp=s.t+22
  }
 }
 function linked6(e){return s.foes.filter(a=>a.unit&&a.hp>0&&a!==e)}
@@ -36,8 +41,8 @@ function gate6(e,n){
  if(!duel5()||e!==s.boss)return n
  if(e.guard8>s.t)return 0;let i=e.side,all=linked6(e)
  if(e.breach>s.t)n*=1.85
- if(all.some(a=>a.fixed))n*=.2
- if(all.some(a=>a.unit==='跟卖机器人'))n*=.55
+ if(all.some(a=>a.fixed))n*=i===1?1-.05*all.filter(a=>a.fixed).length:i===0?.75:.56
+ if(all.some(a=>a.unit==='跟卖机器人'))n*=i===1?.9:.75
  if(i===2&&!e.broken8&&cos(angle(e,p)-e.face)>.38)n*=.38
  if(i===4)n*=e.cart>=60?1.75:.65
  if(i===5&&e.final&&!e.order)return 0
@@ -65,7 +70,7 @@ function raid6(e,dt){
  }
  }
  for(let a of linked6(e)){if(!a.fixed&&a.exp<t)a.hp=0}
- if(i===0&&linked6(e).some(a=>a.unit==='历史核心'))e.hp=Math.min(e.max,e.hp+dt*85)
+ if(i===0&&linked6(e).some(a=>a.unit==='历史核心'))e.hp=Math.min(e.max,e.hp+dt*25)
  if(i===2){e.face+=dt*.6;if(e.lock&&!linked6(e).some(a=>a.fixed)){s.money+=e.lock;e.lock=0;notice('诉讼材料清除 · 资金解冻')}}
  if(i===4){if(!e.zone||dist(p,e.zone)>380)e.zone={x:p.x+120,y:p.y};e.cart=clamp(e.cart+dt*(dist(p,e.zone)<94?33:-8),0,100)}
  if(i===5&&e.final&&!e.order){e.laser=null;
@@ -76,7 +81,7 @@ function raid6(e,dt){
  if(t>e.next6&&e.jammed7){e.jammed7=false;e.next6=t+6.4}
  if(t>e.next6&&!e.laser){
  e.next6=t+Math.max(4.6,6.8-i*.25-phase*.35);fx6(9)
- if(i===1&&phase===1&&linked6(e).length<4)summon6(e,[pick3(crew6),pick3(crew6)])
+ if(i===1&&phase===1&&!e.reinforced85&&linked6(e).length<2){e.reinforced85=true;summon6(e,[pick3(crew6),pick3(crew6)])}
  if(i===0){let left=linked6(e).filter(a=>a.unit.endsWith('变体'));e.hp=Math.min(e.max,e.hp+left.length*Math.round(e.max*.04));left.forEach(a=>a.hp=0)}
  if(i===1&&phase===2||i===5&&phase>=1||i===2||i===4){
  e.laser={x:p.x,y:p.y,start:t,axis:e.cast++%2};alert4(['','全站广告接管','专利封锁','全村生产','平台重排','全站广告接管'][i]+' · 走进青色空隙',1.6)
@@ -84,7 +89,7 @@ function raid6(e,dt){
  }
  if(e.laser){
  let l=e.laser,h=t-l.start
- if(h>=1.35&&!l.hit){let d=l.axis?p.y-l.y:p.x-l.x;if(Math.abs(d)<570&&Math.abs(d-Math.round(d/100)*100)<27){hurt(30+i*4);l.hit=true}}
+ if(h>=1.35&&!l.hit){let d=l.axis?p.y-l.y:p.x-l.x;if(Math.abs(d)<570&&Math.abs(d-Math.round(d/100)*100)<27){hurt(24+i*3,"守护者激光");l.hit=true}}
  if(h>2.05){e.laser=null;e.breach=t+3.6;notice(i===1?'预算耗尽 · 立即反击！':'破防 3.6 秒 · 高额增伤')}
  }
 }
@@ -94,7 +99,7 @@ function rival4(e){
  if(i===7){for(let z=0;z<[9,5,14][id]+Math.min(5,s.gun[id]);z++)shot(e,e.a+(z-4)*.19,14+e.phase6*2,purple,true)}
  if(i===1&&linked6(e).some(a=>a.unit==='广告炮台')||i===7||i===3||i===5)for(let j=-2;j<=2;j++)shot(e,e.a+j*.13,14+i,yellow,true)
  if(i===4&&linked6(e).some(a=>a.unit==='无人机控制塔')&&e.cart<50&&linked6(e).length<5)summon6(e,['配送无人机'])
- e.cd=Math.max(.68,1.85-i*.12-e.phase6*.22)
+ e.cd=Math.max(1.15,2.35-i*.10-e.phase6*.16)
 }
 function fire6(u){
  if(u.unit==='灰色分身'&&s.boss?.side===7){u.cd=2.7;for(let j=0;j<3;j++)shot(u,u.a+(j-1)*.24,8,purple,true);return}
@@ -119,7 +124,7 @@ function win4(e){
  v.title6=["老链接终结者","资本逆袭者","品牌溢价粉碎者","反向收购供应商","平台规则挑战者","类目话事人"][i];v.rank=ranks[i];v.best=Math.min(v.best,v.rank);v.cycle=i+1;v.damage+=.14;v.score6=0;v.last=s.orders
  if(!i)badge(38);if(i===1)v.ads*=.5;if(i===3)v.buy*=.7;if(i===4)v.ship*=.6
  if(i===5){v.gold=s.t+5;s.gun[5]=4;badge(37);career5.wings=true;v.defense=true;s.flashTitle=0;impact5(5)}
- else point4(3,rand(tau),330,i+1)
+ syncGate85()
  let bonus=career5.won6.includes(i)?10000:[30000,90000,200000,400000,700000,1500000][i]
  if(!career5.won6.includes(i))career5.won6.push(i)
  prize6(bonus,'#'+v.rank+' · '+bios6[i][2]);v.rush5=s.t+5
@@ -134,6 +139,7 @@ function paintBoss6(e,r){
 }
 function drawRaid6(e){
  if(v.intro6>s.t){let n=v.intro6-s.t;c.save();c.globalAlpha=Math.min(1,n*2);rect(p.x-W/2,p.y+85,W,58,'#100c24cf');txt((ranks[e.side]?'BSR #'+ranks[e.side]+'   /   ':'')+(v.collect7?"坂田银行 · 追债人":guards[e.side]),p.x,p.y+119,yellow,25);c.restore()}
+ if(e.side===1){let towers=linked6(e).filter(t=>t.fixed).length;txt(towers?'广告炮台 ×'+towers+' · 减伤 '+towers*5+'%':e.breach>s.t?'破防 · 集中火力':'炮台已拆 · 全力输出',e.x,e.y+98,towers?yellow:green,14)}
  if(e.lock)txt('冻结 '+cash(e.lock)+' · 拆除文件盾',p.x,p.y-110,red,16)
  if(e.side===3)txt('出厂价 $'+[19.99,4.99,.99][Math.max(0,e.phase6)],e.x,e.y+96,yellow,17)
  for(let a of linked6(e)){ring(a.x,a.y,30,purple,2);txt(a.unit,a.x,a.y-37,'white',14);rect(a.x-24,a.y+30,48*a.hp/a.max,3,red)}

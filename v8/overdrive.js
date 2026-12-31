@@ -37,12 +37,13 @@ function direct(dt){
  if(!s.land){s.land=true;s.shake=19;boom(p,350,id,.8);boom(p,190,3,.5);play7('engineCircular',.35,.79);play7('lowFrequency_explosion',.27);
  for(let e of s.foes)if(dist(e,p)<191)damage(e,500,yellow)}
  if(s.t>=s.swarm&&!s.boss){
- let n=s.event++%4;notice(events[n],2.6);wave([65,200,95,146][n],[7,0,1,4][n],true);s.swarm=s.t+(fast?19:29);if(n===2)s.surge=15;if(n===3)s.boost=10
+ let n=s.event++%4;notice(events[n],2.6);wave([65,200,95,146][n],[7,0,1,4][n],true);s.calm85=s.t+8;s.swarm=s.t+(fast?19:29);if(n===2)s.surge=15;if(n===3)s.boost=10
  }
  for(let [key,fn] of [['returns',()=>{wave(50,6);notice('工厂：上次也是这样做的')}],['service',()=>{s.shield+=4;notice('客服：您的问题已成功转交')}],['reboot',()=>{wave(100,7);notice('工厂直营 · 不赚钱，交个朋友')}]]){
  if(s[key]&&s[key]<s.t){s[key]=0;fn()}}
  if(has(35)&&Math.floor(s.t/18)>Math.floor((s.t-dt)/18)){wave(18,6);say('AI：水杯自带蓝牙？我编的。')}
  let intensity=s.stage+Math.min(1,s.progress/s.period);
+ if(s.calm85&&s.t>=s.calm85&&s.t<s.calm85+4)s.spawn=Math.max(s.spawn,.15);
  if((s.spawn-=dt)<=0){
  let target=Math.min(cap(),Math.round((78+intensity*85)*(lite?.68:1)));
  let n=2+Math.floor(intensity*1.3)+Math.ceil(Math.max(0,target-s.foes.length)/6);
@@ -52,7 +53,7 @@ function direct(dt){
  const b=s.boss,phase=Math.floor((1-b.hp/b.max)*4);
  if(phase>s.phase){
  s.phase=phase;
- if(b.k===0){wave(12,0);say('建议竞价已提高，建议您继续提高。')}
+ if(b.k===0&&!b.cpc85){wave(12,0);say('您的竞价缺乏竞争力，建议降低竞价。')}
  if(b.k===1){wave(22,7);say('义乌卷王：差评也包邮。')}
  if(b.k===2){
  say(['','降本增效 · 高级武器停机 2 秒','明年给你股份 · 注意躲饼','开完这个会就下班'][phase]);

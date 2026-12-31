@@ -122,6 +122,6 @@ function effects(){
 }
 function score(){
  if(s.chain>2&&s.last+3>s.t){txt(s.chain+' × KILLS',W*.82,W<660?162:117,yellow,26);txt(s.call,W*.82,W<660?187:142,'white',15)}
- if(s.t<2.8){txt('ADVERTISING  ENABLED',W/2,H*.73,yellow,26);txt('广告已开启　/　老板的钱已就位',W/2,H*.73+25,'white',15)}
+ if(s.t<2.8&&!s.boss&&!s.speech){txt('ADVERTISING  ENABLED',W/2,H*.73,yellow,26);txt('广告已开启　/　老板的钱已就位',W/2,H*.73+25,'white',15)}
  if(s.speech&&s.t<s.speech.until)txt(s.speech.str,W/2,H*.72,cyan,17)
 }

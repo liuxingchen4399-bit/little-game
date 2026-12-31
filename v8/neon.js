@@ -29,15 +29,16 @@ function plan8(){
  return {list,rate,eta,next,until,block,options,best,why}
 }
 function supply(){
- if(!['play','shipping'].includes(state))return
+ if(!['play','shipping'].includes(state)){if(['decision','spot','hr','board','pause','map'].includes(state)){pending5=true;tip85('补货请求已记录，返回战斗时打开')}return}
  let {list,rate,eta,next,until,block,options,best}=plan8()
+ if(block)tip85(block+(list.length>=3?' · 最近到仓 '+Math.ceil(next)+' 秒':''))
  let header='现货 '+s.stock+' 件　'+(duel5()?'物流冻结':!s.stock?'已断货':rate?rate.toFixed(2)+' 件/s · 约 '+Math.ceil(eta)+'s 售罄':'正在采样')+'　'+(block||'最多 3 批在途')
  let route=list.map(q=>q.name+'　'+q.n+' 件　<progress value="'+clamp(1-(q.eta-s.t)/q.t,0,1)+'"></progress>　'+Math.ceil(q.eta-s.t)+'s').join('<br>')
  let cards=options.map(q=>{
   let reason=block||(q.cost>s.money?'还差 '+cash(q.cost-s.money):'')
   let rec=!reason&&q===best&&(!list.length||until<=20)
   let gap=q.t-until
-  return '<button class="ship8 '+(rec?'best8':'')+'" onclick="order3('+q.i+')" '+(reason?'disabled':'')+'><small>0'+(q.i+1)+'　'+(rec?'◆ 推荐':'运输 '+Math.ceil(q.t)+'s')+'</small><b>'+q.name+'</b>'+q.n+' 件 · '+cash(q.cost)+'<p>'+Math.ceil(q.t)+'s 到仓<br>'+(duel5()?'冻结中':!isFinite(gap)?'样本不足':gap>0?'缺货约 '+Math.ceil(gap)+'s':'提前 '+Math.floor(-gap)+'s')+'</p><em>'+(reason||'立即下单')+'</em></button>'
+  return '<button class="ship8 '+(rec?'best8':'')+'" onclick="order3('+q.i+')" '+(reason?'aria-disabled="true"':'')+'><small>0'+(q.i+1)+'　'+(rec?'◆ 推荐':'运输 '+Math.ceil(q.t)+'s')+'</small><b>'+q.name+'</b>'+q.n+' 件 · '+cash(q.cost)+'<p>'+Math.ceil(q.t)+'s 到仓<br>'+(duel5()?'冻结中':!isFinite(gap)?'样本不足':gap>0?'缺货约 '+Math.ceil(gap)+'s':'提前 '+Math.floor(-gap)+'s')+'</p><em>'+(reason||'立即下单')+'</em></button>'
  }).join('')
  show('shipping','FBA 物流调度中心','<p>'+header+'</p>'+route+'<div class="row ships8">'+cards+'</div><p>LV.'+s.lv+'　销量与批量 ×'+scale8().toFixed(2)+' · 每级 +4%，最高 ×3<br>按在途衔接估算，优先推荐来得及且单价低的渠道。菜单中计时暂停。</p><button onclick="v.auto5=!v.auto5;supply()">库存 ≤ '+threshold8()+' 自动补货 · '+(v.auto5?'开':'关')+'</button> <button onclick="resume()">返回 R / Esc</button>','可用资金 '+cash(s.money))
 }
@@ -227,7 +228,7 @@ function hud8(){
  if(v.bad>=3)highlight8(4,'服务商养活者','连续三次服务踩坑')
  if(v.team.length>=3&&v.team.every(q=>q.grade===5))highlight8(5,'全明星运营团队','全员神话品质')
  let a=Object.entries(office.until).filter(([k,t])=>t>s.t).map(([k,t])=>[k,t-s.t])
- if(v.kissBuff8>s.t)a.unshift(['💋 舰娘之吻',v.kissBuff8-s.t])
+ if(v.kissBuff8>s.t)a.unshift(['⚓ 舰娘的谢礼',v.kissBuff8-s.t])
  if(v.ragePoor8>s.t)a.unshift(['🔥 莫欺少年穷',v.ragePoor8-s.t])
  if(v.guarCrit8>s.t)a.unshift(['⚡ 破绽必暴',v.guarCrit8-s.t])
  if(v.dashOverdrive8>s.t)a.unshift(['冲刺超频',v.dashOverdrive8-s.t])
@@ -321,7 +322,7 @@ function front8(){
   ring(p.x,p.y,48+155*t,yellow,2);ring(p.x,p.y,51+155*t,'#ffe89370',6)
  }
  if(v.thief?.hp>0)txt('▼ 追回',v.thief.x,v.thief.y-42,yellow,19)
- drawPirates8();drawKanmusu8()
+ drawPirates8()
 }
 function phases8(e,n){
  if(e.side==null||e.side>=6||e.final)return n
@@ -529,7 +530,7 @@ function bindTouch8(el,fn){
   e.preventDefault();e.stopPropagation();last=performance.now();el.blur();fn()
  },{passive:false})
  el.addEventListener('click',e=>{
-  if(performance.now()-last<380){e.preventDefault();return}
+  if(last&&e.detail!==0&&(e.pointerId!=null||performance.now()-last<700)){e.preventDefault();return}
   el.blur();fn()
  })
 }
@@ -562,6 +563,7 @@ function dismissRotate8(){
  try{sessionStorage.setItem('cb8rot','1')}catch{}
 }
 function initTouch8(){
+ for(let id of ['restock','supply8'])bindTouch8($(id),supply)
  bindTouch8($('dash'),dash)
  bindTouch8($('ult'),ult)
  bindTouch8($('act4'),spot4)
@@ -655,10 +657,10 @@ function dashTick8(dt){
  if(cleared)label(p,'清弹 '+cleared+' · 攻速↑',cyan)
 }
 function autoBlast8(){
- if(!v||duel5())return
+ if(!v||duel5()||v.blasting85)return
  v.autoBlastAt8??=40
  if(s.kills<v.autoBlastAt8)return
- v.autoBlastAt8=s.kills+40
+ v.autoBlastAt8=s.kills+40;v.blasting85=true
  let rad=320
  v.pulseFx8={x:p.x,y:p.y,start:s.t,end:s.t+.46,r:rad}
  for(let e of s.foes.slice())if(e.hp>0&&dist(p,e)<rad){
@@ -669,7 +671,7 @@ function autoBlast8(){
  for(let o of s.cores8||[]){o.x=p.x;o.y=p.y}
  collect8()
  s.shake=Math.max(s.shake,8);boom(p,rad,3,.48);braam7(58,.44,.16)
- label(p,'40 连斩 · 自动清场吸金！',yellow)
+ v.blasting85=false;label(p,'40 连斩 · 自动清场吸金！',yellow)
 }
 function freeDashVolley8(){
  let targets=s.foes.filter(e=>e.hp>0).sort((a,b)=>dist(a,p)-dist(b,p))
@@ -853,6 +855,8 @@ function stage1Rate8(){
 }
 function primaryObjective8(){
  if(!s||duel5())return null
+ const gate=gatePoint85()
+ if(gate&&!s.boss)return {x:gate.x,y:gate.y,col:yellow,label:'BSR #'+ranks[v.cycle]+' '+guards[v.cycle],short:'♛#'+ranks[v.cycle],reward:'击破晋级',prio:0,gate85:true}
  if(v.thief?.hp>0)return {x:v.thief.x,y:v.thief.y,col:red,label:'追回诈骗款',short:'☠追回',reward:'退款+火力',prio:0}
  if(office.task)return {x:office.task.x,y:office.task.y,col:yellow,label:'现场 '+office.task.k,short:'!'+office.task.k,reward:'限时任务',prio:1}
  if(v.hotspot8){
@@ -866,18 +870,13 @@ function primaryObjective8(){
   let hire=v.points.filter(o=>o.type===0&&o.n===6).sort((a,b)=>dist(a,p)-dist(b,p))[0]
   if(hire)return {x:hire.x,y:hire.y,col:green,label:'招聘市场',short:'招 招聘市场',reward:'招队友+2盾',prio:3}
  }
- let guardReady=v.cycle<6&&(mode5===4||v.rank<=[2200,220,25,4,3,2][v.cycle])
- if(guardReady){
-  let g=v.points.find(o=>o.type===3&&o.n===v.cycle)
-  if(g)return {x:g.x,y:g.y,col:yellow,label:'BSR #'+ranks[v.cycle]+' 守护者',short:'♛#'+ranks[v.cycle],reward:'破锁榜+奖金',prio:3}
- }
  if(v.target&&v.points.includes(v.target))return {x:v.target.x,y:v.target.y,col:cyan,label:name4(v.target),short:'★'+name4(v.target).slice(0,5),reward:'已导航',prio:4}
  let hire=v.staff.length<3&&v.points.filter(o=>o.type===0&&o.n===6).sort((a,b)=>dist(a,p)-dist(b,p))[0]
  if(hire)return {x:hire.x,y:hire.y,col:green,label:'招聘市场',short:'招 招聘市场',reward:'招队友',prio:5}
  return null
 }
 function secondaryObjective8(prim){
- if(!s||duel5())return null
+ if(!s||duel5()||prim?.gate85)return null
  let list=[]
  if(v.hotspot8&&!prim?.hot){
   let h=v.hotspot8
@@ -890,11 +889,6 @@ function secondaryObjective8(prim){
  if(st===1&&prim?.short!=='招 招聘市场'){
   let hire=v.points.filter(o=>o.type===0&&o.n===6).sort((a,b)=>dist(a,p)-dist(b,p))[0]
   if(hire)list.push({x:hire.x,y:hire.y,col:green,short:'招 招聘',reward:'招队友'})
- }
- let guardReady=v.cycle<6&&(mode5===4||v.rank<=[2200,220,25,4,3,2][v.cycle])
- if(guardReady&&!prim?.short?.startsWith('♛')){
-  let g=v.points.find(o=>o.type===3&&o.n===v.cycle)
-  if(g)list.push({x:g.x,y:g.y,col:yellow,short:'♛#'+ranks[v.cycle],reward:'冲榜'})
  }
  return list[0]||null
 }
@@ -983,7 +977,7 @@ function compass8(){
   poly(sec.col,9,0,-4,-5,-1,0,-4,5);c.restore()
  }
  // When convoy is locked by pirates, pull a vivid crimson targeting laser to nearest pirate
- if(v.hotspot8?.kind==='convoy'){
+ if(!prim.gate85&&v.hotspot8?.kind==='convoy'){
   let pir=s.foes.filter(e=>e.hp>0&&e.pirate8&&e.pirateCid8===v.hotspot8.cid).sort((a,b)=>dist(a,p)-dist(b,p))[0]
   if(pir){
    let pa=angle(p,pir)
@@ -1100,45 +1094,17 @@ function onPirateKill8(e){
   notice('⛓ 钩索全断 · 赏金 +$220 · 冲刺已刷新 · 快船全速突进！',2.4)
  }
 }
-function spawnKanmusuKiss8(x,y){
- v.kanmusu8={x,y,t:0,dur:4.8,kissed:false,hearts:[],ang:0}
+function navigator85(perfect){
  v.kissBuff8=s.t+8
  s.surge=Math.max(s.surge,8)
  for(let a of v.team)a.mood=clamp((a.mood??75)+15,0,100)
- try{
-  if(typeof tone7==='function'){
-   tone7('triangle',523,659,.24,.16,0,0,'alerts',2400)
-   tone7('triangle',659,784,.28,.16,0,.14,'alerts',2400)
-   tone7('sine',784,1046,.38,.14,0,.28,'alerts',2800)
-  }
- }catch{}
- gossip8('坂田跨境摸鱼群','运营小美：卧槽！你护送的美森快船进港居然变身舰娘亲了你一口？！全群酸成柠檬精了！')
+ const el=$('radio85')
+ el.querySelector('p').textContent=pick3(['货物安全到港，谢谢你的护航，指挥官！','这批货一件都没丢，多谢你啦！','谢谢你守住这条航线，祝你今天爆单！','一路有你护航，真让人放心。谢谢！','下次出航也拜托你啦，谢谢，指挥官！',perfect?'海盗撤退了！多谢你的支援！':'货已入仓，感谢护航！'])
+ el.querySelector('small').textContent='+$750 · 库存 +120 · 护盾 +2'+(perfect?' · 物流 −8% · 传奇箱':'')
+ el.hidden=false;clearTimeout(navigator85.timer);navigator85.timer=setTimeout(()=>el.hidden=true,3000)
 }
 function hotspotTick8(dt){
  if(duel5()||paying5()||state!=='play')return
- // Update Matson Shipgirl kiss celebration animation
- if(v.kanmusu8){
-  let k=v.kanmusu8;k.t+=dt
-  if(k.t>=k.dur){v.kanmusu8=null}
-  else{
-   let tx=p.x+(k.x>=p.x?44:-44),ty=p.y-10
-   if(k.t>.55&&k.t<1.45){
-    let f=clamp((k.t-.55)/.9,0,1)
-    k.x+=(tx-k.x)*Math.min(1,dt*8.5);k.y+=(ty-k.y)*Math.min(1,dt*8.5)
-   }else if(k.t>=1.45&&k.t<2.4){
-    k.x+=(tx-k.x)*Math.min(1,dt*10);k.y+=(ty-k.y)*Math.min(1,dt*10)
-    if(!k.kissed){
-     k.kissed=true;v.kissMarkUntil8=s.t+6.5;s.shake=5
-     boom(p,180,4,.5)
-     label(p,'💋 啵唧！美森酱的谢礼 · 爆单 8s！','#ff66b8')
-     notice('💖 美森快船变身舰娘亲了你一口！全员士气 +15 · 8s 爆单 · 物流提速！',3.2)
-     for(let i=0;i<14;i++)k.hearts.push({x:p.x+(rand(30)-15),y:p.y-24,vx:(rand(1)-.5)*95,vy:-55-rand(85),life:1.4+rand(1.1),sz:12+rand(10)})
-    }
-   }else if(k.t>=2.4){k.y-=dt*32}
-   for(let ht of k.hearts){ht.x+=ht.vx*dt;ht.y+=ht.vy*dt;ht.life-=dt}
-   k.hearts=k.hearts.filter(ht=>ht.life>0)
-  }
- }
  // Stage 1 First-Order Surge Zone (spawns further away so player follows holo-runway)
  if((v.qStage8||0)===0&&!v.stage1Zone8&&s.t>=2.5){
   let a=rand(tau),r0=560+rand(90)
@@ -1251,13 +1217,13 @@ function hotspotTick8(dt){
    return
   }
   if(remD<56&&pirates.length===0){
-   let dockX=h.x,dockY=h.y,perfect=h.killedPirates>0
+   let perfect=h.killedPirates>0
    v.hotspot8=null;v.nextHotspot8=s.t+45
    s.money+=750;cargo(120);s.shield+=2;boostRank6(.12)
    if(perfect){v.ship*=.92;point4(5,rand(tau),105).grade=4}
    braam7(60,.75,.22);impact5(4)
-   ticket6('🚢 美森准时入仓 · 舰娘献吻！','+$750 · +120 件 · 护盾 +2 · 物流永久 −8% · 传奇宝箱！',9,'HOTSPOT  /  完美护航')
-   spawnKanmusuKiss8(dockX,dockY)
+   ticket6(perfect?'美森 · 完美护航':'美森 · 准时入仓','士气 +15 · 爆单 8 秒'+(perfect?' · 物流 −8% · 传奇箱':''),9,'护航谢礼')
+   navigator85(perfect)
   }
  }
 }
@@ -1448,65 +1414,6 @@ function drawPirates8(){
   c.restore()
  }
 }
-function drawKanmusu8(){
- // Persistent cyber pink lipstick kiss mark on player after Matson Shipgirl kiss!
- if(v.kissMarkUntil8>s.t){
-  let fade=clamp((v.kissMarkUntil8-s.t)/1.2,0,1)
-  c.save();c.globalAlpha=fade
-  c.translate(p.x+16,p.y-24);c.rotate(-.2)
-  // Cute glowing cyber lipstick mark
-  c.fillStyle='#ff3d9a';c.beginPath();c.moveTo(-12,0);c.quadraticCurveTo(-5,-9,0,-3);c.quadraticCurveTo(5,-9,12,0);c.quadraticCurveTo(0,2,-12,0);c.fill()
-  c.beginPath();c.moveTo(-11,2);c.quadraticCurveTo(0,11,11,2);c.quadraticCurveTo(0,4,-11,2);c.fill()
-  c.restore()
- }
- let k=v.kanmusu8;if(!k)return
- c.save()
- // Floating neon hearts
- for(let ht of k.hearts){
-  c.globalAlpha=clamp(ht.life,0,1)
-  txt('♥',ht.x,ht.y,'#ff5cb8',Math.round(ht.sz))
- }
- c.globalAlpha=k.t>3.6?clamp((k.dur-k.t)/1.2,0,1):1
- // Transformation burst aura (0..0.6s)
- if(k.t<.65){
-  let f=k.t/.65
-  ring(k.x,k.y,30+f*150,'#ff66c4',5*(1-f)+1);ring(k.x,k.y,15+f*110,cyan,3)
- }
- // Draw cute stylized Cyber Matson Shipgirl (pure Canvas 2D!)
- let bob=sin(wall*8)*4,lean=k.t>=1.45&&k.t<2.4?(p.x<k.x?-.22:.22):0
- c.translate(k.x,k.y+bob);c.rotate(lean)
- // Glowing shipgirl rigging wings (mini cyber containers floating on both sides)
- for(let side of [-1,1]){
-  c.fillStyle='#0d2b42';c.strokeStyle='#50eeff';c.lineWidth=1.8
-  c.fillRect(side*22-9,-14,18,24);c.strokeRect(side*22-9,-14,18,24)
-  c.fillStyle=side<0?'#ff7a29':'#edff32';c.fillRect(side*22-6,-10,12,7)
-  c.fillStyle='#50eeff';c.fillRect(side*22-6,0,12,7)
- }
- // Twin-tail cyan neon hair
- c.fillStyle='#3ceeff'
- c.beginPath();c.ellipse(-18,-6,8,20,.35,0,tau);c.fill()
- c.beginPath();c.ellipse(18,-6,8,20,-.35,0,tau);c.fill()
- // Sailor dress body & crimson cyber ribbon bow
- poly('#e8f7ff',0,-4,-14,24,14,24);poly('#103554',0,-2,-11,10,11,10)
- poly('#ff3d8b',-7,6,0,9,-7,13);poly('#ff3d8b',7,6,0,9,7,13)
- // Head & hair bangs
- c.fillStyle='#ffe5d9';c.beginPath();c.arc(0,-16,13,0,tau);c.fill()
- c.fillStyle='#3ceeff';c.beginPath();c.arc(0,-20,14,Math.PI,tau);c.fill()
- // Cute mini sailor captain cap with yellow anchor stripe
- poly('#0a243b',-11,-28,11,-28,8,-36,-8,-36);rect(-9,-30,18,2,'#edff32')
- // Rosy blush cheeks & wink / kiss expression
- c.fillStyle='rgba(255,90,150,.55)';c.beginPath();c.ellipse(-7,-12,3.5,2,0,0,tau);c.ellipse(7,-12,3.5,2,0,0,tau);c.fill()
- c.strokeStyle='#152338';c.lineWidth=1.8
- // Left wink eye & right bright eye
- c.beginPath();c.moveTo(-8,-16);c.lineTo(-3,-15);c.lineTo(-8,-14);c.stroke()
- c.fillStyle='#152338';c.beginPath();c.arc(5,-16,2.2,0,tau);c.fill()
- // Kissing pucker mouth or happy smile
- c.fillStyle='#ff3d8b';c.beginPath();c.arc(0,-9,k.t>=1.35&&k.t<2.4?2.6:1.8,0,tau);c.fill()
- // Speech bubble
- c.rotate(-lean)
- txt(k.t<1.45?'💖 指挥官！美森酱来报恩啦~':k.t<2.6?'💋 啵唧~ 谢谢你护送人家！':'✨ 下次还要护送人家哦~',0,-48,'#ff94d4',13)
- c.restore()
-}
 function drawHotspot8(){
  if(duel5())return
  if(v.stage1Zone8&&(v.qStage8||0)===0){
@@ -1528,7 +1435,7 @@ function drawHotspot8(){
  }else{
   // Convoy & FBA Port destination
   drawBeaconPillar8(h.tx,h.ty,green,72,'⚓ FBA 卸货港 · 舰娘迎接点','快船距港 '+Math.round(dist(h,{x:h.tx,y:h.ty}))+'m')
-  drawHoloGuide8(h.x,h.y,h.tx,h.ty,h.locked8?'#ff385c':green,.88,true)
+  if(!gatePoint85())drawHoloGuide8(h.x,h.y,h.tx,h.ty,h.locked8?'#ff385c':green,.88,true)
   drawMatsonShip8(h)
  }
 }
@@ -1570,7 +1477,7 @@ function questStep8(){
   title='2/5 招聘市场';prog='招1位队友 ('+recruited+'/1)'
   if(recruited>=1){done=true;s.shield+=2;for(let a of v.team)a.mood=clamp((a.mood??75)+10,0,100);reward='护盾 +2 · 全员士气 +10'}
  }else if(st===2){
-  title='3/5 BSR #1000';prog=v.rank<=2200?'已达标 · 挑战守护者':'冲前2200 (#'+v.rank+')'
+  title='3/5 BSR #1000';prog=v.rank<=1001?'已达标 · 挑战守护者':'冲前1001 (#'+v.rank+')'
   if(v.cycle>=1){done=true;v.rate+=.15;prize6(20000,'阶段达成 · 千名破局');reward='转化 +0.15 · 个人奖金 ¥20,000'}
  }else if(st===3){
   let ok=(v.links7||[]).length>0||guns.some((_,i)=>evolved(i))
@@ -1580,7 +1487,7 @@ function questStep8(){
   title='终极 · BSR #1';prog='守护者 '+v.cycle+'/6 · #'+v.rank
  }
  if(done){v.qStage8++;ticket6('里程碑达成 · '+title,reward,9,'QUEST  /  阶段奖励');return questStep8()}
- let prim=primaryObjective8(),hot=v.hotspot8
+ let prim=primaryObjective8(),hot=prim?.gate85?null:v.hotspot8
  let objKey=hot?('hot:'+hot.kind+':'+!!hot.amped):('st:'+st)
  if(v.lastObjKey8&&v.lastObjKey8!==objKey){box.classList.remove('flashQ8');void box.offsetWidth;box.classList.add('flashQ8')}
  v.lastObjKey8=objKey
@@ -1588,6 +1495,7 @@ function questStep8(){
  box.hidden=false
  box.classList.toggle('hotQuest8',!!hot)
  box.style.setProperty('--qc',prim?.col||yellow)
+ if(prim?.gate85)text='♛ #'+v.rank+' → #'+ranks[v.cycle]+' · '+guards[v.cycle]+' '+Math.round(dist(p,prim))+'m · 击破晋级'
  box.textContent='◆ '+text
 }
 function playerPower8(){
@@ -1596,7 +1504,7 @@ function playerPower8(){
  let teamLv=(v.team||[]).reduce((a,q)=>a+q.lv*(1+.2*(q.grade||0)),0)
  let gear=135*(1+.22*gunLv+.5*evoCnt)*(1+.1*toolLv)*Math.pow(v.damage||1,.85)*(1+tier5()*.12)*(1+.18*mythCnt+.06*(v.clones||0)+.03*teamLv)*(1+.025*(s.lv-1))
  let live=Math.max(v.dps||0,(v.peak6||0)*.72)
- return Math.max(280,gear,live)
+ return Math.max(280,gear,Math.min(gear*1.35,live))
 }
 function threatLabel8(score){return score>=280000?'EX':score>=140000?'SSS':score>=65000?'SS':score>=28000?'S':score>=12000?'A':'B'}
 function pressure8(){
@@ -1604,7 +1512,7 @@ function pressure8(){
  let ramp=s.t<40?1:1+Math.min(1.6,(s.t-40)/260)
  let lvScale=1+Math.max(0,s.lv-2)*.14
  let bsrScale=1+bsrTier8()*.22
- let mScale=1+(v.month-1)*.2+.45*(v.round||0)
+ let mScale=1+((v.month??1)-1)*.2+.45*(v.round||0)
  return calm*ramp*lvScale*bsrScale*mScale
 }
 
@@ -1683,6 +1591,143 @@ function bestiary8(){
  let mobHtml=mobs8.map(([n,tag,info],i)=>'<div class="mobCard8"><i class="mobIcon8" style="background-image:url(\''+bUrl+'\');background-position:'+((i%4)*33.333)+'% '+(Math.floor(i/4)*100)+'%"></i><div><b>'+n+'</b><small>'+tag+'</small><p>'+info+'</p></div></div>').join('')
  let affHtml=affixInfo8.map(([n,info])=>'<div><b>'+n+'</b><span>'+info+'</span></div>').join('')
  let bossHtml=guards.slice(0,6).map((n,i)=>'<div class="mobCard8"><i class="bossIcon8" style="background-image:url(\''+sUrl+'\');background-position:'+((i%3)*50)+'% '+(Math.floor(i/3)*100)+'%"></i><div><b>#'+ranks[i]+' '+n+'</b><small>掉落 · '+bios6[i][2]+'</small><p>'+bios6[i][1]+'</p></div></div>').join('')
- let hiddenHtml='<div class="mobSub8"><b>隐藏与惩罚首领</b> · <b>账号审判者</b>（风险满 100 触发，击败风险清零） / <b>坂田银行 · 追债人</b>（贷款逾期触发，击败核销坏账） / <b>阿星 · 顶尖操盘手</b>（登顶守擂或阿星离职 20 秒后杀回，复制你的武器并抢夺购物车）。<br><b>12 位月度首领（每月第 140 秒主图登场）</b>：'+story5.join(' · ')+'。<br><b>特殊事件敌军</b>：5 种竞对机甲（隔壁老王 / 义乌卷王 / 资金大卖 / 工厂直营 / 神秘品牌）、商战 4 波（投手→跟卖→主管→服务器）、诈骗逃跑机甲（8 秒内击破退款）、律所买手（15 秒内击破解冻一半余额）。</div>'
+ let hiddenHtml='<div class="mobSub8"><b>隐藏与惩罚首领</b> · <b>账号审判者</b>（风险满 100 触发，击败风险清零） / <b>坂田银行 · 追债人</b>（贷款逾期触发，击败核销坏账） / <b>阿星 · 顶尖操盘手</b>（登顶守擂或阿星离职 20 秒后杀回，复制你的武器并抢夺购物车）。<br><b>12 位月度首领（首月第 120 秒、次月第 112 秒、之后第 105 秒主图登场）</b>：'+story5.join(' · ')+'。<br><b>特殊事件敌军</b>：5 种竞对机甲（隔壁老王 / 义乌卷王 / 资金大卖 / 工厂直营 / 神秘品牌）、商战 4 波（投手→跟卖→主管→服务器）、诈骗逃跑机甲（8 秒内击破退款）、律所买手（15 秒内击破解冻一半余额）。</div>'
  return '<details class="bestiary8"><summary style="color:#ffd878;cursor:pointer">敌军 / 怪物图鉴（8 种小怪 · 10 种精英词缀 · 守护者与首领）</summary><div class="mobSec8">① 8 种基础敌军</div><div class="mobGrid8">'+mobHtml+'</div><div class="mobSec8">② 词缀精英（每 19～28 秒刷出 · 击杀必掉 $180 + 宝箱 + 22% 经验爆单核心）</div><div class="affixGrid8">'+affHtml+'</div><div class="mobSec8">③ 六大 BSR 守护者（点雷达找皇冠 ♛ 挑战 · 独立战场）</div><div class="mobGrid8">'+bossHtml+'</div>'+hiddenHtml+'</details>'
+}
+
+function tip85(msg,ms=2200){
+ const el=$('tip85');el.textContent=msg;el.hidden=false
+ clearTimeout(tip85.timer);tip85.timer=setTimeout(()=>el.hidden=true,ms)
+}
+function dashButton85(){
+ const el=$('dash'),cd=s.dash>0
+ el.textContent=cd?(Math.ceil(s.dash*10)/10).toFixed(1)+'s\n'+(s.money<50?'不足 $50':'超频 $50'):'爆单冲刺 ␣'
+ el.classList.toggle('readyBtn8',!cd)
+}
+function showDraft85(html){
+ const el=$('draft85')
+ el.innerHTML='<div class="head85"><strong></strong><button onclick="v.fold85=!v.fold85;draftState85();checkpoint5()">收起</button></div><div>'+html+'</div>'
+ for(let [j,btn] of [...el.querySelectorAll('.pick')].entries()){
+  btn.addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&!e.isPrimary&&document.elementFromPoint(e.clientX,e.clientY)?.closest('.pick')===btn){e.preventDefault();choose(j)}})
+ }
+ el.dataset.key='';draftState85()
+}
+function draftState85(){
+ const el=$('draft85'),hide=state!=='play'||!v.picks85||v.cut8>wall
+ if(el.hidden!==hide)el.hidden=hide
+ if(hide)return
+ const key=v.picks85+':'+s.lv+':'+!!v.fold85+':'+!!(v.free||s.money>=120)
+ if(el.dataset.key===key)return
+ el.dataset.key=key;el.classList.toggle('fold',!!v.fold85)
+ el.querySelector('strong').textContent='LV.'+s.lv+'　强化 ×'+v.picks85
+ el.querySelector('.head85 button').textContent=v.fold85?'展开':'收起'
+ el.querySelector('button[onclick="refresh4()"]').disabled=!v.free&&s.money<120
+}
+
+
+// V8.5 — world time excludes pause and cutscenes. Store overflow until the core opens.
+function lead85(e,d){
+ const moving=stick?.dx||stick?.dy||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight
+ return moving?Math.atan2(p.y+p.dy*d-e.y,p.x+p.dx*d-e.x):angle(e,p)
+}
+function staged85(e){return e.cpc85||e.side===0}
+function armor85(e,n){
+ if(!staged85(e)||n<=0)return n
+ let age=s.t-e.born
+ if(age>=40)return n*1.5
+ let floor=e.max*(e.cpc85?(age<14?.80:age<28?.60:.42):(age<14?.7:age<28?.35:.08))
+ let applied=Math.max(0,Math.min(n,e.hp-floor))
+ if(n>applied){
+  if(!e.bank85)label(e,'装甲击穿 · 储存伤害',cyan)
+  e.bank85=Math.min(e.max*(e.cpc85?.10:1),(e.bank85||0)+n-applied)
+ }
+ return applied
+}
+function bossTick85(e,dt){
+ if(!staged85(e))return
+ let age=s.t-e.born,phase=age<14?0:age<28?1:age<40?2:3
+ if(e.stage85!==phase){
+  e.stage85=phase
+  if(phase===3){tip85('核心暴露 · 储存伤害释放 · 易伤 +50%');e.attack85=null}
+  else if(e.cpc85&&phase){say(phase===1?'您的广告预算已耗尽，是否追加预算？':'检测到无效点击。经核实，全部有效。');if(phase===1)wave(10,0)}
+ }
+ if(phase===3&&e.bank85){
+  let bank=e.bank85;e.bank85=0
+  // Apply stored damage without rolling crit or amplifying it a second time.
+  damage(e,bank,cyan,0,true)
+  if(e.hp<=0)return
+ }
+ if(!e.cpc85)return
+ let count=0
+ for(let t of s.foes)if(t.turret85&&t.hp>0){t.x=e.x+t.turret85*103;t.y=e.y;count++}
+ e.guns85=count
+ if(!phase||phase===3)return
+ if(!e.attack85&&s.t>=(e.cast85||0)){
+  let charge=phase===2&&e.chargeNext85
+  e.attack85={x:p.x,y:p.y,charge,phase,end:s.t+1.1}
+  e.chargeNext85=!e.chargeNext85
+ }
+ const a=e.attack85
+ if(!a||s.t<a.end)return
+ if(a.charge){
+  let f=Math.min(1,dt*12)
+  e.x+=(a.x-e.x)*f;e.y+=(a.y-e.y)*f
+  if(dist(e,p)<85)hurt(60,'CPC-999 · 超频冲撞')
+  if(s.t<a.end+.28)return
+ }else if(a.phase===1){
+  if(Math.min(Math.abs(p.x-a.x),Math.abs(p.y-a.y))<32&&s.inv<=0&&(v.decoy||0)<=s.t&&!paying5()){
+   let fee=Math.min(24,Math.max(0,s.money),96-(e.tax85||0))
+   if(!s.shield){s.money-=fee;s.ads+=fee;e.tax85=(e.tax85||0)+fee;if(fee)label(p,'竞价 −$'+fee,purple)}
+   hurt(35,'CPC-999 · 交叉激光')
+  }
+ }else if(dist(p,a)<96)hurt(45,'CPC-999 · 预判重炮')
+ e.attack85=null;e.cast85=s.t+2.1
+}
+function fireCpc85(e){
+ let phase=e.stage85||0,m=3+(e.guns85||0)*2-(e.bank85?2:0),a=lead85(e,46)
+ if(phase===2){
+  for(let j=1;j<m+3;j++)shot(e,a+j*tau/(m+4),20,red,true)
+ }else for(let j=-Math.floor(m/2);j<=Math.floor(m/2);j++)shot(e,a+j*.22,20,red,true)
+ e.cd=phase===3?2.1:1.55
+}
+function paintCombat85(){
+ let m=v.mortar85;if(m){ring(m.x,m.y,39,'#ff314a33',78);ring(m.x,m.y,78,m.end-s.t>.5?yellow:red,3);txt('坦克炮击 · 移动',m.x,m.y-85,yellow,14)}
+ let hit=v.lastHit85
+ if(hit&&s.t-hit.t<.22){
+  c.strokeStyle='#ff314a99';c.lineWidth=22;c.strokeRect(p.x-W/2,p.y-H/2,W,H)
+  for(let i=0;i<7;i++){let a=i*.9+wall;line(p.x+cos(a)*19,p.y+sin(a)*19,p.x+cos(a+.4)*42,p.y+sin(a+.4)*42,red,3)}
+ }
+ for(let e of s.foes)if(e.wind85>s.t&&Math.abs(e.x-p.x)<W/2+190&&Math.abs(e.y-p.y)<H/2+190)
+  line(e.x,e.y,e.x+cos(e.dir85)*177,e.y+sin(e.dir85)*177,e.wind85-s.t>.35?yellow:red,2)
+ let e=s.boss;if(!e)return
+ let a=e.attack85
+ if(a){
+  let col=a.end-s.t>.55?yellow:red
+  if(a.charge){line(e.x,e.y,a.x,a.y,'#ff324833',150);line(e.x,e.y,a.x,a.y,col,3);ring(a.x,a.y,85,col,3)}
+  else if(a.phase===1){
+   rect(a.x-32,p.y-H,64,H*2,'#bf35ff44');rect(p.x-W,a.y-32,W*2,64,'#bf35ff44')
+   for(let k of [-32,32]){line(a.x+k,p.y-H,a.x+k,p.y+H,col,2);line(p.x-W,a.y+k,p.x+W,a.y+k,col,2)}
+   txt('竞价激光 · 扣费',a.x,a.y-62,purple,16)
+  }else{ring(a.x,a.y,48,'#ff224633',96);ring(a.x,a.y,96,col,4)}
+ }
+ if(staged85(e)){
+  let phase=e.stage85||0
+  txt((e.cpc85?['竞价压制','预算燃烧','恶意点击','核心暴露']:['卫星防线','变体增援','历史核心','核心暴露'])[phase]+(phase<3?' · '+Math.ceil(40-s.t+e.born)+'s':'')+(e.bank85?' · 已破甲':''),e.x,e.y-124,yellow,15)
+  if(e.cpc85)for(let t of s.foes)if(t.turret85&&t.hp>0){line(t.x,t.y,e.x,e.y,'#ffb45688',3);txt((t.turret85<0?'左':'右')+'炮台',t.x,t.y-32,yellow,12)}
+ }
+}
+
+function pressureFire85(){
+ if(mode5===2||s.boss||paying5()){v.mortar85=null;v.anchor85=null;return}
+ const a=v.anchor85,m=v.mortar85
+ if(m&&s.t>=m.end){
+  v.mortar85=null;boom(m,78,4,.25)
+  if(dist(p,m)<78)hurt(26,'重装坦克 · 定点炮击')
+ }
+ if(!a||dist(a,p)>65){v.anchor85={x:p.x,y:p.y,next:s.t+4};return}
+ if(s.t<a.next)return
+ a.next=s.t+4.5
+ let tank=s.foes.find(e=>!e.fixed&&!e.unit&&e.hp>0&&(e.k===3||e.k===2))
+ if(!tank&&s.foes.length<cap())tank=spawn(rand(tau),310,3)
+ if(tank){v.mortar85={x:p.x,y:p.y,end:s.t+1.1};beam(tank,p,yellow,2)}
 }

@@ -122,11 +122,11 @@ function migrate6(a){
 }
 function validate6(a){
  let h=a.career5,r=a.run;if(!Array.isArray(h.assets)||!h.assets.every(i=>Number.isInteger(i)&&cost6[i])||!Array.isArray(h.won6)||!h.display||!Number.isFinite(h.spent)||h.spent>h.wealth)throw Error()
- if(r&&(!Array.isArray(r.v.queue)||!Array.isArray(r.v.ledger)||!r.s.gun.every(i=>i>=0)||r.v.cycle>6||r.v.cycle<0))throw Error()
+ if(r&&(!Array.isArray(r.v.queue)||!Array.isArray(r.v.ledger)||!r.s.gun.every(i=>i>=0)||!Number.isInteger(r.v.cycle)||r.v.cycle>6||r.v.cycle<0))throw Error()
 }
 function dividend6(r){return Math.floor(Math.max(0,r.profit)*7.2*(v.job>=8?Math.min(7,v.month*.22):0))+(v.month%12===0?180000:0)}
 function floor6(){return [1001,101,11,4,3,2,1][v.cycle]}
-function boostRank6(k){v.rank=Math.max(floor6(),Math.ceil(v.rank*(1-k)))}
+function boostRank6(k){v.rank=Math.max(floor6(),Math.ceil(v.rank*(1-k)));syncGate85()}
 function ranking6(){
  let orders=s.orders-v.prev;v.prev=s.orders;let was=v.rank
  let k=was>5000?.012:was>1000?.009:was>100?.006:.004
@@ -134,7 +134,7 @@ function ranking6(){
  else if(!s.stock||s.t-s.income>15){v.rank=Math.min(99999,Math.ceil(was*(s.stock?1.009:1.045)));}
  
  if(was>=4&&v.rank<4&&v.cycle<4)v.rank=4
- if(v.rank===floor6()&&v.cycle<6&&!v.target){v.target=v.points.find(o=>o.type===3&&o.n===v.cycle)}
+ syncGate85()
  v.changes=was-v.rank;if(v.changes>2000)fx6(6)
  v.nextRank=s.t+5
 }
@@ -186,4 +186,29 @@ function hud6(){
  $('rank4').textContent='BSR #'+k+(v.changes>0?' ▲'+v.changes:v.changes<0?' ▼'+(-v.changes):'')+' · 风险 '+v.risk
  $('goal6').textContent=(duel5()?bios6[s.boss.side][1]:goal+' · 美西 '+String(Math.floor(s.progress/7.5)).padStart(2,'0')+'h')+(v.yellow?' / 黄标 −30%':'')+(v.cube>t?' / 配送 $9':'')+(v.tro?' / 冻结 '+cash(v.tro.money):'')+(v.contract?' / 悬赏剩 '+Math.max(0,v.contract-s.kills):'')
  hud8();if(duel5())$('clock').innerHTML=(v.collect7?'坂田银行 · 追债人':guards[s.boss.side])+'　'+Math.ceil(100*s.boss.hp/s.boss.max)+'%<br><small>PHASE 0'+(1+Math.max(0,s.boss.phase6))+' · 威胁 '+(s.boss.tier8||'A')+'</small>'
+}
+
+
+// A cleared gate is represented only by cycle. Scans and imported maps cannot skip a tier.
+function gateReady85(){
+ return mode5!==4&&v.cycle<6&&!duel5()&&(v.rank===floor6()||v.openGate85===v.cycle)
+}
+function gatePoint85(){
+ return gateReady85()?v.points.find(o=>o.type===3&&o.n===v.cycle):null
+}
+function syncGate85(){
+ v.rank=Math.max(floor6(),v.rank);v.best=Math.max(floor6(),v.best??v.rank)
+ if(v.rank===floor6()&&v.cycle<6)v.openGate85=v.cycle
+ let g=gatePoint85()
+ v.points=v.points.filter(o=>o.type!==3||o===g)
+ if(v.target?.type===3&&v.target!==g)v.target=null
+ if(!gateReady85()||s.boss)return
+ if(!g){
+  g=point4(3,Math.atan2(p.dy,p.dx)+.45,420,v.cycle)
+  tip85('排名关口 · 沿金色引导线击破 #'+ranks[v.cycle]+' '+guards[v.cycle])
+ }
+ if(dist(p,g)>950){
+  let a=angle(p,g);g.x=p.x+cos(a)*520;g.y=p.y+sin(a)*520;g.away=false
+ }
+ v.target=g
 }

@@ -7,12 +7,16 @@ const ranks=[1000,100,10,3,2,1],guards=['千评老链接','深圳大卖','美国
 const festival4=['Prime Day · 流量和广告费上升','黑五 · 双倍销售','网一 · 无人机围攻','万圣节 · 南瓜虫潮','圣诞 · 赠送 60 件','节后 · 集体退货','春节 · 工厂停单','超级碗 · 橄榄球轰炸'];
 const u4=(key,d)=>office.until[key]=s.t+d;
 function point4(type,a=rand(tau),r=340+rand(320),n=0){
+ if(type===3){
+  if(!gateReady85()||n!==v.cycle)return null
+  const old=gatePoint85();if(old)return old
+ }
  let o={type,x:p.x+cos(a)*r,y:p.y+sin(a)*r,n,born:s.t};
  if(type===1){let t=rand(100);if(own6(15))t=Math.max(0,t-18);o.grade=[5,25,60,85,97,101].findIndex(b=>b>t);o.job=Math.floor(rand(7))}
  if(type===5)o.grade=v.firstBox?Math.floor(rand(5)):4;if(type===5)v.firstBox=true;v.points.push(o);return o
 }
 function seed4(){
- point4(1,0,300);point4(3,Math.PI,360);point4(2,2,540);point4(4,-1,420);
+ point4(1,0,300);point4(2,2,540);point4(4,-1,420);
  point4(0,.8,300,6);point4(0,-2.3,500,6);
  [0,10,2,5,8,15,9,3].forEach((n,i)=>point4(0,i*2.4+1.1,560+95*i,n));point4(5,-2.16,420);point4(6,.92,430)
 }
@@ -22,7 +26,7 @@ function scan4(){
  if(s.t<v.scan){let cost=100*(1+v.paid);if(s.money<cost)return notice('余额不足');fee(cost);v.paid++}
  else{v.scan=s.t+30;v.paid=0}
  let r=rand(100),i=[25,45,60,70,80,90,95,101].findIndex(x=>x>r),type=[1,6,5,6,6,3,0,6][i];
- if(type===3&&v.cycle>=6)type=5;v.target=point4(type,rand(tau),225,[0,3,0,1,2,Math.min(5,v.cycle),8,4][i]);if(tool(10))point4(5,rand(tau),270);
+ if(type===3&&!gateReady85())type=5;v.target=point4(type,rand(tau),225,[0,3,0,1,2,Math.min(5,v.cycle),8,4][i]);if(tool(10))point4(5,rand(tau),270);
  v.radar=s.t+1.2;beep(320,.55,'triangle',.07,1320);notice('发现 '+name4(v.target)+' · 跟随青色箭头')
 }
 function navigate4(i){v.target=v.points[i];resume();notice('已导航 · '+name4(v.target))}
@@ -76,7 +80,7 @@ function explore4(){if(v.disaster>s.t){c.save();c.strokeStyle=red;c.lineWidth=20
  }
  }
  let prim8=typeof primaryObjective8==='function'?primaryObjective8():null
- if(v.target&&(!prim8||Math.hypot(prim8.x-v.target.x,prim8.y-v.target.y)>24)){let a=angle(p,v.target);c.save();c.translate(p.x,p.y);c.rotate(a);poly(cyan,143,0,121,-10,126,0,121,10);c.restore();txt(Math.ceil(dist(p,v.target))+'m',p.x+cos(a)*164,p.y+sin(a)*164+5,cyan,15)}
+ if(v.target&&!prim8?.gate85&&(!prim8||Math.hypot(prim8.x-v.target.x,prim8.y-v.target.y)>24)){let a=angle(p,v.target);c.save();c.translate(p.x,p.y);c.rotate(a);poly(cyan,143,0,121,-10,126,0,121,10);c.restore();txt(Math.ceil(dist(p,v.target))+'m',p.x+cos(a)*164,p.y+sin(a)*164+5,cyan,15)}
 }
 function alert4(msg,d=3){$('flash4').textContent=msg;v.alarm=s.t+d;beep(420,.17,'triangle',.05,120)}
 function hud4(){ $('hud').classList.toggle('boss4',!!s.boss);
