@@ -75,9 +75,7 @@ function mix7(){
   r.pump=ac.createGain();r.pump.connect(r.bed)
   r.drumBus=ac.createGain();r.drumBus.connect(r.bed)
 
-  r.loaded=Promise.all(Object.entries(samples7).map(async ([k,list])=>{
-   r.buffers[k]=await Promise.all(list.map(x=>ac.decodeAudioData(Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer)))
-  }))
+  decodeSound86()
   setInterval(score7,40)
  }
  let now=ac.currentTime
@@ -86,7 +84,7 @@ function mix7(){
  r.lowShelf.gain.setTargetAtTime(mix6.night?0:3.6,now,.04)
  r.out.gain.setTargetAtTime(enabled?(mix6.night?.42:.96):0,now,.015)
 }
-document.addEventListener('pointerdown',()=>init(),{once:true})
+document.addEventListener('pointerdown',()=>{if(boot86.code)init()},{once:true})
 
 function controls6(){
  return '<p>'+['音乐','战斗','提示','语音'].map((n,i)=>{
@@ -555,6 +553,32 @@ function score7(){
   if(pay||boss||bpm>=136){
    let pattern=pay?[4,5,6,8,6,5,4,3]:boss?[4,4.24,6,4.24,8,6,4.24,4]:[4,4.76,6,8,6,4.76,4,3]
    if(j%2===0||enraged)arp7(t,root*pattern[(i>>1)%8],step*1.8,boss?1800:1350,boss?.054:.042)
+  }
+ }
+}
+
+
+// Synthesis remains available even if the optional recordings are offline.
+function loadSound86(){
+ if(window.audio86)return decodeSound86()
+ const el=document.createElement('script');el.src='samples86.js'
+ el.onload=decodeSound86
+ el.onerror=()=>{if(!loadSound86.retried){loadSound86.retried=true;setTimeout(loadSound86,4000)}}
+ document.head.append(el)
+}
+async function decodeSound86(){
+ if(!ac||!window.audio86||rack7.loaded)return
+ rack7.loaded=true
+ const bank=window.audio86;window.audio86=null
+ for(const [key,list] of Object.entries(bank)){
+  for(const clip of list){
+   try{
+    const binary=atob(clip),bytes=new Uint8Array(binary.length)
+    for(let i=0;i<bytes.length;i++)bytes[i]=binary.charCodeAt(i)
+    const decoded=await ac.decodeAudioData(bytes.buffer)
+    ;(rack7.buffers[key]??=[]).push(decoded)
+   }catch{}
+   await new Promise(resolve=>setTimeout(resolve,16))
   }
  }
 }

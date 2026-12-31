@@ -2,12 +2,12 @@ function field3(dt){
  let o=office,t=s.t;
  if(active('缩圈')&&dist(p,o.center)>185)hurt(5);
  if(o.ship){
- let q=o.ship;if(active('提速')){q.eta=Math.min(q.eta,t+1);o.until.提速=0;q.delay=false}
+ let q=o.ship;if(q.wait86)q.eta+=dt;else if(active('提速')){q.eta=Math.min(q.eta,t+1);o.until.提速=0;q.delay=false}
  if(q.i===0&&!q.pirate8&&q.eta-t<q.t*.55&&q.eta-t>4&&!s.boss&&!paying5()&&state==='play'){
   q.pirate8=true;
   if(rand(1)<.28)return pirateEvent8(q)
  }
- if(q.eta<=t){if(!s.stock)badge(24);if(s.stock<=3)highlight8(0,'极限补货',q.name+' 到仓 +'+q.n+' 件');cargo(q.n,q.cost/q.n);fx6(4);o.ship=null;notice(q.name+' 到仓 +'+q.n+' 件',1.6)}
+ if(!q.wait86&&q.eta<=t){if(!s.stock)badge(24);if(s.stock<=3)highlight8(0,'极限补货',q.name+' 到仓 +'+q.n+' 件');cargo(q.n,q.cost/q.n);fx6(4);o.ship=null;notice(q.name+' 到仓 +'+q.n+' 件',1.6)}
  }
  if(o.task){
  let a=o.task,d=dist(p,a);
@@ -76,11 +76,12 @@ function flight3(){
  if(o.ship)return;
  if((v.auto5||has(24)||combo4(13,3,5))&&s.stock<=threshold8())for(let i of [1,2,0])if(quote3(i).cost<=s.money){order3(i,true);break}
 }
-function pirateEvent8(q){
+function pirateEvent8(q){q.wait86=true;draftState85();checkpoint5()}
+function pirateChoices86(q){
  let refund=Math.round(q.cost*.7)
- modal4('⚠ 海运警报 · 慢船被海盗劫走了！','你的 '+q.name+'（'+q.n+' 件货柜）在红海被海盗拦截，船长发来紧急求助：',[
+ return [
   ['给海盗安利产品卖他一批（+$380 · 立即放行 1s 到仓）',()=>{s.money+=380;q.eta=s.t+1;ticket6('海盗试完真香 · 当场团购！','收到货款 +$380，海盗护航慢船 1 秒极速到仓',9,'SHIPPING  /  红海带货')}],
   ['走海运保险理赔 + 空运救急（理赔 +'+cash(refund)+' · 立补 45 件）',()=>{s.money+=refund;cargo(45,4);q.eta+=6;ticket6('海运保险理赔到账','获赔 '+cash(refund)+' 并空运补发 45 件救急，原船延误 6s',6,'SHIPPING  /  保险救急')}],
-  ['让货代游过去抢回来！（8 秒追船任务 · 成功双倍货量）',()=>{q.n=Math.round(q.n*1.5);q.eta+=4;apply3('追船');ticket6('货代已跳海追船！','8 秒内赶到黄色标记，成功直接 1.5 倍货量入库！',9,'SHIPPING  /  抢回货柜')}]
- ])
+  ['让货代游过去抢回来！（8 秒追船任务 · 货量 ×1.5）',()=>{q.n=Math.round(q.n*1.5);q.eta+=4;apply3('追船');ticket6('货代已跳海追船！','8 秒内赶到黄色标记，成功直接 1.5 倍货量入库！',9,'SHIPPING  /  抢回货柜')}]
+ ]
 }

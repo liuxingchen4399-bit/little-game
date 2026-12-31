@@ -27,20 +27,20 @@ function select(i){
  $('route').textContent=pilots[i][4]+'　/　'+cash(mode5===3?450:pilots[i][3])+"　·　"+modeDesc5[mode5];$('art').style.filter='hue-rotate('+[0,205,275][i]+'deg)';
 }
 function home(){
- $('draft85').hidden=$('radio85').hidden=true;
+ $('inbox86').hidden=$('draft85').hidden=$('radio85').hidden=true;
  state='home';stick=null;keys={};$('overlay').hidden=$('hud').hidden=true;$('boardBtn8').hidden=true;$('art').hidden=$('home').hidden=$('brand').hidden=false;$('help').textContent='操作指南　?';$('best').textContent='最高净利　'+cash(high);select(id);modeText()
 }
-function init(){if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume();mix7()}
+function init(){if(!boot86.code)return;try{if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume().catch(()=>{});mix7()}catch{enabled=false}}
 function sound(){init();enabled=!enabled;mix7();if(!enabled)window.speechSynthesis?.cancel();$('audio').textContent='音效 '+(enabled?'ON':'OFF');beep(660)}
 function beep(f,d){uiSound7(f)}
 function show(mode,title,html,tag='BANTIAN　//　2077'){
- $('draft85').hidden=$('radio85').hidden=true;state=mode;keys={};stick=null;$('overlay').hidden=false;$('overlay').innerHTML='<section><small><em>'+tag+'</em></small><h2>'+title+'</h2>'+html+'</section>';$('overlay').scrollTop=0
+ $('inbox86').hidden=$('draft85').hidden=$('radio85').hidden=true;$('overlay').classList.toggle('half86',['shipping','spot'].includes(mode));state=mode;keys={};stick=null;$('overlay').hidden=false;$('overlay').innerHTML='<section><small><em>'+tag+'</em></small><h2>'+title+'</h2>'+html+'</section>';$('overlay').scrollTop=0
 }
 function resume(){document.activeElement?.blur();state='play';$('overlay').hidden=true;keys={};stick=null}
-function start(){if(!ready){Promise.all([unit.decode(),bug.decode(),heroes.decode()]).then(()=>{if(ready&&state==="home")start()});return}
+function start(){if(!boot86.ok)return boot86.request()
  $('cut8').hidden=true;init();tryLandscape8();resume();$('home').hidden=$('art').hidden=$('brand').hidden=$('chat').hidden=true;$('hud').hidden=false;$('boardBtn8').hidden=false;$('help').textContent='Ⅱ　暂停';
  p={x:0,y:0,hp:200,a:0,dx:1,dy:0};s={lots:[{price:4,count:60}],t:0,stage:0,period:fast?60:240,progress:0,money:pilots[id][3],sales:0,ads:0,stock:60,orders:0,bought:0,cost:0,kills:0,lv:1,xp:0,need:need8(1),spawn:0,foes:[],shots:[],fx:[],history:[],gun:[0,0,0,0,0,1],tool:[0,0,0,0,0,0],cd:Array(9).fill(0),perks:new Set(),dash:0,inv:0,ult:0,power:0,chat:4,msg:0,shield:0,revive:0,shake:0,beat:0,next:0,blue:0,repair:0,boost:0,surge:0,freeze:0,chaos:1,save:0,combo:0};
- officeStart();reset4();deploy();init5();syncXP8();hud();tip85('冲刺就绪免费 · 冷却时再按每次扣公司 $50',4200)
+ officeStart();reset4();$('inbox86').dataset.key='';deploy();init5();syncXP8();hud();tip85('冲刺就绪免费 · 冷却时再按每次扣公司 $50',4200)
 }
 const has=i=>+s.perks.has(i),tool=i=>s.tool[i]*(id===2?1.3:1),link=i=>!!(s.tool[pairs[i][0]]&&s.tool[pairs[i][1]]),evolved=i=>s.gun[i]>=4&&(i!==1||tool(1)),maxhp=()=>Math.max(50,base6()-20*has(20)-(v?.reduce||0)),profit=()=>s.sales-6*s.orders-s.cost-s.ads-office.bill;
 function notice(str,t=2){$('note').classList.toggle('bossMsg',!!s.boss);$('note').textContent=str;s.msg=t}
@@ -66,7 +66,7 @@ function upgrade(){
  s.xp=Math.min(s.need*.25,s.xp-s.need);let h=maxhp();s.lv++;p.hp+=maxhp()-h;s.need=need8(s.lv);s.readyAt=s.t+14;v.npc=Math.max(v.npc,s.t+10);promote5();v.picks85=(v.picks85||0)+1;if(v.picks85===1)offer4();else{draftState85();checkpoint5()}
 }
 function choose(j){
- if(state!=='play'||v.fold85||!v.picks85||!Number.isInteger(s.opts[j])||v.cut8>wall)return;
+ if(state!=='play'||v.tab86!=='draft'||v.fold85||!v.picks85||!Number.isInteger(s.opts[j])||v.cut8>wall)return;
  applyPick85(j);v.picks85--;s.opts=[];document.activeElement?.blur()
  if(v.picks85)offer4();else{draftState85();checkpoint5()}
 }
@@ -215,7 +215,7 @@ function rain(){
  for(let i=1;i<90;i++){let x=(i*137.37+W-(wall*98)%W)%W,y=(i*233.84+wall*(375+i))%H;c.moveTo(x,y);c.lineTo(x-4,y+15)}
  c.stroke()
 }
-const floor=new Image();floor.src='arena.png';function road(){if(floor.naturalWidth){let size=910;for(let i=Math.floor((p.x-W/2-40)/size);i<=(p.x+W/2+40)/size;i++)for(let j=Math.floor((p.y-H/2-40)/size);j<=(p.y+H/2+40)/size;j++){c.save();c.translate(i*size,j*size);c.scale(i%2?-1:1,j%2?-1:1);c.drawImage(floor,i%2?-size:0,j%2?-size:0,size+1,size+1);c.restore()}rect(p.x-W/2-40,p.y-H/2-40,W+80,H+80,['#00091239','#24073436','#54001a38'][s.stage]||'#0004');return}
+const floor=new Image();floor.src='arena.webp';function road(){if(floor.naturalWidth){let size=910;for(let i=Math.floor((p.x-W/2-40)/size);i<=(p.x+W/2+40)/size;i++)for(let j=Math.floor((p.y-H/2-40)/size);j<=(p.y+H/2+40)/size;j++){c.save();c.translate(i*size,j*size);c.scale(i%2?-1:1,j%2?-1:1);c.drawImage(floor,i%2?-size:0,j%2?-size:0,size+1,size+1);c.restore()}rect(p.x-W/2-40,p.y-H/2-40,W+80,H+80,['#00091239','#24073436','#54001a38'][s.stage]||'#0004');return}
  let base=['#081622','#161629','#241222'][s.stage]||'#091521';rect(p.x-W/2-30,p.y-H/2-30,W+60,H+60,base);
  for(let i=Math.floor((p.x-W/2)/420)-1;i<=(p.x+W/2)/420+1;i++)for(let j=Math.floor((p.y-H/2)/330)-1;j<=(p.y+H/2)/330+1;j++){
  c.save();c.translate(i*420,j*330);let col=(i+j)%2?'#ff276b':'#1ceafa';
@@ -271,10 +271,9 @@ cv.onpointermove=e=>{if(stick?.id===e.pointerId){let x=e.clientX/Z-stick.x,y=e.c
 cv.onpointerup=cv.onpointercancel=e=>{if(stick?.id===e.pointerId)stick=null};
 function frame(t){
  let dt=Math.min(.08,(t-previous)/1000);previous=t;wall=t/1000;
- if(state==='play'&&v.cut8){if(v.cut8>wall)dt=0;else skip8()}if(state==="play"&&v.freeze5>wall)dt=0;if(state==="play"&&v.slow>s.t)dt*=.48;if(dt>.039&&++slow>55)lite=true;if(state==='play'){draftState85();while(dt>0&&state==='play'&&!(v.cut8>wall)){tick(Math.min(dt,.018));dt-=.018}if(state==='play'&&wall>(s.ui||0)){hud();s.ui=wall+.09}}
+ if(state==='play'&&v.cut8){if(v.cut8>wall)dt=0;else skip8()}if(state==="play"&&v.freeze5>wall)dt=0;if(state==="play"&&v.slow>s.t)dt*=.48;if(dt>.039&&++slow>55)lite=true;if(state==='play'){draftState85(); while(dt>0&&state==='play'&&!(v.cut8>wall)){tick(Math.min(dt,.018));dt-=.018}if(state==='play'&&wall>(s.ui||0)){hud();s.ui=wall+.09}}
  if(state==='play'&&!(v.cut8>wall)||frame.refresh8||frame.mode8!==state||state==='home'&&wall>=(frame.next8||0)){
   draw();frame.mode8=state;frame.refresh8=false;frame.next8=wall+.04
  }
  requestAnimationFrame(frame)
 }
-window.addEventListener('load',()=>{initTouch8();initRival8();requestAnimationFrame(frame)})

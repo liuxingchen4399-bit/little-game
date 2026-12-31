@@ -1,4 +1,4 @@
-const bossSheet=new Image();bossSheet.src='boss.png'
+const bossSheet=new Image(),bossURL86='boss.webp'
 const bios6=[
 ['我上架的时候，你还不知道什么叫跨境。','击碎五星卫星和历史核心，阻止复活','祖传 ASIN · 自然炮增幅','链接还在，运营又换了一个。'],
 ['这个类目我亏了三年，你准备亏多久？','拆掉广告炮台，每座解除 5% 减伤。激光结束后集中反击','集团黑卡 · 广告费减半','这个项目我们早就战略性放弃了。'],
@@ -132,7 +132,7 @@ function win4(e){
 function paintBoss6(e,r){
  let i=e.side;if(i===6)return icon4(10,e.x,e.y,2*r)
  if(i===7)return c.drawImage(atlas,id*512,0,512,490,e.x-r,e.y-r,r*2,r*2)
- if(!bossSheet.naturalWidth)return
+ if(!bossSheet.naturalWidth){c.drawImage(atlas,0,506,512,518,e.x-r,e.y-r,2*r,2*r);return}
  c.drawImage(bossSheet,i%3*512+1,Math.floor(i/3)*512+1,510,510,e.x-r,e.y-r,2*r,2*r)
  if(e.breach>s.t)ring(e.x,e.y,r,green,5)
  if(i===2&&!e.broken8){c.beginPath();c.arc(e.x,e.y,r,e.face-1.15,e.face+1.15);c.strokeStyle=cyan;c.lineWidth=6;c.stroke()}

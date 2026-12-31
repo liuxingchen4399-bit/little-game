@@ -45,7 +45,7 @@ function join5(i){
 }
 
 function invite5(){
- if(mode5===2||s.boss||s.t<v.npc||s.progress>132&&!v.beaten||paying5())return;
+ if(v.mail86!=null||mode5===2||s.boss||s.t<v.npc||s.progress>132&&!v.beaten||paying5())return;
  let ids=deals3.map((_,i)=>i).filter(i=>!((office.founder||v.staff.includes(4))&&deals3[i][0][0]==='0'));
  let left=ids.filter(i=>!office.asks.has(i));if(!left.length){office.asks.clear();left=ids}
  deal3(pick3(left))
@@ -54,11 +54,14 @@ const moodDelta7=[5,-9,0]
 const hints5={直营:'出现会召集同行的竞对机甲',回血:'健康回满',围攻:'售价翻倍 8 秒，同行围攻',暴击:'10 秒暴击率 +30 个百分点',免费:'10 秒免广告费',补贴:'获得 $100 补贴',盾:'获得护盾',冻结:'全场冻结 4 秒',火力:'10 秒攻击 +60%',独立:'大招立即就绪',双倍:'售价翻倍 10 秒',金榜:'售价翻倍，同行围攻',直问:'返还 $80',提速:'快递加速',折扣:'补货八折',样品:'先双倍伤害，随后减半',发票:'费用抵扣一次',清货:'折价出售 45 件以内',团建:'回血，扣 $60',转化:'转化翻倍 15 秒',导师:'击破收学费',资料:'限时收集任务',公开:'同行蜂拥而入',客服:'尝试解除异常',创业:'启动金 $600，转为老板',注资:'获得 $500，遭遇围攻',查验:'限时查验任务',质检:'压制退货怪',狂热8:'8 秒三倍伤害，五倍广告费',实习:'实习生升级',审计:'扣费 $120',扫描:'拦截扫描器',同行:'遭遇竞对',清屏:'全屏攻击',追船:'追船任务',涨薪:'全员护盾 +3',补货:'库存 +40'};
 function deal3(i){
  tone7('triangle',110,260,.28,.09,0,0,'alerts');fx6(16+Number(deals3[i][0][0]));office.deal=i;office.asks.add(i);let [title,...a]=deals3[i],n=+title[0];
+ if(n!==0){v.mail86=i;draftState85();checkpoint5();return}
  show('decision',title.slice(2).replaceAll('_',' '),'<div class="menu4">'+a.map((r,j)=>{let [label,k]=r.split(' ');return '<button class="answer5" onclick="decide3('+j+')"><em>0'+(j+1)+'</em>　'+label+'<p>'+(hints5[k]||k)+(v.team.length?'<br>士气 '+(moodDelta7[j]===0?'不变':(moodDelta7[j]>0?'+':'')+moodDelta7[j]):'')+'</p></button>'}).join('')+'</div><p>战场已冻结　/　按 1、2、3 或点击选项回复</p>','<span class="face5">'+face3(n)+names3[n]+'　//　紧急决策</span>');beep(410,.28,'triangle',.1,990);checkpoint5()
 }
 function decide3(j){
- if(state!=='decision'||![0,1,2].includes(j))return;
- let a=deals3[office.deal],k=a[j+1].split(' ')[1];resume();morale7(j);v.npc=s.t+52+rand(14);s.shield+=s.tool[15];s.money+=50*s.tool[12];ping(+a[0][0],apply3(k),true);if(office.founder)v.job=Math.max(v.job,8);s.inv=1;s.readyAt=Math.max(s.readyAt,s.t+8);checkpoint5()
+ const live=state==='play'&&v.tab86==='mail'&&!v.fold85&&v.mail86!=null
+ if((!live&&state!=='decision')||![0,1,2].includes(j))return
+ if(live){office.deal=v.mail86;v.mail86=null}
+ let a=deals3[office.deal],k=a[j+1].split(' ')[1];if(!live)resume();morale7(j);v.npc=s.t+52+rand(14);s.shield+=s.tool[15];s.money+=50*s.tool[12];ping(+a[0][0],apply3(k),true);if(office.founder)v.job=Math.max(v.job,8);s.inv=Math.max(s.inv,1);s.readyAt=Math.max(s.readyAt,s.t+8);draftState85();checkpoint5()
 }
 const shipments5=()=>[office.ship,...v.extraShip].filter(Boolean);
 function order3(i,auto=false){
@@ -269,7 +272,7 @@ function slip5(i){
 function pause(){
  if(state==='pause')return resume();if(['guide','hall'].includes(state))return home();if(!['home','play'].includes(state))return;
  let live=state==='play';if(live)checkpoint5();
- show(live?'pause':'guide',live?role5():'上岗指南','<div class="archive">'+book7(live)+bestiary8()+'方向键 / WASD / 拖动移动，自动射击。战斗只需 2 个爽键：空格「爆单冲刺」（无敌突进 + 落地清弹冲击波 + 半屏磁吸 + 1.8s 攻速爆发 + 免费齐射 + 三机甲专属技，就绪免费，冷却时再按每次消耗 $50 公司资金，超频不追加无敌时间）、E「大招」。强化卡可收起，战斗不停，按 1/2/3 选择。每击破 40 只同行自动触发全屏重炮轰炸 + 吸金！<br>全自动 0 点击指引：无需点条幅，地面常驻柔和虚线 + 脚下罗盘自动指引当前目标（限时热点 LD 黄金坑 / 美森快船护航 / 招聘市场 / 守护者）。LD 黄金坑纯靠走位贪婪：站满 5s 稳拿奖，扛到 8s 自动爆出 ×3 超级大奖！<br>F 主动进建筑，R 补货，Tab 查看经营，Esc 暂停。六大生态分区自带显性 Buff 与非阻挡机关（华强北超频圈、义乌采购八折、盐田传送带+海运七折、洛杉矶转化+35%、暗网风控扫光+掉金×2）。<br>升级、阿星转正与紧急决策均为三选一（1/2/3）。首月第 120 秒迎战首领，次月第 112 秒，之后第 105 秒，180 秒自动发薪。5 / 10 / 16 / 23 级进化。<br>'+modes5.map((m,i)=>m+' · '+modeDesc5[i]).join('<br>')+(live?'<p>'+titles5[v.job]+' · 提成 '+rates5[v.job]+'% · 本月订单 '+(s.orders-v.monthStart.orders)+' · 下个挑战 '+(ranks[v.cycle]||'已登顶')+'</p><em>伤害 / 击破</em><br>'+Object.entries(v.totals).map(([n,a])=>n+'　'+Math.round(a.d)+' / '+a.k).join('<br>')+'<p>'+v.team.map(a=>staffName7(a)+' LV.'+a.lv+' · '+quirks7[a.i]).join('<br>')+'</p>战利品 '+v.loot.map(i=>prizes5[i]).join(' / ')+'<p>已选 '+v.cards.map(([i,g])=>'<span style="color:'+palette5[g]+'">'+cardName5(i)+'</span>').join(' · ')+'</p>'+v.reports.map(r=>'<p>'+report5(r)+'</p>').join(''):'')+(live?stats6():'')+controls6()+'<details><summary>装备图鉴</summary>'+[...guns,...tools,...perks].map((n,i)=>n+' · '+[...desc.slice(0,6),...details,...tips][i]).join('<br>')+'</details></div><p>'+(live?'<button onclick="resume()">继续</button> <button onclick="openShare8()">分享</button> <button onclick="home()">保存回机库</button> <button onclick="export5()">导出</button> <button onclick="prompt8(\'确定退休并结算本局？\',()=>{resume();finish(true)})">退休结算</button>':'<button onclick="home()">返回</button> <button onclick="openShare8()">分享</button>')+'</p>')
+ show(live?'pause':'guide',live?role5():'上岗指南','<div class="archive">'+book7(live)+bestiary8()+'方向键 / WASD / 拖动移动，自动射击。战斗只需 2 个爽键：空格「爆单冲刺」（无敌突进 + 落地清弹冲击波 + 半屏磁吸 + 1.8s 攻速爆发 + 免费齐射 + 三机甲专属技，就绪免费，冷却时再按每次消耗 $50 公司资金，超频不追加无敌时间）、E「大招」。强化卡可收起，战斗不停，按 1/2/3 选择。每击破 40 只同行自动触发全屏重炮轰炸 + 吸金！<br>全自动 0 点击指引：无需点条幅，地面常驻柔和虚线 + 脚下罗盘自动指引当前目标（限时热点 LD 黄金坑 / 美森快船护航 / 招聘市场 / 守护者）。LD 黄金坑纯靠走位贪婪：站满 5s 稳拿奖，扛到 8s 自动爆出 ×3 超级大奖！<br>F 主动进建筑，R 补货，Tab 查看经营，Esc 暂停。六大生态分区自带显性 Buff 与非阻挡机关（华强北超频圈、义乌采购八折、盐田传送带+海运七折、洛杉矶转化+35%、暗网风控扫光+掉金×2）。<br>老板来电全屏暂停。阿星审批、普通来电和升级可切换，按 Esc 收起，按数字键作答。首月第 120 秒迎战首领，次月第 112 秒，之后第 105 秒，180 秒自动发薪。5 / 10 / 16 / 23 级进化。<br>'+modes5.map((m,i)=>m+' · '+modeDesc5[i]).join('<br>')+(live?'<p>'+titles5[v.job]+' · 提成 '+rates5[v.job]+'% · 本月订单 '+(s.orders-v.monthStart.orders)+' · 下个挑战 '+(ranks[v.cycle]||'已登顶')+'</p><em>伤害 / 击破</em><br>'+Object.entries(v.totals).map(([n,a])=>n+'　'+Math.round(a.d)+' / '+a.k).join('<br>')+'<p>'+v.team.map(a=>staffName7(a)+' LV.'+a.lv+' · '+quirks7[a.i]).join('<br>')+'</p>战利品 '+v.loot.map(i=>prizes5[i]).join(' / ')+'<p>已选 '+v.cards.map(([i,g])=>'<span style="color:'+palette5[g]+'">'+cardName5(i)+'</span>').join(' · ')+'</p>'+v.reports.map(r=>'<p>'+report5(r)+'</p>').join(''):'')+(live?stats6():'')+controls6()+'<details><summary>装备图鉴</summary>'+[...guns,...tools,...perks].map((n,i)=>n+' · '+[...desc.slice(0,6),...details,...tips][i]).join('<br>')+'</details></div><p>'+(live?'<button onclick="resume()">继续</button> <button onclick="openShare8()">分享</button> <button onclick="home()">保存回机库</button> <button onclick="export5()">导出</button> <button onclick="prompt8(\'确定退休并结算本局？\',()=>{resume();finish(true)})">退休结算</button>':'<button onclick="home()">返回</button> <button onclick="openShare8()">分享</button>')+'</p>')
 }
 function cardName5(i){return i>=200?fallback5(i):i>=100?tools[i-100]:i<6?guns[i]:perks[i-12]}
 function saved5(){try{return localStorage.cb8run}catch{return null}}
@@ -280,10 +283,11 @@ function checkpoint5(){
  }catch{notice('无法自动存档')}
 }
 function load5(){
+ if(!boot86.ok)return boot86.request('load')
  let o=JSON.parse(saved5());if(!o)return;
  ({s,p,v,office,id,mode5}=o);s.boss=s.foes[s.boss]||null;v.target=v.points[v.target];v.thief=s.foes[v.thief]||v.field?.foes[v.fieldThief8];for(let b of s.shots)b.target=s.foes[b.target];
  for(let [obj,key] of [[s,'perks'],[v,'ban'],[office,'won'],[office,'seen'],[office,'asks']])obj[key]=new Set(obj[key]);
- setup7();syncXP8();syncGate85();
+ setup7();syncXP8();syncGate85();$('inbox86').dataset.key='';
  if(s.boss?.side===1&&!s.boss.scaled85){
   const boss=s.boss,limit=guardHp85(1)
   for(let a of [boss,...linked6(boss)]){let next=Math.min(a.max,a===boss?limit:Math.max(260,limit*.022));if(a.max>0){a.hp*=next/a.max;a.max=next}}
@@ -314,11 +318,14 @@ onkeydown=e=>{
  if(isSpace||k.startsWith('Arrow'))e.preventDefault();
  if(state==='play'&&v.cut8>wall){if(isSpace||k==='Escape'||k==='Enter')skip8();return}
  if(state==='board'){e.preventDefault();if(e.repeat)return;if(['Tab','Escape','KeyR'].includes(k)){resume();if(k==='KeyR')supply()}return}
- if(state==='hr'){if(e.repeat)return;if(k==='Escape')closeHr8();else if(k==='KeyR'){closeHr8();supply()}else if([0,1,2].includes(j))chooseHr8(j);return}
+
  if(state==='play'&&k==='Tab'){e.preventDefault();if(!e.repeat)dashboard8();return}
  if(e.repeat)return;
  if(state==='garage'&&k==='Escape')return home();if(state==='decision'){if(k==='KeyR')return supply();return decide3(j)}
- if(state==='play'&&v.picks85&&!v.fold85&&[0,1,2].includes(j)&&e.target.tagName!=='SELECT')return choose(j)
+ if(state==='play'&&!v.fold85&&v.tab86&&!$('inbox86').hidden){
+  if(k==='Escape')return fold86()
+  if([0,1,2].includes(j)&&e.target.tagName!=='SELECT'){e.preventDefault();return respond86(v.tab86,j)}
+ }
  if(state==='spot'){if(k==='KeyR'){decline4();supply();return}if(k==='Escape')decline4();else if(j>=0)accept4(j);return}
  if(state==='shipping'){if(k==='Escape'||k==='KeyR')resume();else if([0,1,2].includes(j))order3(j);return}
  if(k==='Escape'){if(state==='archive')return $('return3').click();if(state==='map')return resume();return pause()}

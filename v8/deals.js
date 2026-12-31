@@ -36,7 +36,10 @@ function buy4(o){
 }
 const shadowGear=['黑色流量核心 · 伤害 +50% / 健康上限 −10','暗影复制器 · 分身 +2 / 风险 +20','禁忌排名引擎 · BSR 提升 / 风险 +25','血色广告 · 广告费 −80% / 每秒 −1 健康','黑洞订单 · 旺季 20 秒 / 风险 +35','深渊协议 · 火力翻倍并回血 / 风险至少 80'];
 function shadow4(o){
- modal4('禁忌交易','仅限游戏 · 红圈内首次接触扣健康并强化攻击。风险 100 触发审判。',shadowGear.map((n,i)=>[n,()=>{
+ if(v.black86)return pickTab86('black')
+ o.black86=true;v.black86=true;draftState85();checkpoint5()
+}
+function shadowChoices86(o){return shadowGear.map((n,i)=>[n,()=>{
  if(i===0){v.damage+=.5;v.reduce+=10;p.hp=Math.min(p.hp,maxhp())}
  if(i===1){v.clones+=2;v.risk+=20}
  if(i===2){boostRank6(.1);v.risk+=25}
@@ -44,7 +47,7 @@ function shadow4(o){
  if(i===4){s.surge=20;v.risk+=35}
  if(i===5){v.damage*=2;p.hp=maxhp();v.risk=Math.max(v.risk,80)}
  remove4(o);alert4('交易完成 · '+n)
- }]))
+ }])
 }
 function after4(e){
  if((e.fraud||e.scam8)&&s.t<e.born+8){office.bill-=e.fraud;s.money+=e.fraud;badge(36);ticket6('追击成功','已追回 '+cash(e.fraud)+' · 火力 +5%',9);v.damage+=.05}
@@ -67,12 +70,12 @@ function tick4(dt){
  boost4();if(state!=='play'||s.boss)return;
  if(v.risk>=100&&!paying5()){v.risk=100;begin4(6);return}
  if(!paying5()&&t>v.festival)holiday4();
- v.points=v.points.filter(o=>o.type===0&&o.n===6?dist(o,p)<1100:o.type===3||dist(o,p)<2200||o===v.target);
+ v.points=v.points.filter(o=>o.type===0&&o.n===6?dist(o,p)<1100:o.type===3||o.black86||dist(o,p)<2200||o===v.target);
  for(let i=0;i<7;i++)if(i!==3&&!v.points.some(o=>o.type===i&&!o.review)){
  if(i===2&&v.dark>t)continue;point4(i,rand(tau),540+rand(320),i===3?v.cycle:0)
  }
  if(v.points.filter(o=>o.type===1&&!o.review).length<1&&t>v.due){point4(1,rand(tau),560);v.due=t+46}if(v.points.filter(o=>o.type===0&&o.n!==6&&o.n!==12).length<5)point4(0,rand(tau),700+rand(320),pick3([0,1,2,3,4,5,7,8,9,10,10,11,13,14,16]));
- if(v.points.length>24)v.points.splice(v.points.findIndex(o=>o!==v.target&&o.type!==3&&!(o.type===0&&o.n===6)),1);
+ if(v.points.length>24)v.points.splice(v.points.findIndex(o=>o!==v.target&&!o.black86&&o.type!==3&&!(o.type===0&&o.n===6)),1);
  const gate=gatePoint85();v.near=null;let best=115;
  for(let o of v.points){
  let d=dist(p,o);

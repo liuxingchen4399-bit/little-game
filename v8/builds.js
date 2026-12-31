@@ -1,5 +1,5 @@
 let v,endless=false;
-const parts=new Image();parts.src='gear.png';
+const parts=new Image(),partsURL86='gear.webp';
 tools.push('紫鸟','AdsPower','店小秘','马帮 ERP','Jungle Scout','Sellerboard','ChatGPT','Codex','Excel','飞书','1688','Photoshop');
 const details=desc.slice(6).concat(['紫翼冲刺 +30% · 定时护盾，满级凤凰复活','冲刺生成诱敌镜像','召唤支援炮台','定时运送库存','扫描发现额外宝箱','透视服务商品质','决策后返还周转金','自动开火、修复，低于 30% 自动开大','周期冻结附近敌人','决策后获得额外护盾','采购折扣，每级 10%','提高转化并召唤幻影']);
 awards3.push('紫鸟凤凰','我不做黑帽','富贵险中求','账号审判幸存者','韭菜中的战斗机','神仙服务商','退款成功','类目话事人','十年老链接','自己培养的对手','自动化反噬','跨境百晓生','甲方的觉醒','深圳湾一号业主','空箱鉴定师');

@@ -1,0 +1,4 @@
+请接手《跨境幸存者 2077》V8.6 极速启动。实际目录 E:\orca\workspaces\little-game\angelshark，先核对 git status -sb、git log -1 和远端 main。线上 https://liuxingchen4399-bit.github.io/little-game/v8/ 。
+先读根目录 AGENTS.md、STATUS.md、BUGS.md、DECISIONS.md、GAME_DESIGN.md 和 v8/版本说明.md。历史文档中的旧加载方式以当前 pack.cjs 为准。仅改 v8/，保留旧版本、存档和原始素材。保持纯原生、轻量、单档画质和现有音效红线。未经本轮明确授权不要提交或推送。
+老板来电全屏暂停，其他局内选择半屏。保持阿星和升级待办、冲刺超频每次 $50、BSR 按顺序单关引导。重点跟进真机首次启动、旧桌面图标和缓存更新。先复现再改。
+每轮逐个 node --check v8/*.js，运行 node v8/pack.cjs，用无头浏览器实测 v8/play.html，查控制台与异常，复查 1280×720 和 390×844 截图。启动、图标和缓存还要测 HTTP 入口。更新说明和离线包，核对 SHA-256。请先确认现状，等待我的下一条实测反馈。

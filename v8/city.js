@@ -90,7 +90,7 @@ function sfxDeal8(){
 }
 function openDealDlg8(html,cls,fromPlay){
  let dlg=$('dealDlg8');if(!dlg)return
- if(fromPlay&&state==='play'){checkpoint5();v.dealPrev8='play';state='deal';keys={};stick=null}
+ if(fromPlay&&state==='play'){checkpoint5();v.dealPrev8='play';$('inbox86').hidden=true;state='deal';keys={};stick=null}
  else if(v)v.dealPrev8=null
  dlg.className=cls
  dlg.innerHTML=html

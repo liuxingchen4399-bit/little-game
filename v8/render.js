@@ -1,9 +1,9 @@
-const heroes=new Image();heroes.src='heroes.png';
+const heroes=new Image();heroes.src='heroes.webp';
 // Sprite batches share one atlas. Canvas fallback also works on machines without WebGL.
 const atlas=document.createElement('canvas'),brush=atlas.getContext('2d',{willReadFrequently:true});
 atlas.width=1536;atlas.height=1152;
 const unit=new Image(),bug=new Image();
-unit.src='units.png';bug.src='bugs.png';
+unit.src='units.webp';bug.src='bugs.webp';
 let ready=false, gpu=null, lite=innerWidth<700,slow=0;
 const dots=Array.from({length:5},(_,i)=>{
  let b=document.createElement('canvas');b.width=b.height=96;
@@ -21,7 +21,15 @@ function prepare(){
  ready=true;
  try{gpu=createBatch()}catch(err){console.warn(err)}
 }
-Promise.all([unit.decode(),bug.decode(),heroes.decode()]).then(prepare).catch(()=>notice('素材加载失败，请重新打开试玩文件',5));
+function decode86(img,name){
+ img.decode().then(()=>{
+  if(++boot86.art===3){
+   try{prepare()}catch{boot86.fail('图集',()=>location.reload());return}
+  }
+  boot86.paint();boot86.flush();boot86.background()
+ },()=>boot86.fail(name,()=>{img.src=img.src;decode86(img,name)}))
+}
+decode86(unit,'机甲');decode86(bug,'怪物');decode86(heroes,'驾驶员')
 function createBatch(){
  const surface=document.createElement('canvas'),gl=surface.getContext('webgl',{alpha:true,antialias:false});
  if(!gl)return null;

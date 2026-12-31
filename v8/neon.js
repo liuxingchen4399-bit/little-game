@@ -1606,21 +1606,21 @@ function dashButton85(){
 }
 function showDraft85(html){
  const el=$('draft85')
- el.innerHTML='<div class="head85"><strong></strong><button onclick="v.fold85=!v.fold85;draftState85();checkpoint5()">收起</button></div><div>'+html+'</div>'
+ el.innerHTML='<div class="head85"><strong></strong></div><div>'+html+'</div>'
  for(let [j,btn] of [...el.querySelectorAll('.pick')].entries()){
   btn.addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&!e.isPrimary&&document.elementFromPoint(e.clientX,e.clientY)?.closest('.pick')===btn){e.preventDefault();choose(j)}})
  }
  el.dataset.key='';draftState85()
 }
 function draftState85(){
- const el=$('draft85'),hide=state!=='play'||!v.picks85||v.cut8>wall
+ const el=$('draft85'),hide=state!=='play'||!inboxState86()||!v.picks85||v.cut8>wall
  if(el.hidden!==hide)el.hidden=hide
  if(hide)return
  const key=v.picks85+':'+s.lv+':'+!!v.fold85+':'+!!(v.free||s.money>=120)
  if(el.dataset.key===key)return
  el.dataset.key=key;el.classList.toggle('fold',!!v.fold85)
  el.querySelector('strong').textContent='LV.'+s.lv+'　强化 ×'+v.picks85
- el.querySelector('.head85 button').textContent=v.fold85?'展开':'收起'
+
  el.querySelector('button[onclick="refresh4()"]').disabled=!v.free&&s.money<120
 }
 
@@ -1730,4 +1730,65 @@ function pressureFire85(){
  let tank=s.foes.find(e=>!e.fixed&&!e.unit&&e.hp>0&&(e.k===3||e.k===2))
  if(!tank&&s.foes.length<cap())tank=spawn(rand(tau),310,3)
  if(tank){v.mortar85={x:p.x,y:p.y,end:s.t+1.1};beam(tank,p,yellow,2)}
+}
+
+
+let installPrompt86
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt86=e})
+window.addEventListener('appinstalled',()=>{$('install86').hidden=true})
+document.getElementById('install86').hidden=location.protocol==='file:'||!!navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches
+async function install86(){
+ if(installPrompt86){
+  const event=installPrompt86;installPrompt86=null
+  try{await event.prompt();return}catch{}
+ }
+ prompt8('请在系统浏览器打开线上版。iPhone 用 Safari 的分享菜单选「添加到主屏幕」，Android 用浏览器菜单选「安装应用」或「添加到主屏幕」。确认预览是红色补给箱再添加。')
+}
+
+function fold86(){v.fold85=true;draftState85();checkpoint5()}
+function pickTab86(k){v.tab86=k;v.fold85=false;draftState85()}
+function respond86(k,j){
+ if(state!=='play'||v.fold85||v.tab86!==k)return
+ if(k==='draft')return choose(j)
+ if(k==='hr')return chooseHr8(j)
+ if(k==='mail')return decide3(j)
+ const q=office.ship,o=v.points.find(a=>a.black86)
+ const fn=(k==='ship'&&q?.wait86?pirateChoices86(q):k==='black'&&o?shadowChoices86(o):[])[j]?.[1]
+ if(!fn)return
+ if(k==='ship')q.wait86=false
+ else v.black86=false
+ fn();draftState85();checkpoint5()
+}
+function choiceBody86(title,html){return '<b class="subject86">'+title+'</b>'+html}
+function inboxState86(){
+ const box=$('inbox86'),body=$('choice86')
+ if(state!=='play'||v.cut8>wall){box.hidden=true;return false}
+ if(!s.boss&&v.inFight86){v.inFight86=false;v.fold85=false}
+ if(!v.picks85&&!v.hr86&&v.mail86==null&&!office.ship?.wait86&&!v.black86){if(box.hidden&&!v.tab86)return false;box.hidden=true;v.tab86=null;box.dataset.key='';return false}
+ if(v.hr86&&hrTask8()?.kind!==v.hr86){v.hr86=null;v.hrActions8=null}
+ if(!!s.boss!==!!v.inFight86){v.inFight86=!!s.boss;v.fold85=!!s.boss}
+ const names={draft:'强化 ×'+v.picks85,hr:'阿星',mail:'来电',ship:'海盗',black:'黑帽'}
+ const tabs=[v.picks85&&'draft',v.hr86&&'hr',v.mail86!=null&&'mail',office.ship?.wait86&&'ship',v.black86&&'black'].filter(Boolean)
+ if(!tabs.length){box.hidden=true;return false}
+ if(!tabs.includes(v.tab86))v.tab86=tabs[0]
+ const k=v.tab86,open=!v.fold85
+ const key=[tabs.join(),k,open,v.picks85,v.hr86,v.mail86,s.money>=300].join('/')
+ box.hidden=false
+ if(key!==box.dataset.key){
+  box.dataset.key=key;box.classList.toggle('mini86',!open)
+  box.querySelector('nav').innerHTML=tabs.map(t=>'<button data-tab="'+t+'" class="'+(t===k&&open?'selected86':'')+'">'+names[t]+'</button>').join('')+(open?'<button data-tab="fold">收起</button>':'')
+  box.querySelector('nav').onclick=e=>{let t=e.target.dataset.tab;if(t==='fold')fold86();else if(t)pickTab86(t)}
+  body.hidden=!open||k==='draft'
+  if(!body.hidden){
+   if(k==='hr')body.innerHTML=openHr8()||''
+   else{
+    const mail=deals3[v.mail86],q=office.ship
+    const title=k==='mail'?names3[+mail[0][0]]+' · '+mail[0].slice(2).replaceAll('_',' '):k==='ship'?'红海拦截 · '+q.n+' 件暂缓入仓':'禁忌交易 · 风险 100 触发审判'
+    const opts=k==='mail'?mail.slice(1).map(a=>{const [x,y]=a.split(' ');return x+'<small>'+(hints5[y]||y)+'</small>'}):k==='ship'?pirateChoices86(q).map(a=>a[0]):shadowGear
+    body.innerHTML=choiceBody86(title,'<div class="answers86">'+opts.map((x,i)=>'<button data-answer="'+i+'"><em>0'+(i+1)+'</em> '+x+(k==='mail'?'<small>士气 '+(moodDelta7[i]>0?'+':'')+moodDelta7[i]+'</small>':'')+'</button>').join('')+'</div>')
+    body.onclick=e=>{let btn=e.target.closest('[data-answer]');if(btn)respond86(k,+btn.dataset.answer)}
+   }
+  }
+ }
+ return open&&k==='draft'
 }
