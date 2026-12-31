@@ -1017,25 +1017,25 @@ function spawnHotspot8(){
  let kind=seq%2===1?'pit':'convoy'
  let a=rand(tau)
  if(kind==='pit'){
-  let r=310+rand(85)
-  v.hotspot8={kind:'pit',cid:seq,x:p.x+cos(a)*r,y:p.y+sin(a)*r,r:112,hold:0,elapsed:0,limit:8,started:false,stage1Done:false,wave2Done:false,coyote:0,kills:0,burstQ:[],burstAt:0,end:s.t+36}
-  ticket6('⚡ LD 黄金坑现身！','踩进圈瞬间爆发百怪潮 · 8 秒硬上限疯狂割草拿 ×3 大奖！',9,'HOTSPOT  /  8秒极速爆单')
+  let r=660+rand(140)
+  v.hotspot8={kind:'pit',cid:seq,x:p.x+cos(a)*r,y:p.y+sin(a)*r,r:114,hold:0,elapsed:0,limit:8,started:false,stage1Done:false,wave2Done:false,coyote:0,kills:0,burstQ:[],burstAt:0,end:s.t+42}
+  ticket6('⚡ LD 黄金坑现身！','顺着全息跑道奔袭进圈 · 瞬间爆发大怪潮 · 8 秒上限拿 ×3 大奖！',9,'HOTSPOT  /  8秒极速爆单')
  }else{
-  let r=270,sx=p.x+cos(a)*r,sy=p.y+sin(a)*r,da=a+(rand(1)-.5)*1.1
-  let tx=sx+cos(da)*620,ty=sy+sin(da)*620
-  v.hotspot8={kind:'convoy',cid:seq,x:sx,y:sy,sx,sy,tx,ty,hp:100,maxHp:100,end:s.t+50,wavesDone:0,totalPirates:0,killedPirates:0,boost:0,blockUntil:0,ang:angle({x:sx,y:sy},{x:tx,y:ty})}
+  let r=520+rand(100),sx=p.x+cos(a)*r,sy=p.y+sin(a)*r,da=a+(rand(1)-.5)*1.05
+  let tx=sx+cos(da)*760,ty=sy+sin(da)*760
+  v.hotspot8={kind:'convoy',cid:seq,x:sx,y:sy,sx,sy,tx,ty,hp:100,maxHp:100,end:s.t+56,wavesDone:0,totalPirates:0,killedPirates:0,boost:0,blockUntil:0,ang:angle({x:sx,y:sy},{x:tx,y:ty})}
   ticket6('🚢 美森重工巨轮启航！','护航驶向 FBA 卸货港 · 击败随机劫船海盗解锁加速，到港有神秘惊喜！',9,'HOTSPOT  /  美森快船护航')
  }
 }
 function triggerPitBurst8(h,big){
- let total=big?(lite?48:90):(lite?16:32)
- reserveFoeBudget8(total+4)
- h.burstQ=big?[{n:Math.round(total*.36),r1:185,r2:245,ks:[0,1],hpMul:.72},{n:Math.round(total*.44),r1:255,r2:335,ks:[4,7,6,1],hpMul:.9},{n:Math.round(total*.2),r1:345,r2:425,ks:[3,5,4],hpMul:1,elites:lite?2:3}]:[{n:total,r1:220,r2:340,ks:[1,4,7,0],hpMul:.82,elites:1}]
+ let total=big?(lite?24:42):(lite?10:16)
+ reserveFoeBudget8(total+3)
+ h.burstQ=big?[{n:Math.round(total*.4),r1:195,r2:255,ks:[0,1],hpMul:.75},{n:Math.round(total*.38),r1:265,r2:335,ks:[4,7,6,1],hpMul:.88},{n:Math.round(total*.22),r1:340,r2:410,ks:[3,5,4],hpMul:1,elites:lite?1:2}]:[{n:total,r1:230,r2:340,ks:[1,4,7,0],hpMul:.85,elites:1}]
  h.burstAt=s.t
  if(big){
-  s.dash=0;s.surge=Math.max(s.surge,3.2);s.shake=12
-  boom(h,320,3,.58);braam7(54,.68,.24)
-  notice('🔥 秒杀流量海啸爆发！8 秒硬上限 · 冲刺冷却减半，狂砍清屏！',2.6)
+  s.dash=0;s.surge=Math.max(s.surge,3.2);s.shake=10
+  boom(h,290,3,.52);braam7(54,.65,.22)
+  notice('🔥 秒杀流量狂潮来袭！8 秒硬上限 · 冲刺冷却减半，狂砍清屏！',2.6)
  }
 }
 function flushPitBurst8(h){
@@ -1139,11 +1139,11 @@ function hotspotTick8(dt){
    k.hearts=k.hearts.filter(ht=>ht.life>0)
   }
  }
- // Stage 1 First-Order Surge Zone
+ // Stage 1 First-Order Surge Zone (spawns further away so player follows holo-runway)
  if((v.qStage8||0)===0&&!v.stage1Zone8&&s.t>=2.5){
-  let a=rand(tau)
-  v.stage1Zone8={x:p.x+cos(a)*235,y:p.y+sin(a)*235,r:104,hold:0,need:5.5}
-  notice('★ 首单爆单圈已出现 · 顺着霓虹光轨跑进去站 5.5 秒起飞',2.6)
+  let a=rand(tau),r0=560+rand(90)
+  v.stage1Zone8={x:p.x+cos(a)*r0,y:p.y+sin(a)*r0,r:108,hold:0,need:5.0}
+  notice('★ 首单爆单圈已开启 · 顺着霓虹光轨跑过去站 5 秒起飞',2.6)
  }
  if(v.stage1Zone8&&(v.qStage8||0)===0){
   let z=v.stage1Zone8
@@ -1151,7 +1151,7 @@ function hotspotTick8(dt){
    z.hold+=dt
    if(z.hold>=z.need){
     v.stage1Zone8=null;v.qStage8=1
-    s.money+=350;cargo(40);s.surge=Math.max(s.surge,4);spawnCore8(p.x+30,p.y,1)
+    s.money+=350;cargo(40);s.surge=Math.max(s.surge,4);spawnCore8(p.x+36,p.y,1)
     braam7(64,.5,.16);boom(p,220,3,.5)
     ticket6('首单起飞完成！','+$350 · +40 件 · 全息光轨已自动指向【招聘市场】',9,'QUEST  /  1/5')
    }
@@ -1262,49 +1262,85 @@ function hotspotTick8(dt){
  }
 }
 function drawBeaconPillar8(x,y,col,r,title,sub,opts={}){
+ let col2=opts.col2||(col===green?cyan:col===yellow?cyan:'#edff32')
  c.save()
- // 1. Rich radial cyber floor glow pool
- let rg=c.createRadialGradient(x,y,r*.12,x,y,r*1.12)
- rg.addColorStop(0,col+'44');rg.addColorStop(.68,col+'1a');rg.addColorStop(1,col+'00')
- c.fillStyle=rg;c.beginPath();c.arc(x,y,r*1.12,0,tau);c.fill()
- // 2. Rotating radar scan sweep sector
- let sa=wall*2.2
- c.fillStyle=col+'24';c.beginPath();c.moveTo(x,y);c.arc(x,y,r,sa,sa+.85);c.closePath();c.fill()
- // 3. Outer segmented tactical ring + inner counter-rotating octagon array
- c.save();c.translate(x,y);c.rotate(wall*.7)
- c.strokeStyle=col;c.lineWidth=3.2;c.setLineDash([22,12]);c.beginPath();c.arc(0,0,r,0,tau);c.stroke();c.setLineDash([])
- c.rotate(-wall*1.5)
- c.strokeStyle='#ffffff88';c.lineWidth=1.5;c.beginPath()
- for(let i=0;i<8;i++){let a=i*tau/8,rr=r*.74;if(!i)c.moveTo(cos(a)*rr,sin(a)*rr);else c.lineTo(cos(a)*rr,sin(a)*rr)}
- c.closePath();c.stroke()
- // 4 corner locking mechanical brackets pulsing inward
- let bOff=r*.92+sin(wall*6)*6
- c.strokeStyle=col;c.lineWidth=3.2
+ // 1. Rich tri-tone radial cyber floor aura (ultra-light, no shadowBlur)
+ let rg=c.createRadialGradient(x,y,r*.08,x,y,r*1.22)
+ rg.addColorStop(0,'#ffffff48');rg.addColorStop(.32,col+'52');rg.addColorStop(.72,col2+'26');rg.addColorStop(1,col+'00')
+ c.fillStyle=rg;c.beginPath();c.arc(x,y,r*1.22,0,tau);c.fill()
+ // 2. Additive neon geometric star-array (dual counter-rotating cyber magic circles)
+ c.save();c.translate(x,y);c.globalCompositeOperation='lighter'
+ // Two expanding pulse ripples
+ for(let k=0;k<2;k++){
+  let f=((wall*.85+k*.5)%1),rr=r*(.28+f*.86)
+  c.strokeStyle=k?col2:col;c.lineWidth=2.6*(1-f)+.8;c.globalAlpha=(1-f)*.72
+  c.beginPath();c.arc(0,0,rr,0,tau);c.stroke()
+ }
+ c.globalAlpha=1
+ // Sweeping holographic radar beam
+ let sa=wall*2.4
+ c.fillStyle=col+'2c';c.beginPath();c.moveTo(0,0);c.arc(0,0,r,sa,sa+.95);c.closePath();c.fill()
+ // Outer segmented glowing ring + 12 rune ticks
+ c.save();c.rotate(wall*.65)
+ c.strokeStyle=col;c.lineWidth=4;c.setLineDash([24,10]);c.beginPath();c.arc(0,0,r,0,tau);c.stroke();c.setLineDash([])
+ c.strokeStyle=col2+'cc';c.lineWidth=1.8;c.beginPath();c.arc(0,0,r*1.08,0,tau);c.stroke()
+ for(let i=0;i<12;i++){
+  let a=i*tau/12,px=cos(a)*r,py=sin(a)*r
+  c.fillStyle=i%3?'#ffffffcc':col2;c.fillRect(px-2.2,py-2.2,4.4,4.4)
+ }
+ c.restore()
+ // Counter-rotating interlaced cyber 8-point star (two beveled squares)
+ c.save();c.rotate(-wall*1.1)
+ for(let rot of [0,Math.PI/4]){
+  c.save();c.rotate(rot)
+  let s1=r*.58
+  c.strokeStyle=rot?col2+'cc':col+'dd';c.lineWidth=2.2
+  c.strokeRect(-s1,-s1,s1*2,s1*2)
+  c.restore()
+ }
+ // Inner glowing diamond core ring
+ c.strokeStyle='#ffffffaa';c.lineWidth=1.6;c.beginPath();c.arc(0,0,r*.36,0,tau);c.stroke()
+ c.restore()
+ // 4 orbiting holographic crystal beacons + pulsing mechanical corner brackets
+ let bOff=r*.96+sin(wall*6)*6
  for(let i=0;i<4;i++){
+  let ba=i*Math.PI/2+wall*.45,bx=cos(ba)*(r+14),by=sin(ba)*(r+14)
+  poly(i%2?col2:col,bx,by-9,bx+6,by,bx,by+9,bx-6,by)
+  poly('#ffffffcc',bx,by-4,bx+2.5,by,bx,by+4,bx-2.5,by)
   c.save();c.rotate(i*Math.PI/2+Math.PI/4)
-  c.beginPath();c.moveTo(bOff-12,-10);c.lineTo(bOff,-10);c.lineTo(bOff,10);c.lineTo(bOff-12,10);c.stroke()
+  c.strokeStyle=col;c.lineWidth=3.4
+  c.beginPath();c.moveTo(bOff-14,-12);c.lineTo(bOff,-12);c.lineTo(bOff,12);c.lineTo(bOff-14,12);c.stroke()
   c.restore()
  }
  c.restore()
- // 4. Multi-layer ascending holographic sky beam + rising energy particles
+ // 3. Multi-layer ascending holographic sky beam + twin helix light ribbons
  let g=c.createLinearGradient(x,y-480,x,y)
- g.addColorStop(0,col+'00');g.addColorStop(.55,col+'26');g.addColorStop(1,col+'66')
+ g.addColorStop(0,col+'00');g.addColorStop(.52,col+'2a');g.addColorStop(1,col+'6e')
  c.fillStyle=g;c.fillRect(x-r*.42,y-480,r*.84,480)
  let g2=c.createLinearGradient(x,y-360,x,y)
- g2.addColorStop(0,'#ffffff00');g2.addColorStop(1,'#ffffff55')
- c.fillStyle=g2;c.fillRect(x-r*.12,y-360,r*.24,360)
+ g2.addColorStop(0,'#ffffff00');g2.addColorStop(1,'#ffffff66')
+ c.fillStyle=g2;c.fillRect(x-r*.11,y-360,r*.22,360)
+ // Twin ascending sine helix ribbons inside the pillar (lightweight 10-point polyline)
+ for(let side of [0,Math.PI]){
+  c.strokeStyle=side?col2+'99':col+'bb';c.lineWidth=2.2;c.beginPath()
+  for(let k=0;k<=10;k++){
+   let hy=y-k*34,hx=x+sin(wall*5+k*.65+side)*r*.38*(1-k*.05)
+   if(!k)c.moveTo(hx,hy);else c.lineTo(hx,hy)
+  }
+  c.stroke()
+ }
  for(let i=0;i<6;i++){
-  let py=y-((wall*140+i*78)%340),px=x+sin(wall*3+i*2.1)*r*.55
-  c.fillStyle=i%2?'#ffffffbb':col;c.fillRect(px-2,py-7,4,14)
+  let py=y-((wall*150+i*76)%340),px=x+sin(wall*3+i*2.1)*r*.52
+  c.fillStyle=i%2?'#ffffffcc':col2;c.fillRect(px-2,py-8,4,16)
  }
  // Optional giant translucent floor countdown number (for LD 8s pit!)
  if(opts.bigNum!=null){
-  c.save();c.globalAlpha=.38+.18*sin(wall*10)
-  txt(String(opts.bigNum),x,y+24,opts.urgent?'#ff4560':'#edff32',68)
+  c.save();c.globalAlpha=.44+.2*sin(wall*10)
+  txt(String(opts.bigNum),x,y+24,opts.urgent?'#ff4560':'#edff32',72)
   c.restore()
  }
- txt(title,x,y-r-18,col,16)
- if(sub)txt(sub,x,y+r+24,'#ffffff',13)
+ txt(title,x,y-r-24,col,16)
+ if(sub)txt(sub,x,y+r+28,'#ffffff',13)
  c.restore()
 }
 function drawMatsonShip8(h){
@@ -1583,6 +1619,15 @@ function syncXP8(){
   v.dashZones8??=[];v.dashArcs8??=[];v.dashOverdrive8??=0
   v.autoBlastAt8??=Math.max(40,Math.ceil((s.kills+1)/40)*40)
   v.nextHotspot8??=s.t+30;v.hotspotSeq8??=0;v.prevZone8??=zoneAt8(p.x,p.y);v.lastObjKey8??=''
+ }
+}
+function spawnCore8(x,y,n=1){
+ if(duel5()||!s)return
+ let a=s.cores8??=[]
+ for(let i=0;i<n;i++){
+  if(a.length>=6)a.shift()
+  let ang=i*2.4+rand(.6),off=i?24:0
+  a.push({x:x+cos(ang)*off,y:y+sin(ang)*off,end:(v.time8||0)+24,xp:Math.round((s.need||650)*.22)})
  }
 }
 function rewardXP8(e){

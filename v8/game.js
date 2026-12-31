@@ -97,9 +97,9 @@ function damage(e,n,col,chainDepth=0){
  if(revive7(e))return;break7(e);burst(e,col,e.boss?48:e.pirate8?24:lite?2:4);s.kills++;kill(e,crit);after4(e);drop6(e);rewardXP8(e);autoBlast8();
  if(s.dash>0)s.dash=Math.max(0,s.dash-(e.pirate8||e.mods7?.75:.05));
  if(e.pirate8&&typeof onPirateKill8==='function')onPirateKill8(e);
- if(!e.boss&&chainDepth<2&&(crit||s.surge>0)&&Math.random()<.32&&(v.popFrame8!==s.t?(v.popFrame8=s.t,v.popCnt8=0,true):++v.popCnt8<=4)){
-  boom(e,72,id,.26)
-  for(let f of s.foes)if(f!==e&&f.hp>0&&dist(f,e)<82)damage(f,Math.max(20,f.max*.42),col,chainDepth+1)
+ if(!e.boss&&chainDepth<1&&(crit||s.surge>0)&&Math.random()<.24&&(v.popFrame8!==s.t?(v.popFrame8=s.t,v.popCnt8=0,true):++v.popCnt8<=2)){
+  boom(e,68,id,.24)
+  for(let f of s.foes)if(f!==e&&f.hp>0&&dist(f,e)<78)damage(f,Math.max(18,f.max*.38),col,chainDepth+1)
  }
  s.money+=(active("导师")?.535:.035)*(v.zone===5?2:1)+(e.vuln8>s.t?4:0);
  if(!duel5()&&s.stock>0&&(s.t-s.income>(s.surge>0?.22:.52)||e.boss)&&(Math.random()<.048*conversion6()*v.rate*(1+.3*tool(17))*(v.zone===4?1.35:1)*stage1Rate8()*(active("转化")?2:active("抢单")?.5:1)*(active("乐捐转化")?.85:1)*(active("误抓转化")?1.1:1)+(e.k===5?.12:0)||s.surge>0||e.boss)){
