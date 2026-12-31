@@ -4,8 +4,8 @@
 
 ## 1. 版本总览
 
-- **当前开发版本**：**V8.3 · 霓虹觉醒**（位于 `v8/`）
-- **当前阶段**：**V8.3 四大核心体验与玩法升级完成 + 桌面/移动端双视口自动化验收通过（0 报错、0 重叠），待用户确认后提交/推送至 GitHub Pages**
+- **当前开发版本**：**V8.4 · 霓虹觉醒**（位于 `v8/`）
+- **当前阶段**：**V8.4 极简爽感 + 全自动半透明指引 + 横竖屏双端自适应与弹窗瘦身完成 + 桌面/手机横屏/手机竖屏三视口验收通过（0 报错、0 重叠），待用户确认后提交并推送 GitHub Pages**
 - **历史版本**：V1～V7 完整保留（其中 `v7/` 包含上一轮赛博重工业音效重构的本地未提交改动）
 
 ---
@@ -25,7 +25,8 @@
 | 轻量敌军 / 怪物图鉴 | ✅ 已完成 | `v8/neon.js`, `v8/render.js`, `v8/neon.css` | 8 基础怪（透明抠图精灵）+ 10 精英词缀 + 6 守护者头像 + 隐藏/月度首领 |
 | **V8.1 体验与平衡升级** | ✅ 已完成 | `v8/neon.js`, `v8/war.js`, `v8/payday.js`, `v8/city.js`, `v8/game.js`, `v8/season.js` | 修复发薪日建筑失效与个人余额/豪车差额 Bug；Boss 动态战力匹配+递进难度；弹窗降频减半+建筑驻停防误触；新增 25 条事件与 8 张新梗卡 |
 | **V8.2 目标路标与职场大更新** | ✅ 已完成 | `v8/neon.js`, `v8/game.js`, `v8/city.js`, `v8/empire.js`, `v8/office.js`, `v8/director.js`, `v8/season.js`, `v8/payday.js`, `v8/render.js` | 空格冲刺 0.2s 缓冲与防吞键；阿星放慢至 55 击破并取消 H 键事件化触发；宝箱 6s 静默保护；6 大豪宅售楼处；招聘中心高频刷新；屏边动态路标+主线/赏金任务；同事刮刮乐辞职回归动态引擎；卖家交流群 8 重盲盒；慢船海盗；乐捐/面子果实/多平台/代运营/二次画饼/误抓等全部新梗；轻量 3A 昼夜氛围、速度线、色散暴击与破防横幅 |
-| **V8.3 双指动作与生态地图升级** | ✅ 已完成 | `v8/neon.js`, `v8/neon.css`, `v8/game.js`, `v8/explore.js`, `v8/deals.js`, `v8/payday.js`, `v8/city.js`, `v8/index.html` | 修复 iOS Safari 摇杆+技能双指并发；重铸空格为「抢购物车冲撞」（撞飞清弹+磁吸+三机甲专属技+免费齐射+3层 Buy Box 秒杀霸屏，超跑升双充能）；新增高频战术键「爆单脉冲」（Shift/右键/手机大键）；视觉指向 3 件套（脚下罗盘+冲天光柱连线+C位目标胶囊）与移动端 HUD 0 重叠瘦身；每 45s 轮换「LD 黄金坑 ×3 对赌」与「美森快船护航」双动态热点；0 贴图增量 6 大生态分区（显性区域 Buff + 超频圈/传送带/热力环/风控扫光）+ 主题 Boss 决斗擂台 |
+| **V8.3 双指动作与生态地图升级** | ✅ 已完成 | `v8/neon.js`, `v8/neon.css`, `v8/game.js`, `v8/explore.js`, `v8/deals.js`, `v8/payday.js`, `v8/city.js`, `v8/index.html` | 修复 iOS Safari 摇杆+技能双指并发；重铸冲刺与三机甲专属技；视觉指向 3 件套；双动态热点；0 贴图增量 6 大生态分区 + 主题 Boss 决斗擂台 |
+| **V8.4 极简爽感与双端横竖屏精修** | ✅ 已完成 | `v8/neon.js`, `v8/neon.css`, `v8/game.js`, `v8/empire.js`, `v8/payday.js`, `v8/city.js`, `v8/index.html`, `v8/manifest.json` | 删繁就简：冲刺与脉冲合二为一回归「空格+E」双键无脑爽，新增 40 击破自动清场吸金，LD 黄金坑改纯走位 5s 保底 / 8s 自动爆 ×3；0 点击全自动常驻柔和虚线 + 超薄半透明顶部微条 + 底部轻浮结算条；拆出互斥手机横/竖屏两套 CSS + `100dvh`/`visualViewport` 延迟校准 + 安全区 + PWA `manifest.json`；修复 `#overlay` 溢出裁切并瘦身阿星转正卡实现横/竖双端一屏全览 |
 | 竖版战报 PNG & 新手文档 | ✅ 已完成 | `v8/neon.js`, `v8/操作说明.txt`, `v8/README.txt` | 本地导出 850×1450 高清战报；含简明中文操作说明 |
 
 ---
@@ -42,13 +43,14 @@
 | `LittleGame-V8-HR.zip` / `LittleGame-V8-20261230.zip` | ~27.0 MB | + 阿星 HR 审批系统 + 轻量敌军/怪物图鉴 |
 | `LittleGame-V8.1-Challenge.zip` | ~27.1 MB | + 发薪日/余额 Bug 修复、Boss 动态难度递增、弹窗降频防误触 |
 | `LittleGame-V8.2-NeonPro.zip` | ~27.1 MB | + 空格冲刺手感修复、屏边路标与任务系统、6 大豪宅、高频招聘、同事刮刮乐变动、慢船海盗、全部新梗与轻量 3A 视觉 |
-| **`LittleGame-V8.3-ActionMap.zip`**（最新） | **~27.1 MB** | **+ iOS 双指并发、抢购物车冲撞冲刺重铸、爆单脉冲、强指向罗盘光柱、移动端零重叠 HUD、LD 黄金坑×3对赌与美森快船护航、6 大生态分区与主题 Boss 擂台** |
+| `LittleGame-V8.3-ActionMap.zip` | ~27.1 MB | + iOS 双指并发、冲刺重铸、爆单脉冲、强指向与 6 大生态分区 |
+| **`LittleGame-V8.4-CleanFlow.zip`**（最新） | **~27.1 MB** | **+ 空格/脉冲合一极简无脑爽 + 40 斩自动清场 + 0 点击全自动虚线与半透明微条 + 手机横竖屏互斥自适应 + 阿星弹窗横竖双端一屏全览** |
 
 ---
 
 ## 4. 当前 Git 状态
 
-- **分支**：`main`（V8.2 已推送 `origin/main` 并开启公开 GitHub Pages：`https://liuxingchen4399-bit.github.io/little-game/v8/`；V8.3 改动位于本地工作区，待用户确认后提交并推送更新线上版）
+- **分支**：`main`（V8.3 已推送 `origin/main` 并部署 GitHub Pages：`https://liuxingchen4399-bit.github.io/little-game/v8/`；V8.4 改动位于本地工作区，待用户确认后提交并推送更新线上版）
   1. Commit 1：V7 赛博重工业音效引擎重构（`v7/empire.js`, `v7/game.js`, `v7/play.html`, `v7/soundtrack.js`）
   2. Commit 2：V8.2 完整可玩版（`v8/`）+ 7 份项目交接文档（`AGENTS.md` ～ `BUGS.md`）
 

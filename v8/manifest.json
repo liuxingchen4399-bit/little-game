@@ -1,0 +1,9 @@
+{
+  "name": "跨境幸存者 2077 · 霓虹觉醒",
+  "short_name": "跨境幸存者",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#040b13",
+  "theme_color": "#040b13"
+}

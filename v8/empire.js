@@ -79,15 +79,15 @@ function openHr8(){
  let task=hrTask8()
  if(!task||!['play','board','pause'].includes(state))return
  let a=task.a,choices=[],intro='',tag='HR 事件　//　随行员工成长'
- let meta='<div class="hrMeta8"><span><b>随行员工</b>'+staffName7(a)+'（开局 0 号队友 · 每击破 55 敌升 1 级）</span><span><b>当前状态</b>LV.'+a.lv+' · 累计击破 '+a.kills+' · 忠诚度 '+(a.mood??75)+'</span></div>'
+ let meta='<div class="hrMeta8"><span><b>'+staffName7(a)+'</b>LV.'+a.lv+' · 击破 '+a.kills+' · 忠诚 '+(a.mood??75)+'</span></div>'
  if(task.kind==='convert'){
-  intro='实习生阿星已通过实战升至 LV.'+a.lv+'，达到转正条件。本次选择的岗位将决定他在 <b>LV.7 晋升</b>时可解锁的终极专长：'
+  intro='阿星已升至 LV.'+a.lv+'，选定转正岗位（决定 LV.7 终极专长）：'
   const lv7Preview=[
-   'LV.7 晋升可选：PPC 神射手（狙击满级） / 全站总监（全队火力 +40%）',
-   'LV.7 晋升可选：蓝海猎人（售价 +30%） / 供应链总监（采购半价）',
-   'LV.7 晋升可选：AI 工程师（AI 分身 +3） / 自动化架构师（大招就绪 + 复活 +1）'
+   'LV.7：狙击满级 / 全队火力+40%',
+   'LV.7：售价+30% / 采购半价',
+   'LV.7：AI分身+3 / 大招+复活'
   ]
-  const fxDesc=['本局广告费 −15%','本局转化系数 +0.20','升级卡免费刷新 +3']
+  const fxDesc=['广告费 −15%','转化 +0.20','免费刷新 +3']
   choices=branches7.map((n,i)=>({
    title:n+'专员',
    effect:fxDesc[i],
@@ -95,38 +95,38 @@ function openHr8(){
    run:()=>{a.route=i;[()=>v.ads*=.85,()=>v.rate+=.2,()=>v.free+=3][i]();ticket6('转正完成 · '+n+'专员',fxDesc[i]+' · LV.7 解锁二阶晋升',9,'HR  /  转正生效')}
   }))
  }else if(task.kind==='promote'){
-  intro=staffName7(a)+'已在实战中升至 LV.'+a.lv+'，可从所属方向二选一解锁永久终极专长：'
-  const specFx=['精准狙击直接升至满级（LV.4）','全队与主机火力永久 +40%','商品基础售价永久 +30%','采购与补货成本永久半价','立即新增 3 台协同 AI 分身','大招立即就绪，且复活次数 +1']
+  intro=staffName7(a)+'已升至 LV.'+a.lv+'，二选一解锁永久终极专长：'
+  const specFx=['精准狙击直接满级（LV.4）','全队与主机火力永久 +40%','商品基础售价永久 +30%','采购与补货成本永久半价','新增 3 台协同 AI 分身','大招就绪 + 复活 +1']
   choices=[2*a.route,2*a.route+1].map(i=>({
    title:special7[i],
    effect:specFx[i],
-   sub:'晋升后头衔变为「'+special7[i]+'」· 注意保持团队忠诚度 > 65',
+   sub:'保持忠诚 > 65 防离职',
    run:()=>{a.major=i;[()=>s.gun[1]=4,()=>v.damage*=1.4,()=>v.margin*=1.3,()=>v.buy*=.5,()=>v.clones+=3,()=>{s.ult=0;s.revive++}][i]();ticket6('晋升成功 · '+special7[i],specFx[i],9,'HR  /  终极专长')}
   }))
  }else{
   tag='HR 紧急事件　//　核心人才流失预警'
-  intro='由于近期决策导致团队忠诚度降至 <b>'+(a.mood??75)+'</b>（≤ 65 触发），'+staffName7(a)+'收到了竞对的高薪 Offer。他说「只想回老家发展」，请选择处理方案：'
+  intro=staffName7(a)+'忠诚降至 <b>'+(a.mood??75)+'</b>，收到竞对 Offer，决定去留：'
   let poor=s.money<300
   choices=[
    {
-    title:'加薪 30% 留任（−$300）',
-    effect:poor?'当前现金不足（余额 '+cash(s.money)+'，还差 '+cash(300-s.money)+'）':'立即扣除 $300，忠诚度拉满至 100，永久留任',
-    sub:'保留 '+staffName7(a)+' 的全部协同火力与专长，不再触发离职',
+    title:'加薪留任（−$300）',
+    effect:poor?'现金不足（差 '+cash(300-s.money)+'）':'忠诚拉满 100 · 永久留任',
+    sub:'保留全部火力与专长',
     disabled:poor,
     run:()=>{if(s.money<300){notice('现金不足 · 可先暂缓赚钱');return false}debit7(300);a.mood=100;a.retained=true;ticket6('留任成功 · '+staffName7(a),'支付 $300 加薪 · 忠诚度 100 · 永久留任',9,'HR  /  人才留任')}
    },
    {
-    title:'再画一次大饼（省 $300）',
-    effect:'不花钱，阿星立刻离职并离开战斗编队',
-    sub:'⚠ 警告：20 秒后他将以「竞对顶尖操盘手」身份杀回战场（隐藏 Boss 战）',
+    title:'再画大饼（省 $300）',
+    effect:'阿星立刻离职退队',
+    sub:'⚠ 20 秒后作为隐藏 Boss 杀回',
     danger:true,
     run:()=>{v.team=v.team.filter(q=>q!==a);v.staff=v.staff.filter(i=>i!==0);v.depart7=s.t+20;ticket6('工位已空 · 阿星离职','他已加入竞对，20 秒后将以顶尖操盘手身份杀回',-1,'HR  /  隐藏强敌预警')}
    }
   ]
  }
  v.hrActions8=choices
- let cards=choices.map((c,j)=>'<button class="hrOpt8 '+(c.danger?'danger8':'')+'" onclick="chooseHr8('+j+')" '+(c.disabled?'disabled':'')+'><small>0'+(j+1)+'　按 '+(j+1)+' 选择</small><b>'+c.title+'</b><em>'+c.effect+'</em><p>'+c.sub+'</p></button>').join('')
- show('hr',task.title,meta+'<p class="hrIntro8">'+intro+'</p><div class="hrGrid8 '+(choices.length===2?'two8':'')+'">'+cards+'</div><p><button onclick="closeHr8()">稍后再说（Esc · 90 秒后再议）</button></p><small>按 1'+(choices.length===3?' / 2 / 3':' / 2')+' 或点击卡片确认</small>',tag)
+ let cards=choices.map((c,j)=>'<button class="hrOpt8 '+(c.danger?'danger8':'')+'" onclick="chooseHr8('+j+')" '+(c.disabled?'disabled':'')+'><div class="hrHead8"><small>0'+(j+1)+'</small><b>'+c.title+'</b><em>'+c.effect+'</em></div><p>'+c.sub+'</p></button>').join('')
+ show('hr',task.title,meta+'<p class="hrIntro8">'+intro+'</p><div class="hrGrid8 '+(choices.length===2?'two8':'')+'">'+cards+'</div><div class="hrFoot8"><button onclick="closeHr8()">稍后再说 (Esc)</button><small>按 1'+(choices.length===3?'/2/3':'/2')+' 或点击确认</small></div>',tag)
  tone7('triangle',160,320,.24,.09,0,0,'alerts');checkpoint5()
 }
 function chooseHr8(j){

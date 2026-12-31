@@ -97,7 +97,7 @@ function receipts8(){
  if(held){if(r)r.at+=Math.max(0,s.t-(v.last8??s.t));el.hidden=true}
  v.last8=s.t
  if(held)return
- if(!r||s.t-r.at>3.2){
+ if(!r||s.t-r.at>2.2){
   r=v.receipt=v.cards8?.shift()||null
   if(!r){el.hidden=true;return}
   r.at=s.t
@@ -120,16 +120,14 @@ function hud8(){
  if(v.bad>=3)highlight8(4,'服务商养活者','连续三次服务踩坑')
  if(v.team.length>=3&&v.team.every(q=>q.grade===5))highlight8(5,'全明星运营团队','全员神话品质')
  let a=Object.entries(office.until).filter(([k,t])=>t>s.t).map(([k,t])=>[k,t-s.t])
- if(v.buyboxSurge8>s.t)a.unshift(['BUY BOX 秒杀',v.buyboxSurge8-s.t])
- else if(v.buybox8>0&&v.buyboxAt8>s.t)a.unshift(['抢单 ×'+v.buybox8,v.buyboxAt8-s.t])
- if(v.pulseBoost8>s.t)a.unshift(['脉冲超频',v.pulseBoost8-s.t])
+ if(v.dashOverdrive8>s.t)a.unshift(['冲刺超频',v.dashOverdrive8-s.t])
  if(v.overclock8>s.t)a.unshift(['华强北超频',0])
  if(v.laHot8>s.t)a.unshift(['洛杉矶热力',0])
  if(s.boost>0)a.push(['售价×2',s.boost])
  if(s.surge>0)a.push(['爆单',s.surge])
  if(s.shield)a.unshift(['盾 ×'+s.shield,0])
  if(s.boss?.breach>s.t)a.unshift(['破防 ×2',s.boss.breach-s.t])
- $('buff8').replaceChildren(...a.slice(0,6).map(([k,t])=>{let b=document.createElement('span');b.textContent=k+(t?' '+Math.ceil(t)+'s':'');b.className=/停|附费|抢单|缩圈|降价|隐账/.test(k)&&!/抢单 ×/.test(k)?'danger8':/BUY BOX|脉冲/.test(k)?'goldBuff8':t&&t<3?'warn8':'';return b}))
+ $('buff8').replaceChildren(...a.slice(0,5).map(([k,t])=>{let b=document.createElement('span');b.textContent=k+(t?' '+Math.ceil(t)+'s':'');b.className=/停|附费|抢单|缩圈|降价|隐账/.test(k)?'danger8':/冲刺超频/.test(k)?'goldBuff8':t&&t<3?'warn8':'';return b}))
  let zb=$('zone8')
  if(zb){
   if(v.zoneBanner8&&v.zoneBanner8.end>s.t&&!duel5()){
@@ -354,50 +352,46 @@ function bindTouch8(el,fn){
   el.blur();fn()
  })
 }
+let resizeTimers8=[]
+function scheduleResize8(){
+ resizeTimers8.forEach(clearTimeout);resizeTimers8=[]
+ resize()
+ resizeTimers8=[setTimeout(resize,150),setTimeout(resize,350)]
+}
+function tryLandscape8(){
+ let coarse=matchMedia?.('(pointer: coarse)')?.matches
+ if(!coarse)return
+ try{
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
+   document.documentElement.requestFullscreen().then(()=>{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}).catch(()=>{})
+  }else{
+   screen.orientation?.lock?.('landscape')?.catch?.(()=>{})
+  }
+ }catch{}
+}
+function updateRotateHint8(){
+ let el=$('rotate8');if(!el)return
+ let coarse=matchMedia?.('(pointer: coarse)')?.matches
+ let vw=window.visualViewport?.width||innerWidth,vh=window.visualViewport?.height||innerHeight
+ let dismissed=false;try{dismissed=sessionStorage.getItem('cb8rot')==='1'}catch{}
+ el.hidden=!(coarse&&vh>vw&&!dismissed)
+}
+function dismissRotate8(){
+ let el=$('rotate8');if(el)el.hidden=true
+ try{sessionStorage.setItem('cb8rot','1')}catch{}
+}
 function initTouch8(){
  bindTouch8($('dash'),dash)
- bindTouch8($('pulse8'),triggerPulse8)
  bindTouch8($('ult'),ult)
  bindTouch8($('act4'),spot4)
  bindTouch8($('scan4'),scan4)
+ updateRotateHint8()
 }
 
-function maxDashCharges8(){return own6(6)?2:1}
-function dashCooldown8(){return Math.max(1.2,1.8-(own6(4)?.2:0)-(own6(13)?.1:0))}
-function canDash8(){
- let max=maxDashCharges8()
- if(v.dashCharges8==null)v.dashCharges8=s.dash>0?0:max
- return v.dashCharges8>0
-}
-function consumeDash8(){
- let max=maxDashCharges8()
- if(v.dashCharges8==null)v.dashCharges8=max
- v.dashCharges8=Math.max(0,v.dashCharges8-1)
- if(s.dash<=0)s.dash=dashCooldown8()
-}
-function dashRegen8(dt){
- let max=maxDashCharges8()
- if(v.dashCharges8==null)v.dashCharges8=s.dash>0?0:max
- if(v.dashCharges8<max){
-  s.dash=Math.max(0,(s.dash||0)-dt)
-  if(s.dash<=0){
-   v.dashCharges8++
-   if(v.dashCharges8<max)s.dash=dashCooldown8()
-  }
- }else s.dash=0
- if(v.buybox8>0&&v.buyboxAt8<=s.t)v.buybox8=0
-}
+function dashCooldown8(){return Math.max(1.7,(own6(6)?2.0:2.8)-(own6(4)?.2:0)-(own6(13)?.1:0))}
 function dashStart8(){
- v.dashSeq8=(v.dashSeq8||0)+1;v.dashHits8=0;v.dashActive8=true
+ v.dashSeq8=(v.dashSeq8||0)+1;v.dashActive8=true
  v.dashFrom8={x:p.x,y:p.y}
- if(own6(6)){
-  boom(p,165,id,.34)
-  for(let e of s.foes.slice())if(e.hp>0&&dist(p,e)<160)damage(e,(105+s.lv*8)*v.damage,cyan)
- }
- // LD Golden Pit high-risk gamble trigger on Dash inside pit!
- if(v.hotspot8?.kind==='pit'&&!v.hotspot8.amped&&dist(p,v.hotspot8)<v.hotspot8.r+28){
-  ampHotspot8()
- }
  // ORACLE: leave a 2.5s holographic taunt decoy at dash origin
  if(id===2){
   v.dashDecoy8={x:p.x,y:p.y,end:s.t+2.5}
@@ -406,7 +400,6 @@ function dashStart8(){
  }
 }
 function dashTick8(dt){
- // Clean expired dash FX & burn enemies in WHALE ad heat zones
  v.dashZones8=(v.dashZones8||[]).filter(z=>z.end>s.t)
  v.dashArcs8=(v.dashArcs8||[]).filter(a=>a.end>s.t)
  if(v.dashDecoy8&&v.dashDecoy8.end<=s.t)v.dashDecoy8=null
@@ -419,59 +412,72 @@ function dashTick8(dt){
  }
  if(v.pulseFx8&&v.pulseFx8.end<=s.t)v.pulseFx8=null
  if(!v.dashActive8)return
- // Buy Box Smash during dash rush: knockback, ram damage, vaporize bullets, 2x core magnet!
+ // During dash rush: invincible ram + knockback + clear touched enemy shots
  if(s.rush>0){
   let seq=v.dashSeq8,ram=(56+s.lv*9)*v.damage
   for(let e of s.foes.slice()){
    if(e.hp<=0||e.dashMark8===seq)continue
    if(dist(p,e)<e.r+56){
-    e.dashMark8=seq;v.dashHits8++
-    if(!e.boss&&!e.fixed){let a=angle(p,e);e.x+=cos(a)*68;e.y+=sin(a)*68}
+    e.dashMark8=seq
+    if(!e.boss&&!e.fixed){let a=angle(p,e);e.x+=cos(a)*72;e.y+=sin(a)*72}
     damage(e,ram,pilots[id][2]);burst(e,yellow,4)
     if(v.hotspot8?.kind==='convoy'&&e.raider8)v.hotspot8.boost=Math.max(v.hotspot8.boost||0,s.t+2.5)
    }
   }
-  s.shots=s.shots.filter(b=>{if(b.enemy&&dist(p,b)<72){burst(b,cyan,2);return false}return true})
-  for(let o of s.cores8||[])if(dist(p,o)<240){let a=angle(o,p);o.x+=cos(a)*dt*760;o.y+=sin(a)*dt*760}
+  s.shots=s.shots.filter(b=>{if(b.enemy&&dist(p,b)<76){burst(b,cyan,2);return false}return true})
   return
  }
- // Dash finished! Trigger Mech Signature + Free Volley + Buy Box Stack
+ // Landing! Merged all-in-one shockwave (bullet clear + knockback + magnet + 1.8s fire overdrive + free volley + mech signature)
  v.dashActive8=false
- let from=v.dashFrom8||p
- if(id===0){
-  // WHALE: leave 2 burning ad heat zones along dash trail
-  for(let f of [.35,.85]){
-   v.dashZones8.push({x:from.x+(p.x-from.x)*f,y:from.y+(p.y-from.y)*f,r:72,end:s.t+3.5,tick:0})
+ let from=v.dashFrom8||p,rad=own6(6)?290:230,cleared=0
+ v.dashOverdrive8=s.t+1.8
+ v.pulseFx8={x:p.x,y:p.y,start:s.t,end:s.t+.4,r:rad}
+ let waveDmg=(52+s.lv*8)*v.damage
+ for(let e of s.foes.slice()){
+  if(e.hp<=0)continue
+  if(dist(p,e)<rad){
+   if(!e.boss&&!e.fixed){let a=angle(p,e);e.x+=cos(a)*105;e.y+=sin(a)*105}
+   damage(e,waveDmg,pilots[id][2])
   }
-  if(v.dashZones8.length>6)v.dashZones8.splice(0,v.dashZones8.length-6)
+ }
+ s.shots=s.shots.filter(b=>{if(b.enemy&&dist(p,b)<rad+20){cleared++;burst(b,cyan,2);return false}return true})
+ for(let o of s.cores8||[])if(dist(p,o)<500){o.x=p.x;o.y=p.y}
+ collect8()
+ if(id===0){
+  v.dashZones8.push({x:p.x,y:p.y,r:86,end:s.t+3.5,tick:0})
+  if(v.dashZones8.length>4)v.dashZones8.shift()
  }else if(id===1){
-  // RAIJIN: piercing crit lightning arc between start & end
   v.dashArcs8.push({x1:from.x,y1:from.y,x2:p.x,y2:p.y,end:s.t+.42})
   let dx=p.x-from.x,dy=p.y-from.y,len=Math.max(1,Math.hypot(dx,dy)),ux=dx/len,uy=dy/len
   for(let e of s.foes.slice()){
    if(e.hp<=0)continue
    let proj=(e.x-from.x)*ux+(e.y-from.y)*uy
-   if(proj>=-30&&proj<=len+30){
-    let perp=Math.abs((e.x-from.x)*uy-(e.y-from.y)*ux)
-    if(perp<e.r+44){damage(e,(115+s.lv*15)*v.damage,cyan);burst(e,cyan,6)}
+   if(proj>=-30&&proj<=len+30&&Math.abs((e.x-from.x)*uy-(e.y-from.y)*ux)<e.r+44){
+    damage(e,(115+s.lv*15)*v.damage,cyan);burst(e,cyan,6)
    }
   }
-  tone7('sawtooth',420,110,.18,.14,0,0,'effects',2600)
  }
  freeDashVolley8()
- if(v.dashHits8>=3||s.boss&&v.dashHits8>=1){
-  v.buybox8=Math.min(3,(v.buybox8||0)+1);v.buyboxAt8=s.t+9
-  if(v.buybox8>=3){
-   v.buybox8=0;v.buyboxSurge8=s.t+3.5;s.surge=Math.max(s.surge,3.5);s.boost=Math.max(s.boost,3.5)
-   boom(p,240,3,.55);s.shake=Math.max(s.shake,9)
-   braam7(62,.58,.2)
-   notice('谁抢我 BUY BOX · 秒杀霸屏 ×3（3.5s 爆单）',2.4)
-   label(p,'BUY BOX 秒杀霸屏!',yellow)
-  }else{
-   label(p,'抢购物车 ×'+v.buybox8+'（转化+'+(v.buybox8*15)+'%）',yellow)
-   tone7('triangle',140+v.buybox8*35,280+v.buybox8*50,.18,.11,0,0,'effects',1800)
-  }
+ s.shake=Math.max(s.shake,7);boom(p,rad,id,.38)
+ tone7('sawtooth',148,44,.28,.19,0,0,'effects',1400);noise7(.18,.13,1050,180,'bandpass',1.1,0,0,'effects')
+ if(cleared)label(p,'清弹 '+cleared+' · 攻速↑',cyan)
+}
+function autoBlast8(){
+ if(!v||duel5())return
+ v.autoBlastAt8??=40
+ if(s.kills<v.autoBlastAt8)return
+ v.autoBlastAt8=s.kills+40
+ let rad=320
+ v.pulseFx8={x:p.x,y:p.y,start:s.t,end:s.t+.46,r:rad}
+ for(let e of s.foes.slice())if(e.hp>0&&dist(p,e)<rad){
+  if(!e.boss&&!e.fixed){let a=angle(p,e);e.x+=cos(a)*120;e.y+=sin(a)*120}
+  damage(e,(85+s.lv*12)*v.damage,yellow)
  }
+ s.shots=s.shots.filter(b=>!b.enemy||dist(p,b)>rad)
+ for(let o of s.cores8||[]){o.x=p.x;o.y=p.y}
+ collect8()
+ s.shake=Math.max(s.shake,8);boom(p,rad,3,.48);braam7(58,.44,.16)
+ label(p,'40 连斩 · 自动清场吸金！',yellow)
 }
 function freeDashVolley8(){
  let targets=s.foes.filter(e=>e.hp>0).sort((a,b)=>dist(a,p)-dist(b,p))
@@ -485,26 +491,6 @@ function freeDashVolley8(){
  }else{
   for(let j=0;j<Math.min(6,targets.length);j++){beam(p,targets[j],purple,4);damage(targets[j],dmg*1.25,purple)}
  }
-}
-function triggerPulse8(){
- if(state!=='play'||(s.pulse8||0)>0)return
- s.pulse8=6.0;v.pulseBoost8=s.t+2.2;v.pulseFx8={x:p.x,y:p.y,start:s.t,end:s.t+.42,r:265}
- let dmg=(48+s.lv*8)*v.damage,cleared=0
- for(let e of s.foes.slice()){
-  if(e.hp<=0)continue
-  let d=dist(p,e)
-  if(d<265){
-   if(!e.boss&&!e.fixed){let a=angle(p,e);e.x+=cos(a)*118;e.y+=sin(a)*118}
-   damage(e,dmg,cyan)
-  }
- }
- s.shots=s.shots.filter(b=>{if(b.enemy&&dist(p,b)<280){cleared++;burst(b,cyan,2);return false}return true})
- // Half-screen magnet pull for all Burst Cores
- for(let o of s.cores8||[])if(dist(p,o)<520){o.x=p.x;o.y=p.y}
- collect8()
- s.shake=Math.max(s.shake,8);boom(p,255,1,.42)
- tone7('sawtooth',148,42,.34,.22,0,0,'effects',1400);noise7(.2,.15,1100,180,'bandpass',1.1,0,0,'effects')
- label(p,cleared?'爆单脉冲 · 清弹 '+cleared+' · 攻速↑':'爆单脉冲 · 击退 + 攻速↑',cyan)
 }
 function drawActionFx8(){
  for(let z of v.dashZones8||[]){
@@ -535,11 +521,6 @@ function drawActionFx8(){
   ring(v.pulseFx8.x,v.pulseFx8.y,r,cyan,10*(1-f)+2)
   ring(v.pulseFx8.x,v.pulseFx8.y,r*.78,yellow,4*(1-f)+1)
   c.restore()
- }
- if(v.buyboxSurge8>s.t){
-  c.save();c.globalAlpha=.45
-  ring(p.x,p.y,88+14*sin(wall*16),yellow,4)
-  txt('BUY BOX 秒杀 ×3',p.x,p.y-92,yellow,17);c.restore()
  }
 }
 
@@ -684,7 +665,7 @@ function primaryObjective8(){
  if(office.task)return {x:office.task.x,y:office.task.y,col:yellow,label:'现场 '+office.task.k,short:'!'+office.task.k,reward:'限时任务',prio:1}
  if(v.hotspot8){
   let h=v.hotspot8
-  if(h.kind==='pit')return {x:h.x,y:h.y,col:'#ff6b45',label:h.amped?'LD黄金坑×3对赌':'限时 LD 黄金坑',short:'⚡黄金坑',reward:h.amped?'扛住拿×3爆单':'进圈稳守/冲刺×3',prio:2,hot:true}
+  if(h.kind==='pit')return {x:h.x,y:h.y,col:h.amped?'#ff4560':'#ff8a38',label:h.amped?'LD黄金坑 ×3 贪婪加码':'LD 黄金坑',short:'⚡黄金坑',reward:h.amped?'扛满8s爆×3':'站5s保底/8s×3',prio:2,hot:true}
   return {x:h.x,y:h.y,col:green,label:'美森快船护航',short:'🚢快船护航',reward:'护送到港爆仓',prio:2,hot:true}
  }
  let st=v.qStage8||0
@@ -725,46 +706,33 @@ function secondaryObjective8(prim){
  }
  return list[0]||null
 }
-function focusQuest8(){
- if(state!=='play')return
- v.guideLine8=s.t+3.0
- let t=primaryObjective8()
- if(t){
-  tone7('triangle',240,420,.16,.09,0,0,'alerts',2200)
-  notice('已锁定导引 · '+t.label+'（'+Math.round(dist(p,t))+'m）',1.8)
- }
-}
 function compass8(){
  if(!s||duel5()||state!=='play')return
  let prim=primaryObjective8()
  if(!prim)return
  let d=dist(p,prim),a=angle(p,prim),r=54
- let pulse=Math.sin(wall*(d<240?10:5))*.5+.5
+ let fade=clamp((d-100)/75,0,1)
+ if(fade<=.02)return
  c.save()
- // Subtle under-foot breathing compass ring (never occluded by HUD!)
- c.globalAlpha=.28+.22*pulse
- ring(p.x,p.y,r,prim.col,2)
- c.globalAlpha=.95
+ // Permanent subtle under-foot compass arc + auto flowing dashed guide line (0 clicks needed!)
+ c.globalAlpha=.42*fade
+ c.beginPath();c.arc(p.x,p.y,r,a-.75,a+.75);c.strokeStyle=prim.col;c.lineWidth=3;c.stroke()
+ c.globalAlpha=.9*fade
  c.save();c.translate(p.x+cos(a)*(r+6),p.y+sin(a)*(r+6));c.rotate(a)
  poly(prim.col,13,0,-6,-8,-2,0,-6,8);c.restore()
- if(d>88){
-  let lx=p.x+cos(a)*(r+28),ly=p.y+sin(a)*(r+28)+4
-  txt(Math.round(d)+'m',lx,ly,prim.col,13)
- }
- // Animated 3s glowing dashed guide line when newly spawned or clicked
- if((v.guideLine8||0)>s.t&&d>95){
-  c.strokeStyle=prim.col;c.lineWidth=3;c.globalAlpha=.72
-  c.setLineDash([14,12]);c.lineDashOffset=-wall*140
-  c.beginPath();c.moveTo(p.x+cos(a)*58,p.y+sin(a)*58);c.lineTo(prim.x,prim.y);c.stroke()
-  c.setLineDash([])
- }
- // Secondary dot on compass ring if a hotspot & main quest coexist
+ txt(Math.round(d)+'m',p.x+cos(a)*(r+28),p.y+sin(a)*(r+28)+4,prim.col,13)
+ // Always-on gentle flowing dashed guide line straight to active objective
+ c.strokeStyle=prim.col;c.lineWidth=2.5;c.globalAlpha=.34*fade
+ c.setLineDash([8,12]);c.lineDashOffset=-wall*95
+ c.beginPath();c.moveTo(p.x+cos(a)*(r+14),p.y+sin(a)*(r+14));c.lineTo(prim.x,prim.y);c.stroke()
+ c.setLineDash([])
+ // Secondary dot on compass if another objective coexists
  let sec=secondaryObjective8(prim)
- if(sec){
+ if(sec&&dist(p,sec)>140){
   let sa=angle(p,sec)
-  c.globalAlpha=.9
+  c.globalAlpha=.75
   c.save();c.translate(p.x+cos(sa)*(r+4),p.y+sin(sa)*(r+4));c.rotate(sa)
-  poly(sec.col,9,0,-4,-5,-1,0,-4,5);c.restore()
+  poly(sec.col,8,0,-4,-5,-1,0,-4,5);c.restore()
  }
  c.restore()
 }
@@ -773,31 +741,27 @@ function spawnHotspot8(){
  let kind=seq%2===1?'pit':'convoy'
  let a=rand(tau)
  if(kind==='pit'){
-  let r=320+rand(90)
-  v.hotspot8={kind:'pit',x:p.x+cos(a)*r,y:p.y+sin(a)*r,r:96,hold:0,need:8,amped:false,end:s.t+34,waveAt:0}
-  v.guideLine8=s.t+3.0
-  ticket6('⚡ 限时热点 · LD 黄金坑现身！','跑进红金圈稳守 8s 拿大奖 · 圈内按冲刺「竞价拉满 ×3」对赌！',9,'HOTSPOT  /  45s 限时抢坑')
+  let r=310+rand(85)
+  v.hotspot8={kind:'pit',x:p.x+cos(a)*r,y:p.y+sin(a)*r,r:96,hold:0,safeNeed:5,need:8,amped:false,end:s.t+36,waveAt:0}
+  ticket6('⚡ LD 黄金坑现身！','站满 5s 稳拿大奖 · 硬扛到 8s 自动爆出 ×3 超级大奖！',9,'HOTSPOT  /  走位贪婪')
  }else{
   let r=270,sx=p.x+cos(a)*r,sy=p.y+sin(a)*r,da=a+(rand(1)-.5)*1.1
   let tx=sx+cos(da)*560,ty=sy+sin(da)*560
   v.hotspot8={kind:'convoy',x:sx,y:sy,tx,ty,hp:100,maxHp:100,end:s.t+42,raidAt:s.t+1.5,boost:0}
-  v.guideLine8=s.t+3.0
-  ticket6('🚢 限时热点 · 美森快船突围护航！','靠近快船加速护送至 FBA 卸货港 · 冲刺撞飞拦截海盗！',9,'HOTSPOT  /  全村库存护航')
+  ticket6('🚢 美森快船护航！','靠近快船加速驶向卸货港 · 冲刺撞飞拦截海盗！',9,'HOTSPOT  /  全村库存护航')
  }
 }
 function ampHotspot8(){
  let h=v.hotspot8
  if(!h||h.kind!=='pit'||h.amped)return
- h.amped=true;h.end=Math.max(h.end,s.t+16);h.r=82
- if(s.money>=120)fee(120)
- braam7(58,.65,.22);s.shake=10;boom(h,200,4,.55)
- // Spawn 2 fierce elites + rush wave right onto the pit!
+ h.amped=true;h.end=Math.max(h.end,s.t+12);h.r=86
+ braam7(58,.55,.2);s.shake=9;boom(h,190,4,.5)
  for(let j=0;j<2;j++){
   let e=spawn(rand(tau),240,pick3([1,3,4,5])),m=Math.floor(rand(10))
-  e.mods7=[m];e.shield7=m===0?7:0;e.facing7=angle(e,p);e.hp=e.max*=2.6;e.r=m===7?38:26
+  e.mods7=[m];e.shield7=m===0?7:0;e.facing7=angle(e,p);e.hp=e.max*=2.4;e.r=m===7?38:26
  }
- wave(18,1)
- alert4('🔥 竞价拉满 ×3！精英扑脸 · 扛住 8 秒引爆老虎机狂欢！',3.5)
+ wave(16,1)
+ notice('🔥 满 5s 已保底！硬扛最后 3s 自动引爆 ×3 超级大奖（出圈即领保底）',2.8)
 }
 function hotspotTick8(dt){
  if(duel5()||paying5()||state!=='play')return
@@ -805,8 +769,7 @@ function hotspotTick8(dt){
  if((v.qStage8||0)===0&&!v.stage1Zone8&&s.t>=2.5){
   let a=rand(tau)
   v.stage1Zone8={x:p.x+cos(a)*235,y:p.y+sin(a)*235,r:96,hold:0,need:6}
-  v.guideLine8=s.t+3.2
-  notice('★ 首单爆单圈已空投！沿脚下金箭头跑进去站 6 秒',2.8)
+  notice('★ 首单爆单圈已出现 · 顺着虚线跑进去站 6 秒起飞',2.6)
  }
  if(v.stage1Zone8&&(v.qStage8||0)===0){
   let z=v.stage1Zone8
@@ -815,8 +778,8 @@ function hotspotTick8(dt){
    if(z.hold>=z.need){
     v.stage1Zone8=null;v.qStage8=1
     s.money+=350;cargo(40);s.surge=Math.max(s.surge,4)
-    v.guideLine8=s.t+3.2;braam7(64,.5,.16);boom(p,210,3,.5)
-    ticket6('里程碑达成 · 首单起飞！','资金 +$350 · 库存 +40 件 · 脚下罗盘已锁定【招聘市场】',9,'QUEST  /  阶段 1/5 完成')
+    braam7(64,.5,.16);boom(p,210,3,.5)
+    ticket6('首单起飞完成！','+$350 · +40 件 · 虚线已自动指向【招聘市场】',9,'QUEST  /  1/5')
    }
   }else z.hold=Math.max(0,z.hold-dt*.35)
  }
@@ -827,32 +790,38 @@ function hotspotTick8(dt){
  let h=v.hotspot8
  if(!h)return
  if(s.t>h.end){
-  if(h.kind==='pit')ticket6('LD 黄金坑已结束','错过了本轮秒杀坑位 · 45 秒后刷新下一热点',-2,'HOTSPOT  /  超时')
-  else ticket6('美森快船延误','超时未抵港 · 下次记得贴身护送加速',-2,'HOTSPOT  /  超时')
+  if(h.kind==='pit'&&h.hold>=(h.safeNeed||5)){
+   v.hotspot8=null;v.nextHotspot8=s.t+45
+   s.money+=400;cargo(35);boostRank6(.08);point4(5,rand(tau),95).grade=3
+   braam7(64,.5,.16);impact5(3)
+   ticket6('⚡ LD 黄金坑保底到手','+$400 · +35 件 · 史诗宝箱 · BSR +8%',9,'HOTSPOT  /  稳健收割')
+   return
+  }
+  if(h.kind==='pit')ticket6('LD 黄金坑已结束','错过本轮秒杀坑 · 45 秒后刷新下个热点',-2,'HOTSPOT  /  超时')
+  else ticket6('美森快船延误','超时未抵港 · 下次贴身护送加速',-2,'HOTSPOT  /  超时')
   v.hotspot8=null;v.nextHotspot8=s.t+45;return
  }
  if(h.kind==='pit'){
-  let inside=dist(p,h)<h.r+14
+  let inside=dist(p,h)<h.r+14,safe=h.safeNeed||5
   if(inside){
    h.hold+=dt
+   if(h.hold>=safe&&!h.amped)ampHotspot8()
    if(h.amped&&s.t>(h.waveAt||0)){h.waveAt=s.t+2.6;wave(8,pick3([1,4,5]))}
    if(h.hold>=h.need){
-    let amp=h.amped
     v.hotspot8=null;v.nextHotspot8=s.t+45
-    if(amp){
-     s.money+=950;cargo(70);s.surge=Math.max(s.surge,6);s.boost=Math.max(s.boost,6);boostRank6(.18)
-     point4(5,rand(tau),95).grade=4
-     braam7(56,.85,.24);impact5(5)
-     ticket6('🎰 LD 竞价拉满大胜！','+$950 · +70 件 · 传奇宝箱 · BSR 飙升 18% · 6s 爆单狂欢！',9,'HOTSPOT  /  ×3 对赌胜利')
-    }else{
-     s.money+=400;cargo(35);boostRank6(.08);point4(5,rand(tau),95).grade=3
-     braam7(64,.5,.16);impact5(3)
-     ticket6('⚡ LD 黄金坑守坑成功','+$400 · +35 件 · 史诗宝箱 · BSR 提升 8%',9,'HOTSPOT  /  稳健收割')
-    }
+    s.money+=950;cargo(70);s.surge=Math.max(s.surge,6);s.boost=Math.max(s.boost,6);boostRank6(.18)
+    point4(5,rand(tau),95).grade=4
+    braam7(56,.85,.24);impact5(5)
+    ticket6('🎰 LD 黄金坑 ×3 超级大奖！','+$950 · +70 件 · 传奇宝箱 · BSR 飙升 18% · 6s 爆单！',9,'HOTSPOT  /  ×3 大胜')
    }
+  }else if(h.hold>=safe){
+   // Player stepped out after 5s -> instant safe cash-out!
+   v.hotspot8=null;v.nextHotspot8=s.t+45
+   s.money+=400;cargo(35);boostRank6(.08);point4(5,rand(tau),95).grade=3
+   braam7(64,.5,.16);impact5(3)
+   ticket6('⚡ LD 黄金坑见好就收！','+$400 · +35 件 · 史诗宝箱 · BSR +8%',9,'HOTSPOT  /  落袋为安')
   }else if(h.hold>0){
-   h.hold=Math.max(0,h.hold-dt*.55)
-   if(h.amped&&s.t>(h.warnAt||0)){h.warnAt=s.t+2;notice('⚠ 快回 LD 黄金坑！进度流失中',1.4)}
+   h.hold=Math.max(0,h.hold-dt*.45)
   }
  }else{
   // Convoy escort logic
@@ -904,8 +873,8 @@ function drawHotspot8(){
  if(!h)return
  if(h.kind==='pit'){
   let col=h.amped?'#ff3b5c':'#ff8a38',frac=clamp(h.hold/h.need,0,1)
-  drawBeaconPillar8(h.x,h.y,col,h.r,h.amped?'🔥 LD 黄金坑 · 竞价 ×3 对赌中':'⚡ 限时 LD 黄金坑 ('+Math.ceil(h.end-s.t)+'s)',h.amped?'扛住 '+Math.ceil(h.need-h.hold)+'s 赢三倍大奖！':'站圈 8s 拿奖 · 圈内按【冲刺】对赌 ×3！')
-  if(frac>0){c.beginPath();c.arc(h.x,h.y,h.r+10,-Math.PI/2,-Math.PI/2+tau*frac);c.strokeStyle=yellow;c.lineWidth=6;c.stroke()}
+  drawBeaconPillar8(h.x,h.y,col,h.r,h.amped?'🔥 贪婪加码 ×3 · 剩 '+Math.ceil(h.need-h.hold)+'s':'⚡ 限时 LD 黄金坑 ('+Math.ceil(h.end-s.t)+'s)',h.amped?'出圈领保底 · 站满 8s 拿 ×3 大奖！':'站 5s 稳拿奖 · 硬扛 8s 爆 ×3 超级大奖')
+  if(frac>0){c.beginPath();c.arc(h.x,h.y,h.r+10,-Math.PI/2,-Math.PI/2+tau*frac);c.strokeStyle=h.amped?yellow:green;c.lineWidth=6;c.stroke()}
  }else{
   // Convoy & FBA Port destination
   drawBeaconPillar8(h.tx,h.ty,green,64,'⚓ FBA 卸货港','快船距港 '+Math.round(dist(h,{x:h.tx,y:h.ty}))+'m')
@@ -924,11 +893,11 @@ function drawHotspot8(){
 }
 function waypoints8(){
  if(!s||duel5()||state!=='play')return
- let prim=primaryObjective8(),sec=secondaryObjective8(prim)
+ let prim=primaryObjective8(),sec=H<680?null:secondaryObjective8(prim)
  let list=[prim,sec].filter(Boolean)
- let invZ=clamp(1/(Z||1),1,1.65)
- let padX=Math.round(58*invZ),padTop=Math.round(118*invZ),padBot=Math.round(118*invZ)
- let fSize=Math.round(12*invZ),bw=Math.round(136*invZ),bh=Math.round(34*invZ)
+ let invZ=clamp(1/(Z||1),1,1.5)
+ let padX=Math.round(54*invZ),padTop=Math.round((H<680?66:112)*invZ),padBot=Math.round((H<680?78:112)*invZ)
+ let fSize=Math.round(11.5*invZ),bw=Math.round(128*invZ),bh=Math.round(30*invZ)
  for(let t of list){
   let dx=t.x-p.x,dy=t.y-p.y
   if(Math.abs(dx)<W*.44&&Math.abs(dy)<H*.44)continue
@@ -952,29 +921,33 @@ function questStep8(){
  let st=v.qStage8,done=false,title='',prog='',reward=''
  if(st===0){
   let z=v.stage1Zone8
-  title='主线 1/5 · 首单起飞'
-  prog=z?'跑进黄色【首单爆单圈】站 6s（'+Math.round(dist(p,z))+'m · 或成交 '+s.orders+'/20）':'累计成交 '+Math.min(20,s.orders)+' / 20 单'
+  title='1/5 首单爆单圈'
+  prog=z?Math.round(dist(p,z))+'m · 站6s起飞':'成交 '+Math.min(20,s.orders)+'/20单'
   if(s.orders>=20){done=true;v.stage1Zone8=null;s.money+=350;cargo(40);reward='资金 +$350 · 库存 +40 件'}
  }else if(st===1){
   let recruited=Math.max(0,v.staff.filter(i=>i!==0).length)
-  title='主线 2/5 · 扩充班底';prog='跟脚下绿箭去【招聘市场】招 1 位队友（'+recruited+'/1）'
+  title='2/5 招聘市场';prog='招1位队友 ('+recruited+'/1)'
   if(recruited>=1){done=true;s.shield+=2;for(let a of v.team)a.mood=clamp((a.mood??75)+10,0,100);reward='护盾 +2 · 全员士气 +10'}
  }else if(st===2){
-  title='主线 3/5 · 千名破局';prog=v.rank<=2200?'排名达标！跟金箭挑战 BSR #1000':'冲入 BSR 前 2200（当前 #'+v.rank+'）'
+  title='3/5 BSR #1000';prog=v.rank<=2200?'已达标 · 挑战守护者':'冲前2200 (#'+v.rank+')'
   if(v.cycle>=1){done=true;v.rate+=.15;prize6(20000,'阶段达成 · 千名破局');reward='转化 +0.15 · 个人奖金 ¥20,000'}
  }else if(st===3){
   let ok=(v.links7||[]).length>0||guns.some((_,i)=>evolved(i))
-  title='主线 4/5 · 构筑成型';prog='激活 1 条公司羁绊 或 武器 4 级觉醒'
+  title='4/5 构筑成型';prog='激活羁绊或武器觉醒'
   if(ok){done=true;office.invoice+=2;v.damage+=.15;reward='抵扣发票 +2 · 火力 +15%'}
  }else{
-  title='终极目标 · 剑指类目第一';prog='击败六大守护者（'+v.cycle+' / 6） · BSR #'+v.rank
+  title='终极 · BSR #1';prog='守护者 '+v.cycle+'/6 · #'+v.rank
  }
- if(done){v.qStage8++;v.guideLine8=s.t+3.0;ticket6('里程碑达成 · '+title.split('·')[1].trim(),reward,9,'QUEST  /  阶段奖励');return questStep8()}
- let hot=v.hotspot8
- let hotTxt=hot?(hot.kind==='pit'?(hot.amped?'🔥 黄金坑 ×3 对赌中 · '+Math.ceil(hot.need-hot.hold)+'s':'⚡ 热点：LD 黄金坑 '+Math.round(dist(p,hot))+'m · 冲刺可×3对赌'):'🚢 热点：美森快船护航 '+Math.round(dist(p,hot))+'m · HP '+Math.ceil(hot.hp)+'%'):''
+ if(done){v.qStage8++;ticket6('里程碑达成 · '+title,reward,9,'QUEST  /  阶段奖励');return questStep8()}
+ let prim=primaryObjective8(),hot=v.hotspot8
+ let objKey=hot?('hot:'+hot.kind+':'+!!hot.amped):('st:'+st)
+ if(v.lastObjKey8&&v.lastObjKey8!==objKey){box.classList.remove('flashQ8');void box.offsetWidth;box.classList.add('flashQ8')}
+ v.lastObjKey8=objKey
+ let text=hot?(hot.kind==='pit'?(hot.amped?'🔥 黄金坑 ×3 · 剩'+Math.ceil(hot.need-hot.hold)+'s':'⚡ LD 黄金坑 · '+Math.round(dist(p,hot))+'m'):'🚢 美森快船 · '+Math.round(dist(p,hot))+'m · HP'+Math.ceil(hot.hp)+'%'):(title+' · '+(prim?Math.round(dist(p,prim))+'m · ':'')+prog)
  box.hidden=false
  box.classList.toggle('hotQuest8',!!hot)
- box.innerHTML='<b>◆ '+(hot?hotTxt:title)+'</b><span>'+(hot?title+' · '+prog:prog+' · 点击导引')+'</span>'
+ box.style.setProperty('--qc',prim?.col||yellow)
+ box.textContent='◆ '+text
 }
 function playerPower8(){
  let gunLv=s.gun.reduce((a,b)=>a+b,0),evoCnt=guns.filter((_,i)=>evolved(i)).length
@@ -1000,12 +973,11 @@ function syncXP8(){
  let next=need8(s.lv)
  if(next!==s.need)s.xp=Math.min(1.25,s.xp/(s.need||next))*next
  s.need=next
- s.cores8??=[];s.pulse8??=0
+ s.cores8??=[]
  if(v){
-  v.dashCharges8??=maxDashCharges8()
-  v.dashZones8??=[];v.dashArcs8??=[]
-  v.buybox8??=0;v.buyboxAt8??=0;v.buyboxSurge8??=0
-  v.nextHotspot8??=s.t+30;v.hotspotSeq8??=0;v.prevZone8??=zoneAt8(p.x,p.y)
+  v.dashZones8??=[];v.dashArcs8??=[];v.dashOverdrive8??=0
+  v.autoBlastAt8??=Math.max(40,Math.ceil((s.kills+1)/40)*40)
+  v.nextHotspot8??=s.t+30;v.hotspotSeq8??=0;v.prevZone8??=zoneAt8(p.x,p.y);v.lastObjKey8??=''
  }
 }
 function rewardXP8(e){
