@@ -297,7 +297,8 @@ function import5(){
  };f.click()
 }
 onkeydown=e=>{
- let k=e.code,isSpace=k==='Space'||e.key===' '||e.keyCode===32,j=Number(e.key)-1;if($('confirm8').open||$('shareDlg8')?.open)return
+ let k=e.code,isSpace=k==='Space'||e.key===' '||e.keyCode===32,j=Number(e.key)-1;if($('confirm8').open)return
+ if($('shareDlg8')?.open){if(k==='Escape')closeShare8();return}
  if(isSpace||k.startsWith('Arrow'))e.preventDefault();
  if(state==='play'&&v.cut8>wall){if(isSpace||k==='Escape'||k==='Enter')skip8();return}
  if(state==='board'){e.preventDefault();if(e.repeat)return;if(['Tab','Escape','KeyR'].includes(k)){resume();if(k==='KeyR')supply()}return}

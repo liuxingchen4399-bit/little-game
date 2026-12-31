@@ -160,12 +160,19 @@ function openShare8(mode){
  $('shareLinkBtn8').textContent='仅复制链接'
  let coarse=window.matchMedia?.('(pointer:coarse)')?.matches
  $('shareNativeBtn8').hidden=!(typeof navigator.share==='function'&&coarse)
- dlg.onclose=()=>{if(sharePrevState8==='play'&&state==='share'){state='play';sharePrevState8=null}}
+ dlg.onclose=()=>{dlg.classList.remove('fallback8');if(sharePrevState8==='play'&&state==='share'){state='play';sharePrevState8=null}}
  dlg.onclick=e=>{if(e.target===dlg)closeShare8()}
- if(!dlg.open)dlg.showModal()
+ if(!dlg.open){
+  try{if(typeof dlg.showModal==='function')dlg.showModal();else throw 0}
+  catch{dlg.setAttribute('open','');dlg.classList.add('fallback8')}
+ }
 }
 function closeShare8(){
- let dlg=$('shareDlg8');if(dlg?.open)dlg.close()
+ let dlg=$('shareDlg8')
+ if(dlg){
+  dlg.classList.remove('fallback8')
+  try{if(dlg.open&&typeof dlg.close==='function')dlg.close();else dlg.removeAttribute('open')}catch{dlg.removeAttribute('open')}
+ }
  if(sharePrevState8==='play'&&state==='share'){state='play';sharePrevState8=null}
 }
 function fallbackCopy8(str){
