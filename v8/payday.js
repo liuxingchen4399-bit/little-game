@@ -1,10 +1,10 @@
 'use strict';
-const modes5=['打工人','离职单干','老板今天不在','接盘侠','类目巅峰挑战'],modeDesc5=['领底薪和提成 · 实习生随行','没有底薪 · 净利归你','自动补货 · 免广告费 · 无来电','库存 600 · 现金 $450 · 风险 45','直面 BSR 六连战 · 满级主炮'];
+const modes5=['打工人','离职单干','老板今天不在','接盘侠','类目巅峰挑战'],modeDesc5=['领底薪和提成 · 实习生随行','无底薪 · 正净利分红 25%','自动补货 · 免广告费 · 无来电','库存 600 · 现金 $450 · 风险 45','直面 BSR 六连战 · 满级主炮'];
 const palette5=['#edf7ff','#64ff9c','#41c9ff','#d896ff','#ffd054','#ff5268'],rarity5=['普通','精良','稀有','史诗','传奇','神话'];
 const jobs5=['实习生','采购','美工','财务','货代','程序员','广告专家','运营总监'],traits5=['独立扫射，击杀成长','采购成本 −15%','转化 +30%','每分钟抵扣一次费用','运输提速 30%','大招冷却 −25%','广告费 −30%','全队伤害 +30%'];
-const story5=['建议竞价 · CPC-999','义乌卷王','董事长 · 无限增长','库容锁链','退货海啸','代运营幻影','财务追债者','绕港巨轮','黑帽之王','美国品牌堡垒','黑五吞噬者','Amazon 主脑'];
+const story5=['建议竞价 · CPC-999','义乌卷王','董事长 · 无限增长','库容锁链','退货海啸','代运营幻影','财务稽核员','绕港巨轮','黑帽之王','美国品牌堡垒','黑五吞噬者','Amazon 主脑'];
 const taunts5=['您的竞价缺乏竞争力，建议降低竞价。','你报成本，我来包邮。','这个月目标翻倍。','预约已满，明年再来。','用了半年，和描述不符。','链接给我，人可以走。','这笔其他费用是什么？','预计到港时间待定。','凌晨三点，购物车没了。','只卖生活方式。','历史最低价还不够低。','系统发现您的生活与工作高度关联。'];
-const titles5=['试用运营','正式运营','高级运营','小组长','运营主管','运营经理','运营总监','事业合伙人','独立老板','跨境大亨'],base5=[4500,6000,8000,12000,16000,25000,40000,60000,0,0],rates5=[1,2,3,4,5,6,8,15,100,100];
+const titles5=['试用运营','正式运营','高级运营','小组长','运营主管','运营经理','运营总监','事业合伙人','独立老板','跨境大亨'],base5=[4500,6000,8000,12000,16000,25000,40000,60000,0,0],rates5=[1,2,3,4,5,6,8,15,0,0];
 let mode5=0,career5={xp:0,wealth:0,spent:0,office:0,history:[],runs:[],low:false},pending5=false;
 try{Object.assign(career5,JSON.parse(localStorage.cb8career||'{}'))}catch{}
 const yuan5=x=>'¥'+Math.round(x).toLocaleString('en-US'),tier5=()=>[5,10,16,23].filter(n=>s.lv>=n).length,duel5=()=>s.boss?.side!=null,paying5=()=>v.payEnd>s.t;
@@ -64,15 +64,19 @@ function decide3(j){
  let a=deals3[office.deal],k=a[j+1].split(' ')[1];if(!live)resume();morale7(j);v.npc=s.t+52+rand(14);s.shield+=s.tool[15];s.money+=50*s.tool[12];ping(+a[0][0],apply3(k),true);if(office.founder)v.job=Math.max(v.job,8);s.inv=Math.max(s.inv,1);s.readyAt=Math.max(s.readyAt,s.t+8);draftState85();checkpoint5()
 }
 const shipments5=()=>[office.ship,...v.extraShip].filter(Boolean);
-function order3(i,auto=false){
- if(!auto&&state!=='shipping')return
+function order3(i,auto=false,air=false){
+ if(!shipping[i]||state!=='play'||!auto&&!air&&v.tab86!=='stock')return
  let q=quote3(i),reason=duel5()?'决斗期间物流冻结':active('停产')?'工厂停产 '+Math.ceil(office.until.停产-s.t)+' 秒':shipments5().length>=3?'在途已满 · 最多 3 批':q.cost>s.money?'资金不足 · 还差 '+cash(q.cost-s.money):''
  if(reason){if(!auto)tip85(reason);return}
+ if(!auto&&!confirmQuote88(air?$('air88'):$('choice86').querySelector('[data-route="'+i+'"]'),q))return
  s.money-=q.cost;q.eta=s.t+q.t;q.delay=false;
  if(office.ship)v.extraShip.push(q);else office.ship=q;
- if(!auto){resume();voice7("war_reloading")}if(i===2)badge(27);notice((auto?'自动补货 · ':'')+q.name+' 已发出 · '+q.n+' 件 / '+Math.ceil(q.t)+'s')
+ if(!auto){
+  if(air){$('air88').hidden=true;v.airAt88=s.t+2}else closeStock88()
+  voice7("war_reloading");checkpoint5()
+ }if(i===2)badge(27);notice((auto?'自动补货 · ':'')+q.name+' 已发出 · '+q.n+' 件 / '+Math.ceil(q.t)+'s')
 }
-const menuSpot8=o=>o.type===1||o.type===2||o.type===3||(o.type===0&&[2,6,7,11,12,15,17,18,19,20,21].includes(o.n));
+const menuSpot8=o=>o.type===1||o.type===2||o.type===3||(o.type===0&&[2,6,7,11,12,15,18,19,20,21].includes(o.n));
 function contact5(dt=.018){
  if(s.boss)return;
  for(let o of v.points.slice())if(dist(p,o)<65&&[4,5,6].includes(o.type)){if(o.type===5)chest5(o);else collect4(o)}
@@ -222,29 +226,31 @@ function payday5(){
  if(v.job<8&&(v.beaten||r.orders>=40||r.profit>=300))v.job++;if(v.job===8&&v.wealth+r.pay>=250000)v.job=9;
  if(v.job>=8)office.founder=true;
  if(v.team.length>=3&&r.orders>=50)r.highlight="全员爆单！财务已将团建升级为两杯奶茶。";r.next=v.job;v.wealth+=r.pay;career5.wealth+=r.pay;milestone7(r.pay);career5.xp+=100+Math.min(200,r.orders)+(v.beaten?80:0);
- v.reports.unshift(r);career5.history.unshift(r);career5.history.length=Math.min(60,career5.history.length);
+ payMeta88(r);v.reports.unshift(r);career5.history.unshift(r);career5.history.length=Math.min(60,career5.history.length);
  v.monthStart=now;v.best=v.rank;v.month++;v.beaten=false;s.progress-=180;v.npc=Math.max(v.npc,s.t+15);s.readyAt=Math.max(s.readyAt,s.t+12);if(!s.boss)setBoss5();v.payEnd=s.t+10;s.inv=10;s.barrage=true;p.hp=maxhp();
- if(m%12===0){r.year=v.reports.slice(0,12).reduce((a,x)=>a+x.pay,0);s.revive++}
- saveCareer5();checkpoint5();impact5(4);beep(550,.7,'triangle',.15,1760)
+ if(m%12===0){yearMeta88(r);s.revive++}
+ saveCareer5();checkpoint5();impact5(4);braam7(58,.72,.22);drawPay88()
 }
 function report5(r){
- return '第 '+r.month+' 月　'+titles5[r.job]+(r.job!==r.next?' → '+titles5[r.next]:'')+'　最佳 BSR #'+r.rank+'<br>订单 '+r.orders+' · 击破 '+r.kills+' · 销售 '+cash(r.sales)+' · 广告 '+cash(r.ads)+'<br>货本 '+cash(r.cost)+' · 配送 '+cash(6*r.orders)+' · 事件 '+cash(r.bill)+' · 净利 '+cash(r.profit)+'<br>底薪 '+yuan5(r.base)+' + 提成 '+yuan5(r.commission)+' + 奖金 '+yuan5(r.bonus)+'<br><em>'+r.highlight+'</em>'+(r.year?'<br>年度收入 '+yuan5(r.year)+' · 复活 +1':'')
+ return '第 '+r.month+' 月　'+titles5[r.job]+(r.job!==r.next?' → '+titles5[r.next]:'')+'　最佳 BSR #'+r.rank+'<br>订单 '+r.orders+' · 击破 '+r.kills+' · 销售 '+cash(r.sales)+' · 广告 '+cash(r.ads)+'<br>货本 '+cash(r.cost)+' · 配送 '+cash(6*r.orders)+' · 事件 '+cash(r.bill)+' · 净利 '+cash(r.profit)+'<br>'+(r.founder88?'老板分红 · 正净利 25%':'底薪 '+yuan5(r.base)+' + 提成 '+yuan5(r.commission)+' + 奖金 '+yuan5(r.bonus))+'　到账 '+yuan5(r.pay)+' '+payTag88(r)+'<br><em>'+r.highlight+'</em>'+(r.year?'<br>年度工资与分红 '+yuan5(r.year)+' · 复活 +1':'')
 }
 function rain5(){
  if(!paying5())return;
- c.save();c.globalAlpha=.68;
+ c.save();c.globalAlpha=.5;
  for(let i=0;i<(v.low?30:95);i++){
  let d=v.payEnd-s.t,x=(i*193.37+35*sin(d+i)+W)%W,y=((10-d)*(130+i%6*46)+i*97)%H;
- c.save();c.translate(x,y);c.rotate(i+d);rect(-16,-8,32,16,'#097548');c.strokeStyle='#a3ff91';c.strokeRect(-15,-7,30,14);txt('$',0,5,'#efff85',14);c.restore()
+ c.save();c.translate(x,y);c.rotate(i+d);rect(-16,-8,32,16,'#097548');c.strokeStyle='#a3ff91';c.strokeRect(-15,-7,30,14);txt('¥',0,5,'#efff85',14);c.restore()
  }
- c.restore();txt('PAYDAY  /  发薪日  +'+yuan5(v.reports[0].pay),W*.5,H*.21,yellow,Math.min(38,W/22));txt('已自动到账  /  无敌 · 免费开火 '+Math.ceil(v.payEnd-s.t)+'s',W*.5,H*.21+28,'white',17)
+ c.restore()
+ const age=10-v.payEnd+s.t
+ if(age>=0&&age<.85){c.save();c.globalAlpha=(1-age/.85)*.8;ring(W/2,H/2,35+age*340,'#ffd668',5);c.restore()}
 }
 function hud5(){
- let q=shipments5();$('restock').textContent='R 补货'+(q.length?' · '+q.length+'批 '+Math.ceil(Math.min(...q.map(x=>x.eta))-s.t)+'s':'');
+ let q=shipments5().filter(a=>!a.wait86);$('restock').textContent='R 补货'+(q.length?' · '+q.length+'批 '+Math.ceil(Math.min(...q.map(x=>x.eta))-s.t)+'s':'');
  let bal=Math.max(0,(career5.wealth||0)-(career5.spent||0));
  $('cash5').textContent=titles5[v.job]+'　余额 '+yuan5(bal)+'　/　'+phases5[tier5()];
- if(s.boss&&duel5())$('clock').innerHTML=(v.collect7?'坂田银行 · 追债人':guards[s.boss.side])+'　'+Math.ceil(s.boss.hp/s.boss.max*100)+'%<br><small>独立决斗 · 威胁 '+(s.boss.tier8||'A')+'</small>';else if(s.boss)$('clock').innerHTML=bosses[s.stage]+'　'+Math.ceil(s.boss.hp/s.boss.max*100)+'%<br><small>月度首领 · 动态威胁 '+(s.boss.tier8||'A')+'</small>';else $('clock').innerHTML='M'+String(v.month).padStart(2,'0')+'　'+time(Math.ceil(180-s.progress))+'<br><small>发薪倒计时 · '+(v.beaten?'首领已击破':time(Math.max(0,Math.ceil((v.month===1?120:v.month===2?112:105)-s.progress)))+' 首领')+'</small>';
- $('salary5').hidden=v.payEnd-s.t<2;if(!$('salary5').hidden)$('salary5').innerHTML=report5(v.reports[0]);
+ if(s.boss&&duel5())$('clock').innerHTML=(guards[s.boss.side])+'　'+Math.ceil(s.boss.hp/s.boss.max*100)+'%<br><small>独立决斗 · 威胁 '+(s.boss.tier8||'A')+'</small>';else if(s.boss)$('clock').innerHTML=bosses[s.stage]+'　'+Math.ceil(s.boss.hp/s.boss.max*100)+'%<br><small>月度首领 · 动态威胁 '+(s.boss.tier8||'A')+'</small>';else $('clock').innerHTML='M'+String(v.month).padStart(2,'0')+'　'+time(Math.ceil(180-s.progress))+'<br><small>发薪倒计时 · '+(v.beaten?'首领已击破':time(Math.max(0,Math.ceil((v.month===1?120:v.month===2?112:105)-s.progress)))+' 首领')+'</small>';
+ drawPay88()
  $('rank4').textContent=areas[v.zone]+' · BSR #'+v.rank+' · 风险 '+v.risk+(biomeTag8(v.zone)?' · '+biomeTag8(v.zone):'');
  $('radar').style.opacity=s.boss?.side!=null?.25:1
 }
@@ -262,23 +268,23 @@ function buyOffice5(){
 }
 function hall5(){
  let a=career5,m=a.history.slice().sort((x,y)=>y.pay-x.pay),b=a.runs.slice().sort((x,y)=>y.wealth-x.wealth||y.profit-x.profit);
- show('hall','职业生涯','<div class="archive"><em>'+careerTitle5()+'　'+a.xp+' XP　生涯收入 '+yuan5(a.wealth)+'　可用 '+yuan5(a.wealth-a.spent)+'</em><p>工位 LV.'+a.office+' · 每级开局 +4% 攻击、1 层盾　<button onclick="buyOffice5()" '+(a.office>=5||a.wealth-a.spent<(a.office+1)*6000?'disabled':'')+'>'+(a.office>=5?'满级':'升级 '+yuan5((a.office+1)*6000))+'</button></p><em>本机 · 个人收入榜</em><br>'+ (b.slice(0,10).map((x,i)=>'#'+(i+1)+'　'+x.name+' / '+x.title+'　'+yuan5(x.wealth)+' · 净利 '+cash(x.profit)+' · 第 '+x.month+' 月').join('<br>')||'完成一局后上榜')+'<p>单月收入榜　'+(m.slice(0,5).map((r,i)=>'#'+(i+1)+' '+yuan5(r.pay)).join('　')||'等待第一次发薪')+'</p><em>工资条 · 最近 60 期</em>'+a.history.map((r,i)=>'<p>'+report5(r)+' <button onclick="slip5('+i+')">保存 '+yuan5(r.pay)+'</button></p>').join('')+'</div><p><button onclick="home()">返回机库</button> <button onclick="home();archive3()">成就</button> <button onclick="export5()">导出存档</button> <button onclick="import5()">导入存档</button></p>','LOCAL RECORD　//　跨境生涯')
+ show('hall','职业生涯','<div class="archive"><em>'+careerTitle5()+'　'+a.xp+' XP　生涯收入 '+yuan5(a.wealth)+'　可用 '+yuan5(a.wealth-a.spent)+'</em><p>工位 LV.'+a.office+' · 每级开局 +4% 攻击、1 层盾　<button onclick="buyOffice5()" '+(a.office>=5||a.wealth-a.spent<(a.office+1)*6000?'disabled':'')+'>'+(a.office>=5?'满级':'升级 '+yuan5((a.office+1)*6000))+'</button></p><em>本机 · 个人收入榜</em><br>'+ (b.slice(0,10).map((x,i)=>'#'+(i+1)+'　'+x.name+' / '+x.title+'　'+yuan5(x.wealth)+' · 净利 '+cash(x.profit)+' · 第 '+x.month+' 月').join('<br>')||'完成一局后上榜')+'<p>最高到账 '+yuan5(Math.max(a.payHigh88||0,...m.map(r=>r.pay)))+' · '+(a.streak88>=6?'不可替代':a.streak88>=3?'职场黑马':'连续涨薪挑战')+'</p><p>单月收入榜　'+(m.slice(0,5).map((r,i)=>'#'+(i+1)+' '+yuan5(r.pay)).join('　')||'等待第一次发薪')+'</p><em>工资条 · 最近 60 期</em>'+a.history.map((r,i)=>'<p>'+report5(r)+(r.annual88?' <button onclick="annualCard88('+i+')">保存年度战报</button>':'')+' <button onclick="slip5('+i+')">保存 '+yuan5(r.pay)+'</button></p>').join('')+'</div><p><button onclick="home()">返回机库</button> <button onclick="home();archive3()">成就</button> <button onclick="export5()">导出存档</button> <button onclick="import5()">导入存档</button></p>','LOCAL RECORD　//　跨境生涯')
 }
 function slip5(i){
- let r=career5.history[i],el=document.createElement('canvas'),g=el.getContext('2d');el.width=960;el.height=810;g.fillStyle='#041325';g.fillRect(0,0,960,810);
+ let r=career5.history[i],el=document.createElement('canvas'),g=el.getContext('2d');el.width=960;el.height=950;g.fillStyle='#041325';g.fillRect(0,0,960,810);
  ['CROSS-BORDER   /   PAYDAY',yuan5(r.pay),...report5(r).replace(/<\/?em>/g,'').split('<br>')].forEach((l,j)=>{g.fillStyle=j===1?yellow:cyan;g.font='bold '+(j===1?72:28)+'px Microsoft YaHei';g.fillText(l,60,94+j*94,840)});
  let a=document.createElement('a');a.href=el.toDataURL();a.download='工资单-M'+r.month+'.png';a.click()
 }
 function pause(){
  if(state==='pause')return resume();if(['guide','hall'].includes(state))return home();if(!['home','play'].includes(state))return;
  let live=state==='play';if(live)checkpoint5();
- show(live?'pause':'guide',live?role5():'上岗指南','<div class="archive">'+book7(live)+bestiary8()+'方向键 / WASD / 拖动移动，自动射击。战斗只需 2 个爽键：空格「爆单冲刺」（无敌突进 + 落地清弹冲击波 + 半屏磁吸 + 1.8s 攻速爆发 + 免费齐射 + 三机甲专属技，就绪免费，冷却时再按每次消耗 $50 公司资金，超频不追加无敌时间）、E「大招」。强化卡选完消失，战斗不停，按 1/2/3 选择。每击破 40 只同行自动触发全屏重炮轰炸 + 吸金！<br>全自动 0 点击指引：无需点条幅，地面常驻柔和虚线 + 脚下罗盘自动指引当前目标（限时热点 LD 黄金坑 / 美森快船护航 / 招聘市场 / 守护者）。LD 黄金坑纯靠走位贪婪：站满 5s 稳拿奖，扛到 8s 自动爆出 ×3 超级大奖！<br>F 主动进建筑，R 补货，Tab 查看经营，Esc 暂停。六大生态分区自带显性 Buff 与非阻挡机关（华强北超频圈、义乌采购八折、盐田传送带+海运七折、洛杉矶转化+35%、暗网风控扫光+掉金×2）。<br>老板来电全屏暂停。阿星审批、普通来电和升级可切换，按数字键作答。现场待办按 Esc 离开，其他时候按 Esc 暂停。账号健康就是血量，归零且未能复活才会战败，资金耗尽不会直接战败。首月第 120 秒迎战首领，次月第 112 秒，之后第 105 秒，180 秒自动发薪。5 / 10 / 16 / 23 级进化。<br>'+modes5.map((m,i)=>m+' · '+modeDesc5[i]).join('<br>')+(live?'<p>'+titles5[v.job]+' · 提成 '+rates5[v.job]+'% · 本月订单 '+(s.orders-v.monthStart.orders)+' · 下个挑战 '+(ranks[v.cycle]||'已登顶')+'</p><em>伤害 / 击破</em><br>'+Object.entries(v.totals).map(([n,a])=>n+'　'+Math.round(a.d)+' / '+a.k).join('<br>')+'<p>'+v.team.map(a=>staffName7(a)+' LV.'+a.lv+' · '+quirks7[a.i]).join('<br>')+'</p>战利品 '+v.loot.map(i=>prizes5[i]).join(' / ')+'<p>已选 '+v.cards.map(([i,g])=>'<span style="color:'+palette5[g]+'">'+cardName5(i)+'</span>').join(' · ')+'</p>'+v.reports.map(r=>'<p>'+report5(r)+'</p>').join(''):'')+(live?stats6():'')+controls6()+'<details><summary>装备图鉴</summary>'+[...guns,...tools,...perks].map((n,i)=>n+' · '+[...desc.slice(0,6),...details,...tips][i]).join('<br>')+'</details></div><p>'+(live?'<button onclick="resume()">继续</button> <button onclick="openShare8()">分享</button> <button onclick="home()">保存回机库</button> <button onclick="export5()">导出</button> <button onclick="prompt8(\'确定退休并结算本局？\',()=>{resume();finish(true)})">退休结算</button>':'<button onclick="home()">返回</button> <button onclick="openShare8()">分享</button>')+'</p>')
+ show(live?'pause':'guide',live?role5():'上岗指南','<div class="archive">'+book7(live)+bestiary8()+'方向键 / WASD / 拖动移动，自动射击。战斗只需 2 个爽键：空格「爆单冲刺」（无敌突进 + 落地清弹冲击波 + 半屏磁吸 + 1.8s 攻速爆发 + 免费齐射 + 三机甲专属技，就绪免费，冷却时再按每次消耗 $50 公司资金，超频不追加无敌时间）、E「大招」。强化卡选完消失，战斗不停，按 1/2/3 选择。每击破 40 只同行自动触发全屏重炮轰炸 + 吸金！<br>全自动 0 点击指引：无需点条幅，地面常驻柔和虚线 + 脚下罗盘自动指引当前目标（限时热点 LD 黄金坑 / 美森快船护航 / 招聘市场 / 守护者）。LD 黄金坑纯靠走位贪婪：站满 5s 稳拿奖，扛到 8s 自动爆出 ×3 超级大奖！<br>F 主动进建筑，R 补货，Tab 查看经营，Esc 暂停。六大生态分区自带显性 Buff 与非阻挡机关（华强北超频圈、义乌采购八折、盐田传送带+海运七折、洛杉矶转化+35%、暗网风控扫光+掉金×2）。<br>老板来电全屏暂停。阿星审批、普通来电和升级可切换，按数字键作答。现场待办按 Esc 离开，其他时候按 Esc 暂停。账号健康就是血量，归零且未能复活才会战败，资金耗尽不会直接战败。首月第 120 秒迎战首领，次月第 112 秒，之后第 105 秒，180 秒自动发薪。5 / 10 / 16 / 23 级进化。<br>'+modes5.map((m,i)=>m+' · '+modeDesc5[i]).join('<br>')+(live?'<p>'+titles5[v.job]+(v.job>=8?' · 正净利分红 25%':' · 提成 '+rates5[v.job]+'%')+' · 本月订单 '+(s.orders-v.monthStart.orders)+' · 下个挑战 '+(ranks[v.cycle]||'已登顶')+'</p><em>伤害 / 击破</em><br>'+Object.entries(v.totals).map(([n,a])=>n+'　'+Math.round(a.d)+' / '+a.k).join('<br>')+'<p>'+v.team.map(a=>staffName7(a)+' LV.'+a.lv+' · '+quirks7[a.i]).join('<br>')+'</p>战利品 '+v.loot.map(i=>prizes5[i]).join(' / ')+'<p>已选 '+v.cards.map(([i,g])=>'<span style="color:'+palette5[g]+'">'+cardName5(i)+'</span>').join(' · ')+'</p>'+v.reports.map(r=>'<p>'+report5(r)+'</p>').join(''):'')+(live?stats6():'')+controls6()+'<details><summary>装备图鉴</summary>'+[...guns,...tools,...perks].map((n,i)=>n+' · '+[...desc.slice(0,6),...details,...tips][i]).join('<br>')+'</details></div><p>'+(live?'<button onclick="resume()">继续</button> <button onclick="openShare8()">分享</button> <button onclick="home()">保存回机库</button> <button onclick="export5()">导出</button> <button onclick="prompt8(\'确定退休并结算本局？\',()=>{resume();finish(true)})">退休结算</button>':'<button onclick="home()">返回</button> <button onclick="openShare8()">分享</button>')+'</p>')
 }
 function cardName5(i){return i>=200?fallback5(i):i>=100?tools[i-100]:i<6?guns[i]:perks[i-12]}
 function saved5(){try{return localStorage.cb8run}catch{return null}}
 function checkpoint5(){
  try{
- let o={s:{...s,fx:[],nova:[],scars:[],after:[],shots:s.shots.map(b=>({...b,target:s.foes.indexOf(b.target)})),boss:s.foes.indexOf(s.boss)},p,v:{...v,actions:null,hrActions8:null,hold8:null,focus:null,near:null,cut8:0,freeze5:0,dashZones8:[],dashArcs8:[],dashDecoy8:null,pulseFx8:null,kanmusu8:null,dealPrev8:null,target:v.points.indexOf(v.target),thief:s.foes.indexOf(v.thief),fieldThief8:v.field?.foes.indexOf(v.thief)},office,id,mode5,state};
+ let o={s:{...s,fx:[],nova:[],scars:[],after:[],shots:s.shots.map(b=>({...b,target:s.foes.indexOf(b.target)})),boss:s.foes.indexOf(s.boss)},p,v:{...v,stockOpen88:false,actions:null,hrActions8:null,hold8:null,focus:null,near:null,cut8:0,freeze5:0,dashZones8:[],dashArcs8:[],dashDecoy8:null,pulseFx8:null,kanmusu8:null,dealPrev8:null,target:v.points.indexOf(v.target),thief:s.foes.indexOf(v.thief),fieldThief8:v.field?.foes.indexOf(v.thief)},office,id,mode5,state};
  localStorage.cb8run=JSON.stringify(o,(k,x)=>x instanceof Set?[...x]:x===Infinity?1e12:x)
  }catch{notice('无法自动存档')}
 }
@@ -287,6 +293,16 @@ function load5(){
  let o=JSON.parse(saved5());if(!o)return;
  ({s,p,v,office,id,mode5}=o);s.boss=s.foes[s.boss]||null;v.target=v.points[v.target];v.thief=s.foes[v.thief]||v.field?.foes[v.fieldThief8];for(let b of s.shots)b.target=s.foes[b.target];
  for(let [obj,key] of [[s,'perks'],[v,'ban'],[office,'won'],[office,'seen'],[office,'asks']])obj[key]=new Set(obj[key]);
+ // Retire bank slot 17 after restoring point indices. Boss 6 also handles real account reviews.
+ const bank=o=>o?.type===0&&o.n===17
+ if(bank(v.target))v.target=null
+ v.points=v.points.filter(o=>!bank(o))
+ if(v.collect7&&s.boss?.side===6){
+  if(v.field)leave5()
+  else s.foes=s.foes.filter(e=>e!==s.boss&&!e.unit)
+  s.boss=null;s.shots=[];s.warning=null;v.danger=null;s.progress=v.savedTime??s.progress
+ }
+ delete v.loan7;delete v.collect7
  setup7();syncXP8();syncGate85();nextVisit87();$('inbox86').dataset.key='';
  if(s.boss?.side===1&&!s.boss.scaled85){
   const boss=s.boss,limit=guardHp85(1)
@@ -323,11 +339,12 @@ onkeydown=e=>{
  if(e.repeat)return;
  if(state==='garage'&&k==='Escape')return home();if(state==='decision'){if(k==='KeyR')return supply();return decide3(j)}
  if(state==='play'&&v.tab86&&!$('inbox86').hidden){
+  if(v.tab86==='stock'&&(k==='KeyR'||k==='Escape'))return closeStock88()
   if(k==='Escape'&&v.tab86==='spot')return decline4()
   if(Number.isInteger(j)&&j>=0&&j<(v.tab86==='black'?6:v.tab86==='spot'?5:3)&&e.target.tagName!=='SELECT'){e.preventDefault();return respond86(v.tab86,j)}
  }
  if(state==='fleet'&&k==='Escape')return home()
- if(state==='shipping'){if(k==='Escape'||k==='KeyR')resume();else if([0,1,2].includes(j))order3(j);return}
+
  if(k==='Escape'){if(state==='archive')return $('return3').click();if(state==='map')return resume();return pause()}
  if(state!=='play')return;
  if(isSpace){if(document.activeElement?.tagName==='BUTTON')document.activeElement.blur();dash();return}
@@ -351,7 +368,7 @@ function hazards5(){
  }
  let d=v.danger;if(d.end>s.t)return;
  let dx=Math.abs(p.x-d.x),dy=Math.abs(p.y-d.y);
- if(d.k===0?dx<69:d.k===1?dy<69:Math.hypot(dx,dy)<125)hurt(43+Math.min(17,v.month*2+(e.side||0)*3),'首领重击');
+ if(d.k===0?dx<69:d.k===1?dy<69:Math.hypot(dx,dy)<125)hurt(43+Math.min(17,v.month*2+(e.side||0)*3),'首领重击',angle(p,e));
  boom(d,160,4,.45,true);v.danger=null;e.nextHazard=s.t+(e.hp/e.max<.45?1.0:1.9)
 }
 function drawDanger5(){
@@ -361,4 +378,80 @@ function drawDanger5(){
  if(d.k===2){ring(0,0,62,'#ff244745',124);ring(0,0,125,red,3);ring(0,0,125*t,'#fff',3)}
  else{if(d.k===1)c.rotate(Math.PI/2);rect(-69,-1600,138,3200,'#ff204545');for(let j of [-1,1]){rect(j*69,-1600,3,3200,red);rect(j*69*t,-1600,2,3200,'#fff')}}
  c.restore();txt(['左右闪避 · 库容封锁','上下闪避 · 价格腰斩','离开红圈 · 绩效清零'][d.k],d.x,d.y-115,'#ffec96',20)
+}
+
+
+// Payroll snapshots are immutable after posting. Annual totals never credit a second payment.
+function payMeta88(r){
+ const prev=v.reports[0]
+ r.founder88=r.job>=8
+ r.delta88=prev?r.pay-prev.pay:null
+ r.streak88=r.delta88>0?(prev.streak88||0)+1:0
+ const high=Math.max(career5.payHigh88||0,...career5.history.map(x=>x.pay||0))
+ r.record88=r.pay>high
+ career5.payHigh88=Math.max(high,r.pay)
+ r.tier88=[1e4,1e5,1e6,1e7].filter(n=>r.pay>=n).length
+ r.sail88=v.sail88||0;r.save88=v.save88||0;v.sail88=v.save88=0
+ if(r.streak88>=3)career5.streak88=Math.max(career5.streak88||0,r.streak88)
+ if(r.record88)r.highlight=pick3(['财务反复检查了三次，小数点没错。','这张工资条，保安看完都喊你一声总。','财务把你的工资条单独装订成册。'])
+}
+function yearMeta88(r){
+ const months=v.reports.slice(0,12)
+ const sum=k=>months.reduce((n,x)=>n+(Number(x[k])||0),0)
+ const a=r.annual88={year:r.month/12,pay:sum('pay'),sales:sum('sales'),profit:sum('profit'),kills:sum('kills'),orders:sum('orders'),rank:Math.min(...months.map(x=>x.rank)),sail:sum('sail88'),save:sum('save88')}
+ a.stars=1+Number(a.profit>0)+Number(a.rank<=1000)+Number(a.rank<=100)+Number(a.rank<=10)
+ r.year=a.pay
+}
+const payNames88=['','正式脱贫','坂田精英','跨境销冠','老板开始害怕']
+function payTag88(r){
+ return [r.record88?'新纪录':'',r.streak88>=6?'不可替代':r.streak88>=3?'职场黑马':payNames88[r.tier88]].filter(Boolean).join(' · ')
+}
+function drawPay88(){
+ const el=$('salary5'),r=v.reports[0],age=10-(v.payEnd-s.t)
+ if(!r||!paying5()||age>=8){el.hidden=true;return}
+ el.hidden=false
+ const large=age<3,annual=age>=5&&r.annual88
+ const layout=large?'big88':annual?'annual88':'mini88'
+ const key=[r.month,r.pay,layout,!!$('inbox86').hidden,innerWidth,innerHeight].join('/')
+ if(el.dataset.key!==key){
+  el.dataset.key=key;el.className=layout
+  el.dataset.tier=r.tier88||0
+  const delta=r.delta88==null?'首次结算':r.delta88===0?'与上月持平':(r.delta88>0?'比上月多 ':'比上月少 ')+yuan5(Math.abs(r.delta88))
+  const title='第 '+r.month+' 月 · '+(r.founder88?'老板分红':'工资到账')
+  const split=r.founder88?'正净利 × 25% · '+cash(r.profit)+' 本月净利':'底薪 '+yuan5(r.base)+'　提成 '+yuan5(r.commission)+'　奖金 '+yuan5(r.bonus)
+  const sub=large?split:delta+' · 可用 '+yuan5(balance6())+(r.job!==r.next?' · 晋升'+titles5[r.next]:'')
+  el.innerHTML='<small></small><b></b><span></span>'
+  el.firstChild.textContent=annual?'第 '+annual.year+' 年 · 年度工资与分红':title+'　'+payTag88(r)
+  el.lastChild.textContent=annual?'最佳 BSR #'+annual.rank+' · '+annual.kills+' 击破 · 生涯中保存年报':sub
+  const width=el.clientWidth-18,len=yuan5(annual?annual.pay:r.pay).length+1
+  el.children[1].style.fontSize=Math.max(18,Math.min(large?innerHeight*.13:36,width/(len*.64)))+'px'
+ }
+ const n=annual?annual.pay:r.pay
+ const text='+'+yuan5(n*(1-Math.pow(1-clamp(age/.52,0,1),3)))
+ if(el.children[1].textContent!==text)el.children[1].textContent=text
+}
+function annualCard88(i){
+ const a=career5.history[i]?.annual88
+ if(!a)return
+ const cv=document.createElement('canvas'),g=cv.getContext('2d')
+ cv.width=900;cv.height=1290
+ const bg=g.createLinearGradient(0,0,900,1290);bg.addColorStop(0,'#153450');bg.addColorStop(.6,'#041120');bg.addColorStop(1,'#132132')
+ g.fillStyle=bg;g.fillRect(0,0,900,1290)
+ const label=(str,x,y,size,color='#eefbff',align='left')=>{
+  g.fillStyle=color;g.font='bold '+size+'px Microsoft YaHei, sans-serif';g.textAlign=align;g.fillText(str,x,y,750)
+ }
+ g.strokeStyle='#d1aa56';g.lineWidth=3;g.strokeRect(34,34,832,1222)
+ label('跨境幸存者 2077    /    YEAR '+String(a.year).padStart(2,'0'),77,121,32,'#6fffe8')
+ label('年度经营报告',75,215,62)
+ label('全年工资与分红（人民币）',78,304,28,'#c1dcec')
+ label(yuan5(a.pay),70,415,92,'#ffe089')
+ const rows=[['年度销售额',cash(a.sales)],['公司净利润',cash(a.profit)],['订单数',a.orders],['最佳排名','BSR #'+a.rank],['击破同行',a.kills],['成功护航',a.sail],['营救舰娘',a.save]]
+ rows.forEach(([k,n],j)=>{
+  const y=506+j*78
+  g.fillStyle='#68ebff22';g.fillRect(74,y+20,752,2)
+  label(k,78,y,30,'#9ac1d8');label(String(n),820,y,34,'#edfeff','right')
+ })
+ label('★'.repeat(clamp(a.stars,1,5))+'  '+['','初出茅庐','稳步经营','区域新星','跨境大卖','跨境传奇'][a.stars],75,1130,40,'#ffdd75')
+ label('海上救援   /   第 '+a.year+' 年   ·   经营成绩单',78,1200,23,'#84aec4')
+ const link=document.createElement('a');link.download='跨境幸存者-年度战报-'+a.year+'.png';link.href=cv.toDataURL();link.click()
 }

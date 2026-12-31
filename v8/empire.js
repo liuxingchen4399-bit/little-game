@@ -1,6 +1,6 @@
 // V8 • company, encounters and build progression
-facilities.push('坂田银行','倒闭的办公室','跨境峰会','AI 黑客松','并购交易所')
-towns.push('借款 · 发薪日还款','接手遗产或账单','听课 / 演讲 / 卖课','部署脚本 · 有裁员风险','老板专属 · 收购五家公司')
+facilities.push(null,'倒闭的办公室','跨境峰会','AI 黑客松','并购交易所')
+towns.push(null,'接手遗产或账单','听课 / 演讲 / 卖课','部署脚本 · 有裁员风险','老板专属 · 收购五家公司')
 towns[6]='一次招募 $280 · 离开保留简历'
 const people7=['阿星','厂二代','最终版阿辉','其他费用小陈','老板娘','数据分析师','两毛哥','离职前运营']
 const quirks7=['靠击杀升级 · 三级选方向','采购共省 35% · 定期送货，偶遇亲爹抢单','PS 分身 · 濒危 Ctrl+Z','追讨费用 · 抵御冻结','拦截老板来电 · 提成 +30%','大招冷却 −25% · 数据联动','广告共省 40% · 没钱照样狙','带回上局装备 · 看穿弱点，可能跳槽']
@@ -12,7 +12,7 @@ function setup7(){
  v.team.forEach(a=>{a.grade??=0;a.mood??=75})
  let markets=v.points.filter(o=>!o.type&&o.n===6).sort((a,b)=>Number(!!b.visit87)-Number(!!a.visit87))
  for(let o of markets.slice(2))remove4(o)
- if(!v.initial7){v.initial7=true;point4(0,-.58,390,pick3([17,18,19,20]))}
+ if(!v.initial7){v.initial7=true;point4(0,-.58,390,pick3([18,19,20]))}
 }
 function debit7(n){s.money-=n;office.bill+=n}
 function hire4(o){
@@ -141,10 +141,6 @@ const firms7=['广告工作室 · 广告半价','义乌工厂 · 采购半价','
 function venue7(o){
  let k=o.n-17,done=msg=>{remove4(o);ticket6(name4(o),msg,5);checkpoint5()}
  let menu=(msg,list)=>modal4(name4(o),msg,list)
- if(k===0){
-  if(v.loan7)return notice('已有贷款 · 第 '+v.loan7.due+' 月偿还 '+cash(v.loan7.sum))
-  return menu('到账即用 · 逾期将遭遇追债人',[2000,10000,50000].map((n,i)=>['借 '+cash(n)+' · '+(i+1)+' 个发薪日后还 '+cash(n*1.1),()=>{if(v.loan7)return notice('已有贷款');s.money+=n;v.loan7={sum:Math.round(n*1.1),due:v.month+i};done('授信到账 '+cash(n))}]))
- }
  if(k===1)return menu('人走了，后台还挂着。',[['接手店铺 · 可能欠费',()=>{if(rand(1)<.33){fee(460);done('长期仓储费来了 · 最高 $460')}else{point4(5,0,130).grade=4;done('遗留传奇箱 · 向右领取')}}],['搬走显示器 · $120',()=>{s.money+=120;done('已挂闲鱼 +$120')}]])
  if(k===2)return menu('台下全是同行，台上全是服务商。',[['听课 · 刷新 +2',()=>{v.free+=2;done('听了两小时，终于等到资料包')}],['演讲 · 转化 +25%',()=>{v.rate+=.25;done('个人 IP 起飞 · 转化 +25%')}],['卖课 · $998，风险 +20',()=>{s.money+=998;v.risk+=20;done('已收学费 $998 · 风险 +20')}]])
  if(k===3)return menu('全自动运营，最后一步是优化运营本人。',[['全量上线 · 分身 +3，25% 几率降职',()=>{v.clones+=3;s.ai=true;let fired=rand(1)<.25&&!office.founder;if(fired)v.job=0;done(fired?'岗位被替代 · 从实习重新开始':'脚本接管 · 分身 +3')}],['仅在测试店部署 · 分身 +1',()=>{v.clones++;done('测试店先出单了 · 分身 +1')}]])
@@ -184,7 +180,7 @@ function book7(live){
   html+=(live&&i>=10&&!v.links7.includes(i)?'<button style="padding:2px 6px;font-size:12px" onclick="trackMyth8('+i+')">'+(i===v.track8?'★ 追踪中':'追踪')+'</button> ':'')+'<b style="color:'+(live&&v.links7.includes(i)?yellow:i>=10?'#edafff':cyan)+'">'+(live&&v.links7.includes(i)?'✓ ':'')+n+'</b>　'+ks.map(k=>'<span style="color:'+(live&&has7(k)?green:'#bcc8d7')+'">'+(typeof k==='number'?cardName5(k):k)+'</span>').join(' + ')+'　/　'+tip+'<br>'
  }
  html+='</details>'
- if(live)html+='<p>'+v.team.map(a=>'<span style="color:'+palette5[a.grade||0]+'">'+staffName7(a)+' LV.'+a.lv+' · 忠诚 '+(a.mood??75)+'</span>').join('　')+(v.loan7?'<br>第 '+v.loan7.due+' 月还款 '+cash(v.loan7.sum):'')+'</p>'
+ if(live)html+='<p>'+v.team.map(a=>'<span style="color:'+palette5[a.grade||0]+'">'+staffName7(a)+' LV.'+a.lv+' · 忠诚 '+(a.mood??75)+'</span>').join('　')+'</p>'
  return html+'招聘点每站限用一次。员工独立攻击，每 20 次击破升级。阿星三级转正、七级晋升。决策 1 忠诚 +5，2 忠诚 −9。<br>'
 }
 function evolve7(){
@@ -289,15 +285,10 @@ function empire7(dt){
  }
  if(t>=v.rareAt7){
   v.rareAt7=t+34+rand(15)
-  let pool=[17,18,19,20,21].filter(k=>(k!==21||office.founder)&&!v.points.some(o=>!o.type&&o.n===k))
+  let pool=[18,19,20,21].filter(k=>(k!==21||office.founder)&&!v.points.some(o=>!o.type&&o.n===k))
   if(pool.length){let o=point4(0,rand(tau),325,pick3(pool));notice('发现 '+name4(o)+' · 雷达导航')}
  }
  if(paying5()||s.progress>135&&!v.beaten)return
- if(v.loan7&&v.month>v.loan7.due){
-  let n=v.loan7.sum;v.loan7=null
-  if(s.money>=n){s.money-=n;office.bill+=n/11;ticket6('贷款已清','自动划扣 '+cash(n),6)}
-  else{v.collect7=true;begin4(6);ticket6('坂田银行 · 追债人','授信逾期 · 击破催收机甲核销坏账',9);return}
- }
  if(v.depart7&&t>=v.depart7){
   v.depart7=0;v.grudge7=true;begin4(7);ticket6('阿星 · 竞对顶尖操盘手','师傅，当年你说的股份，我今天自己来拿。',9);return
  }
@@ -374,13 +365,13 @@ function staffDrama8(){
 function milestone7(n){
  for(let [i,k] of [1e6,1e7,1e8].entries())if(career5.wealth>=k&&career5.wealth-n<k){
   ticket6(['百万运营','千万俱乐部','跨境帝国'][i],['终于买得起工位旁边的车位了。','深圳湾一号保安开始主动敬礼。','你的公司已成为同行口中的大盘。'][i],9)
-  v.gold=s.t+6;impact5(5);fx6(7)
+  v.gold=s.t+6;v.goldTitle8='★ '+['百万运营','千万俱乐部','跨境帝国'][i]+' · 个人收入里程碑';impact5(5);fx6(7)
  }
 }
 
 function pin7(o){
  if(o.type===0&&o.n===6)return ['招',green,6,0]
- if(o.type===0&&o.n>=17)return [['¥','箱','会','AI','购'][o.n-17],yellow,[7,9,4,11,10][o.n-17],1]
+ if(o.type===0&&o.n>=18)return [['箱','会','AI','购'][o.n-18],yellow,[9,4,11,10][o.n-18],1]
  return [marks[o.type],colors4[o.type],[8,6,5,4,8,7,9][o.type],o.type===3?2:3]
 }
 function sorted7(){return v.points.slice().sort((a,b)=>pin7(a)[3]-pin7(b)[3]||dist(a,p)-dist(b,p))}

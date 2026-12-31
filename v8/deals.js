@@ -34,18 +34,18 @@ function buy4(o){
  }
  service8(o,r,prev)
 }
-const shadowGear=['黑色流量核心 · 伤害 +50% / 健康上限 −10','暗影复制器 · 分身 +2 / 风险 +20','禁忌排名引擎 · BSR 提升 / 风险 +25','血色广告 · 广告费 −80% / 每秒 −1 健康','黑洞订单 · 旺季 20 秒 / 风险 +35','深渊协议 · 火力翻倍并回血 / 风险至少 80'];
+const shadowGear=['黑色流量核心 · 伤害 +10% / 健康上限 −10','暗影复制器 · 分身 +1 / 风险 +20','禁忌排名引擎 · BSR 提升 / 风险 +25','血色广告 · 广告费 −40% / 每秒 −1 健康','黑洞订单 · 旺季 20 秒 / 风险 +35','深渊协议 · 火力 +10% 并回血 / 风险至少 80'];
 function shadow4(o){
  if(v.black86)return
  o.black86=true;v.black86=true;draftState85();checkpoint5()
 }
 function shadowChoices86(o){return shadowGear.map((n,i)=>[n,()=>{
- if(i===0){v.damage+=.5;v.reduce+=10;p.hp=Math.min(p.hp,maxhp())}
- if(i===1){v.clones+=2;v.risk+=20}
+ if(i===0){v.damage+=.1;v.reduce+=10;p.hp=Math.min(p.hp,maxhp())}
+ if(i===1){v.clones++;v.risk+=20}
  if(i===2){boostRank6(.1);v.risk+=25}
- if(i===3){v.ads*=.2;v.bleed++}
+ if(i===3){v.ads*=.6;v.bleed++}
  if(i===4){s.surge=20;v.risk+=35}
- if(i===5){v.damage*=2;p.hp=maxhp();v.risk=Math.max(v.risk,80)}
+ if(i===5){v.damage+=.1;p.hp=maxhp();v.risk=Math.max(v.risk,80)}
  remove4(o);alert4('交易完成 · '+n)
  }])
 }
@@ -79,8 +79,8 @@ function tick4(dt){
  const gate=gatePoint85();v.near=null;let best=115;
  for(let o of v.points){
  let d=dist(p,o);
- if(o.type===2&&!o.touched&&d>89&&d<170&&!o.warn){o.warn=true;alert4("黑帽红圈 · 接触扣健康，攻击 +15%")}if(o.type===2&&!o.touched&&d<89&&!paying5()){
- o.touched=true;v.risk+=10;v.damage+=.15;let loss=tool(6)>=2?5:10;p.hp=Math.max(1,p.hp-loss);v.dark=t+7;alert4('黑帽接触 · 健康 −'+loss+'　攻击 +15%　风险 +10')
+ if(o.type===2&&!o.touched&&d>89&&d<170&&!o.warn){o.warn=true;alert4("黑帽红圈 · 接触扣健康，风险 +10")}if(o.type===2&&!o.touched&&d<89&&!paying5()){
+ o.touched=true;v.risk+=10;let loss=tool(6)>=2?5:10;p.hp=Math.max(1,p.hp-loss);v.dark=t+7;alert4('黑帽接触 · 健康 −'+loss+'　风险 +10')
  }
  if(o.visit87)continue;if(d>115)o.away=false;if(!o.away&&d<best&&!(o.ignore>t)){best=d;v.near=o}
  }

@@ -595,3 +595,63 @@ body:has(#overlay:not([hidden])) #gossip8,body:has(#overlay .book87) #tip85,body
 #overlay:has(.book87) .book87{touch-action:pan-y;overscroll-behavior:contain}
 #overlay .book87 *{touch-action:pan-y}
 #overlay .showcase6 .archive,#overlay .showcase6 .archive *{touch-action:pan-y}
+
+/* V8.8 · Live replenishment and payday */
+#stockHead88{padding:4px 1px;font:bold 13px/1.4 system-ui;color:#ffedaa}
+.routes88{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#choice86 .routes88 button{padding:7px 5px;text-align:center;display:grid;gap:3px;align-content:start}
+#choice86 .routes88 small,#choice86 .routes88 span,#choice86 .routes88 em{font:12px/1.25 system-ui;letter-spacing:0}
+#choice86 .routes88 b{white-space:nowrap}
+#choice86 .routes88 .best88{border-color:#53ffd1;background:#073b36}
+#choice86 .routes88 em{color:#ffda72;font-weight:bold}
+#choice86 .routes88 button:disabled{opacity:.68}
+.stockRow88{display:flex;gap:4px;align-items:center;margin-top:5px;font:11px/1.25 system-ui}
+.stockRow88 span{margin-left:auto;color:#b7d1e1;text-align:right}
+#choice86 #held88{color:#ffa78a}
+#air88:not([hidden]){display:block;position:absolute;z-index:4;pointer-events:auto;right:15px;bottom:158px;padding:7px 10px;background:#421a29;border:1px solid #ff7568;border-radius:5px;color:#ffe7af;font:bold 13px/1.3 system-ui;touch-action:manipulation}
+#supply8[data-tier="2"]{border-color:#ff9828;color:#ffc36e}
+#supply8[data-tier="3"],#supply8[data-tier="4"]{border-color:#ff415a;color:#ffacac}
+#salary5:not([hidden]){
+ position:fixed;z-index:33;inset:23% auto auto 50%;transform:translateX(-50%);width:min(74vw,750px);padding:10px 8px;box-sizing:border-box;pointer-events:none;
+ color:#ffedb5;text-align:center;background:linear-gradient(102deg,#032033f0,#071324fa 55%,#382616ed);border:1px solid #c99848;border-top:3px solid var(--payTone,#ffda75);box-shadow:0 6px 30px #00102070;border-radius:7px;line-height:1.1
+}
+#salary5[data-tier="0"]{--payTone:#72e7eb}
+#salary5[data-tier="1"]{--payTone:#8effc5}
+#salary5[data-tier="2"]{--payTone:#ffd458}
+#salary5[data-tier="3"]{--payTone:#ff9947}
+#salary5[data-tier="4"]{--payTone:#ff7199}
+#salary5 b{display:block;font:900 60px/1.12 'Arial Black',Arial,sans-serif;letter-spacing:-.036em;color:#ffdc78;text-shadow:0 2px #8a4c15,0 4px #552804,0 0 20px #ffb93346;white-space:nowrap}
+#salary5 small{font:800 15px/1.3 system-ui;color:var(--payTone,#ffe4ab);letter-spacing:.08em}
+#salary5 span{display:block;font:600 13px/1.3 system-ui;color:#f4f7fa;margin-top:6px}
+#salary5.mini88,#salary5.annual88{width:min(440px,46vw);padding:6px;top:22%}
+#salary5.annual88{border-color:#69ffee}
+#salary5.annual88 b{color:#81ffef;text-shadow:0 2px #03544b}
+body:has(#salary5:not([hidden])) :is(#toast6,#tip85,#gossip8,#receipt87,#zone8,#note,#radio85){display:none!important}
+body:has(#inbox86:not([hidden])) #salary5:not([hidden]){left:2%;transform:none;width:43vw;top:26%}
+.last88{padding:5px;font:13px/1.4 system-ui;color:#ffe595}
+@media(max-height:520px) and (orientation:landscape){
+ #air88:not([hidden]){bottom:max(72px,calc(env(safe-area-inset-bottom) + 65px));right:215px;font-size:11px;padding:6px}
+ #salary5:not([hidden]){top:18%;padding:4px 6px;width:68vw}
+ #salary5 small,#salary5 span{font-size:11px;letter-spacing:0}
+ body:has(#inbox86:not([hidden])) #salary5:not([hidden]){top:27%;width:40vw}
+ #choice86 .routes88 button{padding:3px 2px;gap:2px}
+ #choice86 .routes88 small,#choice86 .routes88 span,#choice86 .routes88 em{font-size:11px}
+ #stockHead88{font-size:11px}
+}
+@media(orientation:portrait){
+ #air88:not([hidden]){bottom:max(134px,calc(env(safe-area-inset-bottom) + 128px));right:10px;font-size:12px}
+ #salary5:not([hidden]){inset:20% auto auto 4%;width:92%;transform:none}
+ #salary5 small,#salary5 span{font-size:12px;letter-spacing:0}
+ body:has(#inbox86:not([hidden])) #salary5:not([hidden]){top:57%;width:92%;left:4%;padding:5px}
+ #choice86 .routes88 b{font-size:12px}
+ #choice86 .routes88 small,#choice86 .routes88 span{font-size:11px}
+}
+
+@media(orientation:landscape) and (min-height:521px){
+ #air88:not([hidden]){bottom:182px}
+ #salary5:not([hidden]){top:16%}
+}
+
+@media(orientation:landscape) and (max-height:520px){
+ body:has(#air88:not([hidden])) #tip85{left:23%;max-width:41vw;font-size:12px}
+}

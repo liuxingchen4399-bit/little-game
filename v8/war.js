@@ -23,7 +23,7 @@ function begin4(i){
  e.hp=e.max=guardHp85(i);e.scaled85=true
  e.tier8=threatLabel8(e.max)
  Object.assign(e,{phase6:-1,cd:1.15,next6:s.t+2.6,cart:40,cast:0,face:Math.PI/2})
- v.intro6=0;intro8(i);bossSound7(i);impact5(4);say(v.collect7?"上次您说下周到账，今天第几个下周了？":bios6[i][0]);e.r=80
+ v.intro6=0;intro8(i);bossSound7(i);impact5(4);say(bios6[i][0]);e.r=80
 }
 function guardHp85(i){
  let base=[9200,18000,21000,25000,28000,34000,36000,120000][i]
@@ -89,7 +89,7 @@ function raid6(e,dt){
  }
  if(e.laser){
  let l=e.laser,h=t-l.start
- if(h>=1.35&&!l.hit){let d=l.axis?p.y-l.y:p.x-l.x;if(Math.abs(d)<570&&Math.abs(d-Math.round(d/100)*100)<27){hurt(24+i*3,"守护者激光");l.hit=true}}
+ if(h>=1.35&&!l.hit){let d=l.axis?p.y-l.y:p.x-l.x;if(Math.abs(d)<570&&Math.abs(d-Math.round(d/100)*100)<27){hurt(24+i*3,"守护者激光",angle(p,e));l.hit=true}}
  if(h>2.05){e.laser=null;e.breach=t+3.6;notice(i===1?'预算耗尽 · 立即反击！':'破防 3.6 秒 · 高额增伤')}
  }
 }
@@ -118,15 +118,16 @@ function drop6(e){
 }
 function win4(e){
  let i=e.side;$('flash4').textContent='';v.alarm=0;s.readyAt=s.t+3.6;v.npc=Math.max(v.npc,s.t+4);v.weak=false;leave5();s.boss=null;s.shots=[];s.warning=null;s.progress=v.savedTime;v.points=v.points.filter(o=>o.type!==3||o.n!==i)
- s.money+=500+(e.lock||0);if(v.clickLoss)fee(v.clickLoss);v.clickLoss=0;v.yellow=false;p.hp=Math.min(maxhp(),p.hp+55);say(v.collect7?'您的逾期记录已人工撤销。':bios6[i][3])
- if(i===6&&v.collect7){v.collect7=false;return alert4("追债人撤退 · 坏账核销")}if(i===6){badge(33);v.risk=0;return alert4('审判通过 · 风险清零')}
+ s.money+=500+(e.lock||0);if(v.clickLoss)fee(v.clickLoss);v.clickLoss=0;v.yellow=false;p.hp=Math.min(maxhp(),p.hp+55);say(bios6[i][3])
+ if(i===6){badge(33);v.risk=0;return alert4('审判通过 · 风险清零')}
  if(i===7&&v.grudge7){badge(39);v.grudge7=false;return prize6(36000,"师徒对决 · 守住购物车")}if(i===7){v.defense=true;v.rank=1;v.title6='教会徒弟，差点饿死师傅';return prize6(120000,'卫冕成功')}
  v.title6=["老链接终结者","资本逆袭者","品牌溢价粉碎者","反向收购供应商","平台规则挑战者","类目话事人"][i];v.rank=ranks[i];v.best=Math.min(v.best,v.rank);v.cycle=i+1;v.damage+=.14;v.score6=0;v.last=s.orders
  if(!i)badge(38);if(i===1)v.ads*=.5;if(i===3)v.buy*=.7;if(i===4)v.ship*=.6
- if(i===5){v.gold=s.t+5;s.gun[5]=4;badge(37);career5.wings=true;v.defense=true;s.flashTitle=0;impact5(5)}
+ if(i===5){v.gold=s.t+5;v.goldTitle8='ORDER CONFIRMED  ·  BSR #1';s.gun[5]=4;badge(37);career5.wings=true;v.defense=true;s.flashTitle=0;impact5(5)}
  syncGate85()
  let bonus=career5.won6.includes(i)?10000:[30000,90000,200000,400000,700000,1500000][i]
  if(!career5.won6.includes(i))career5.won6.push(i)
+ ;(v.rewards88??=[]).push(i);draftState85()
  prize6(bonus,'#'+v.rank+' · '+bios6[i][2]);v.rush5=s.t+5
 }
 function paintBoss6(e,r){
@@ -138,7 +139,7 @@ function paintBoss6(e,r){
  if(i===2&&!e.broken8){c.beginPath();c.arc(e.x,e.y,r,e.face-1.15,e.face+1.15);c.strokeStyle=cyan;c.lineWidth=6;c.stroke()}
 }
 function drawRaid6(e){
- if(v.intro6>s.t){let n=v.intro6-s.t;c.save();c.globalAlpha=Math.min(1,n*2);rect(p.x-W/2,p.y+85,W,58,'#100c24cf');txt((ranks[e.side]?'BSR #'+ranks[e.side]+'   /   ':'')+(v.collect7?"坂田银行 · 追债人":guards[e.side]),p.x,p.y+119,yellow,25);c.restore()}
+ if(v.intro6>s.t){let n=v.intro6-s.t;c.save();c.globalAlpha=Math.min(1,n*2);rect(p.x-W/2,p.y+85,W,58,'#100c24cf');txt((ranks[e.side]?'BSR #'+ranks[e.side]+'   /   ':'')+(guards[e.side]),p.x,p.y+119,yellow,25);c.restore()}
  if(e.side===1){let towers=linked6(e).filter(t=>t.fixed).length;txt(towers?'广告炮台 ×'+towers+' · 减伤 '+towers*5+'%':e.breach>s.t?'破防 · 集中火力':'炮台已拆 · 全力输出',e.x,e.y+98,towers?yellow:green,14)}
  if(e.lock)txt('冻结 '+cash(e.lock)+' · 拆除文件盾',p.x,p.y-110,red,16)
  if(e.side===3)txt('出厂价 $'+[19.99,4.99,.99][Math.max(0,e.phase6)],e.x,e.y+96,yellow,17)
@@ -149,4 +150,27 @@ function drawRaid6(e){
  for(let j=-6;j<6;j++){let x=j*100;rect(x-26,-1100,52,2200,s.t-l.start<1.45?'#ff274d59':'#ff285fcd');rect(x-2,-1100,4,2200,'white');rect(x+26,-1100,48,2200,'#00ffdf35')}c.restore()
  }
  if(e.final&&!e.order)txt('核心倒计时 '+Math.max(0,Math.ceil(e.deadline-s.t)),p.x,p.y-136,yellow,24)
+}
+
+
+// Each row is unlocked only by its BSR duel. Nothing here changes career stats.
+const loot88=[
+ [['好评弹幕','火力 +6%',()=>v.damage+=.06],['五星转化','转化 +12%',()=>v.rate*=1.12],['口碑屏障','护盾 +3',()=>s.shield+=3]],
+ [['精准竞价','火力 +8%',()=>v.damage+=.08],['省钱投手','广告费 −12%',()=>v.ads*=.88],['流量护航','护盾 +4',()=>s.shield+=4]],
+ [['品牌反击','火力 +9%',()=>v.damage+=.09],['品牌溢价','转化 +15%',()=>v.rate*=1.15],['品牌申诉','复活 +1',()=>s.revive++]],
+ [['工厂火力','火力 +10%',()=>v.damage+=.10],['产地直采','采购 −10%',()=>v.buy*=.90],['质检防护','护盾 +6',()=>s.shield+=6]],
+ [['平台制霸','火力 +11%',()=>v.damage+=.11],['优先配送','物流耗时 −15%',()=>v.ship*=.85],['订单护盾','护盾 +8',()=>s.shield+=8]],
+ [['神话重炮','火力 +12%',()=>v.damage+=.12],['神话爆单','转化 +20%',()=>v.rate*=1.2],['神话重启','复活 +1，盾 +5',()=>{s.revive++;s.shield+=5}]]
+]
+function showLoot88(body){
+ const i=v.rewards88[0]
+ body.innerHTML=choiceBody86('BSR #'+ranks[i]+' · 本局战利品','<div class="answers86">'+loot88[i].map(([n,t],j)=>'<button data-loot="'+j+'">'+(j+1)+' '+n+'<small>'+t+'</small></button>').join('')+'</div>')
+ body.onclick=e=>{const b=e.target.closest('[data-loot]');if(b&&v.rewards88?.[0]===i)reward88(+b.dataset.loot)}
+}
+function reward88(j){
+ if(state!=='play'||v.tab86!=='reward'||!v.rewards88?.length)return
+ const opt=loot88[v.rewards88[0]]?.[j]
+ if(!opt)return
+ v.rewards88.shift();opt[2]();ticket6(opt[0],opt[1],9,'BSR / 战利品')
+ draftState85();checkpoint5()
 }

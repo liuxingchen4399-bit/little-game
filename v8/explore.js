@@ -91,7 +91,7 @@ function hud4(){ $('hud').classList.toggle('boss4',!!s.boss);
  $('rank4').textContent=areas[v.zone]+' · BSR #'+v.rank+' · 风险 '+v.risk+(endless?' · 员工 '+v.staff.length:'');
  $('scan4').textContent=s.t>=v.scan?'Q 扫描':'Q $'+100*(v.paid+1)+' · '+Math.ceil(v.scan-s.t)+'s';
  $('act4').textContent=v.near&&!s.boss?'F '+name4(v.near):!$('chat').hidden?'F 回复':'F 交互';
- if(s.boss&&s.boss.side!=null)$('clock').innerHTML=(v.collect7?'坂田银行 · 追债人':guards[s.boss.side])+'<br>'+Math.ceil(s.boss.hp/s.boss.max*100)+'%';
+ if(s.boss&&s.boss.side!=null)$('clock').innerHTML=(guards[s.boss.side])+'<br>'+Math.ceil(s.boss.hp/s.boss.max*100)+'%';
  else if(endless&&!s.boss)$('clock').innerHTML=time(s.t)+'<br><small>单干 · 第 '+(v.round+1)+' 轮</small>'
 }
 function remove4(o){v.points=v.points.filter(a=>a!==o);if(v.target===o)v.target=null;v.near=null}

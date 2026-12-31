@@ -17,8 +17,9 @@ function rate8(){
 function plan8(){
  let list=shipments5().sort((a,b)=>a.eta-b.eta),rate=rate8()
  let eta=s.stock?(rate?s.stock/rate:Infinity):0
- let until=eta,next=list[0]?.eta-s.t
+ let until=eta,next=(list.find(q=>!q.wait86)?.eta??Infinity)-s.t
  for(let q of list){
+  if(q.wait86)continue
   if(q.eta-s.t>until)break
   until+=q.n/rate
  }
@@ -29,36 +30,89 @@ function plan8(){
  return {list,rate,eta,next,until,block,options,best,why}
 }
 function supply(){
- if(!['play','shipping'].includes(state)){if(['decision','spot','hr','board','pause','map'].includes(state)){pending5=true;tip85('补货请求已记录，返回战斗时打开')}return}
- let {list,rate,eta,next,until,block,options,best}=plan8()
- if(block)tip85(block+(list.length>=3?' · 最近到仓 '+Math.ceil(next)+' 秒':''))
- let header='现货 '+s.stock+' 件　'+(duel5()?'物流冻结':!s.stock?'已断货':rate?rate.toFixed(2)+' 件/s · 约 '+Math.ceil(eta)+'s 售罄':'正在采样')+'　'+(block||'最多 3 批在途')
- let route=list.map(q=>q.name+'　'+q.n+' 件　<progress value="'+clamp(1-(q.eta-s.t)/q.t,0,1)+'"></progress>　'+Math.ceil(q.eta-s.t)+'s').join('<br>')
- let cards=options.map(q=>{
-  let reason=block||(q.cost>s.money?'还差 '+cash(q.cost-s.money):'')
-  let rec=!reason&&q===best&&(!list.length||until<=20)
-  let gap=q.t-until
-  return '<button class="ship8 '+(rec?'best8':'')+'" onclick="order3('+q.i+')" '+(reason?'aria-disabled="true"':'')+'><small>0'+(q.i+1)+'　'+(rec?'◆ 推荐':'运输 '+Math.ceil(q.t)+'s')+'</small><b>'+q.name+'</b>'+q.n+' 件 · '+cash(q.cost)+'<p>'+Math.ceil(q.t)+'s 到仓<br>'+(duel5()?'冻结中':!isFinite(gap)?'样本不足':gap>0?'缺货约 '+Math.ceil(gap)+'s':'提前 '+Math.floor(-gap)+'s')+'</p><em>'+(reason||'立即下单')+'</em></button>'
- }).join('')
- show('shipping','FBA 物流调度中心','<p>'+header+'</p>'+route+'<div class="row ships8">'+cards+'</div><p>LV.'+s.lv+'　销量与批量 ×'+scale8().toFixed(2)+' · 每级 +4%，最高 ×3<br>按在途衔接估算，优先推荐来得及且单价低的渠道。菜单中计时暂停。</p><button onclick="v.auto5=!v.auto5;supply()">库存 ≤ '+threshold8()+' 自动补货 · '+(v.auto5?'开':'关')+'</button> <button onclick="resume()">返回 R / Esc</button>','可用资金 '+cash(s.money))
+ if(state!=='play'){
+  if(['decision','board','pause','map'].includes(state)){pending5=true;tip85('返回战斗时打开补货')}
+  return
+ }
+ if(v.tab86==='stock')return closeStock88()
+ v.stockOpen88=true;v.tab86='stock';draftState85()
+}
+function closeStock88(){
+ v.stockOpen88=false;v.tab86=null;draftState85()
+}
+function quoteKey88(q){return [q.i,q.cost,q.n,q.t,shipments5().length].join('/')}
+function displayStock88(){
+ const body=$('choice86')
+ body.innerHTML='<div id="stockHead88"></div><div class="routes88">'+shipping.map(([name],i)=>'<button data-route="'+i+'"><b>'+(i+1)+' '+name+'</b><small></small><span></span><em></em></button>').join('')+'</div><div class="stockRow88"><button id="auto88"></button><button id="held88">处理海盗</button><span id="eta88"></span></div>'
+ body.onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  if(b.id==='auto88'){v.auto5=!v.auto5;refreshStock88();checkpoint5()}
+  else if(b.id==='held88')pickTab86('ship')
+  else if(b.dataset.route!=null)order3(+b.dataset.route)
+ }
+ refreshStock88()
+}
+function refreshStock88(){
+ if(v.tab86!=='stock'||!$('stockHead88'))return
+ const {list,block,options,best,until}=plan8()
+ $('stockHead88').textContent='现货 '+s.stock+' · '+(block||(!s.stock?'断货':isFinite(until)?'约 '+Math.ceil(until)+' 秒售罄':'采样中'))+' · '+cash(s.money)
+ for(const q of options){
+  const b=$('choice86').querySelector('[data-route="'+q.i+'"]')
+  const key=quoteKey88(q)
+  if(b.dataset.quote&&b.dataset.quote!==key)b.dataset.changed='1'
+  b.dataset.quote=key
+  const low=q.cost>s.money
+  b.disabled=!!block||low
+  b.classList.toggle('best88',q===best&&!b.disabled)
+  b.children[1].textContent=q.n+' 件 · '+cash(q.cost)
+  b.children[2].textContent=Math.ceil(q.t)+'s 到仓'
+  b.children[3].textContent=block?'暂不可用':low?'差 '+cash(q.cost-s.money):b.dataset.changed?'报价更新':q===best?'推荐下单':q.t>until?'缺货 '+Math.ceil(q.t-until)+'s':'下单'
+ }
+ $('auto88').textContent='自动补货 '+(v.auto5?'开':'关')
+ $('held88').hidden=!office.ship?.wait86
+ $('eta88').textContent='在途 '+list.length+'/3 '+list.map(q=>q.wait86?'扣留':Math.max(0,Math.ceil(q.eta-s.t))+'s').join(' · ')
+}
+function confirmQuote88(b,q){
+ if(!b)return false
+ if(b.dataset.changed||b.dataset.quote!==quoteKey88(q)){
+  refreshStock88();b.dataset.quote=quoteKey88(q);delete b.dataset.changed
+  tip85('报价或在途已变 · '+q.n+' 件 '+cash(q.cost)+'，再点确认')
+  return false
+ }
+ return true
+}
+function air88(){
+ if(state!=='play'||$('air88').hidden)return
+ order3(2,false,true)
 }
 function stock8(){
  let {rate,eta,next,until,why,best,list}=plan8(),box=$('supply8')
- let safe=next<=eta&&until>20,remain=Math.ceil(until)
+ let safe=Number.isFinite(next)&&next<=eta&&until>20,remain=Math.ceil(until)
  let tier=duel5()||safe?0:!s.stock?4:until<=5?3:until<=10?2:until<=20?1:0
  let msg=duel5()?'物流暂停':!s.stock?'已断货 · 伤害 −20%':safe?'在途可衔接 · '+Math.ceil(next)+'s 到仓':isFinite(until)?'预计 '+remain+'s 断货':'采样中'
  let hint=why||'按 R 补货 · '+best.name
- if(tier&&list.length&&next>eta){
+ if(tier>0&&isFinite(next)&&next>eta){
    hint='到仓缺口约 '+Math.ceil(next-eta)+'s · '+(why||(best.t<next?'按 R 补货':'按 R 查看'))
  }
- if(tier&&why)hint+=' · R 查看';if(!tier)hint=duel5()?'决斗结束恢复':safe?'现货 '+s.stock+' 件':'R 补货'
+ if(why&&tier)hint+=' · R 查看';if(!tier)hint=duel5()?'决斗结束恢复':safe?'现货 '+s.stock+' 件':'R 补货'
  if(tier>(v.warned8||0)){
   v.warned8=tier
   tone7('sine',178,63,.32,.23,0,0,'alerts');tone7('sine',130,52,.27,.18,0,.36,'alerts')
   v.banner8=s.t+2.7
  }
  if(!tier&&(until>23||safe))v.warned8=0
+ if(v.alert8===4&&s.stock>0)tip85('库存恢复 · 火力恢复')
  v.alert8=tier
+ if(office.ship?.wait86)hint='海盗扣货 · 点此处理或补货'
+ const air=$('air88'),q=quote3(2),key=quoteKey88(q)
+ const hide=v.airAt88>s.t||!!why||q.cost>s.money||tier<3||v.tab86==='stock'||state!=='play'||!!duel5()
+ if(hide)delete air.dataset.changed
+ else if(!air.hidden&&air.dataset.quote!==key)air.dataset.changed='1'
+ air.hidden=hide;air.dataset.quote=key
+ if(!hide)air.textContent='✈ 空运 '+cash(q.cost)+' · '+Math.ceil(q.t)+'s'
+ refreshStock88()
+ box.dataset.tier=tier
  box.className=(tier>1?'danger8':tier||until<=30&&!safe?'warn8':'')+(tier&&s.t<v.banner8?' pop8':'')
  box.firstElementChild.textContent=(tier?'⚠ ':'')+msg
  box.lastElementChild.textContent=hint
@@ -69,7 +123,7 @@ function dashboard8(){
  let {list,rate}=plan8(),net=profit()-v.monthStart.profit,sales=s.sales-v.monthStart.sales,hr=hrTask8()
  let pwr=Math.round(playerPower8()),vol=bsrTier8()
  let rows=[['可用资金',cash(s.money)],['本月销售额',cash(sales)],['本月净利',cash(net)],['本月净利率',sales?(100*net/sales).toFixed(1)+'%':'—'],['现货 / 在途',s.stock+' / '+list.reduce((n,q)=>n+q.n,0)],['近 15s 出库',rate?rate.toFixed(2)+' 件/s':'采样中'],['转化系数',v.rate],['广告费系数',v.ads],['采购系数',v.buy],['物流耗时系数',v.ship],['账号健康',Math.ceil(p.hp)+' / '+maxhp()],['规模倍率',scale8()],['个人可用余额',yuan5(balance6())],['本局 / 生涯收入',yuan5(v.wealth)+' / '+yuan5(career5.wealth)],['已消费资产',yuan5(career5.spent)],['综合战力 / 卷度',pwr+' · '+['平稳','偏卷','高压','极卷','炼狱'][vol]]]
- show('board','经营驾驶舱','<div class="grid8">'+rows.map(([n,x])=>'<div>'+n+'<b>'+(typeof x==='number'?'×'+x.toFixed(2):x)+'</b></div>').join('')+'</div><div class="hrBar8"><b>随行员工 · 阿星</b><span>'+axingStatus8()+'</span></div><div class="archive log8">'+(v.ledger.join('<br>')||'暂无结算记录')+'</div><button onclick="resume()">返回 Tab / Esc</button> <button onclick="resume();supply()">R 补货</button>','BSR #'+v.rank+'　//　M'+v.month+'　基础系数未计临时加成')
+ show('board','经营驾驶舱', (v.reports.length?'<details class="last88"><summary>上月到账 '+yuan5(v.reports[0].pay)+' · 查看工资条</summary>'+report5(v.reports[0])+'</details>':'')+'<div class="grid8">'+rows.map(([n,x])=>'<div>'+n+'<b>'+(typeof x==='number'?'×'+x.toFixed(2):x)+'</b></div>').join('')+'</div><div class="hrBar8"><b>随行员工 · 阿星</b><span>'+axingStatus8()+'</span></div><div class="archive log8">'+(v.ledger.join('<br>')||'暂无结算记录')+'</div><button onclick="resume()">返回 Tab / Esc</button> <button onclick="resume();supply()">R 补货</button>','BSR #'+v.rank+'　//　M'+v.month+'　基础系数未计临时加成')
 }
 function service8(o,r,prev){
  let g=o.grade,j=o.job,field=['ads','rate','ship',null,'buy','damage','clones'][j],n=jobs4[j][0]
@@ -261,7 +315,7 @@ function prompt8(msg,yes){
 }
 function intro8(i){
  let names=['LEGACY','OVERBID','PATENT','FOUNDRY','BUY BOX','APEX','AUDIT','PROTÉGÉ']
- let title=v.collect7?'坂田银行 · 追债人':i===7?'阿星 · 顶尖操盘手':guards[i]
+ let title=i===7?'阿星 · 顶尖操盘手':guards[i]
  let tier=s.boss?.tier8?'　/　动态适配 · 威胁 '+s.boss.tier8:''
  let tag=(i===7?'员工 0001　/　原实习生　→　竞对顶尖操盘手':i===6?'特殊事件':'BSR #'+ranks[i]+'　 /　 '+names[i])+tier
  const box=$('cut8')
@@ -566,6 +620,7 @@ function dismissRotate8(){
 }
 function initTouch8(){
  for(let id of ['restock','supply8'])bindTouch8($(id),supply)
+ bindTouch8($('air88'),air88)
  bindTouch8($('dash'),dash)
  bindTouch8($('ult'),ult)
  bindTouch8($('act4'),spot4)
@@ -847,7 +902,7 @@ function bossArena8(){
   // Audit / Patent courtroom cross-lasers
   for(let k=0;k<4;k++){let a=k*Math.PI/2+wall*.22;line(b.x,b.y,b.x+cos(a)*480,b.y+sin(a)*480,acc+'55',2)}
  }
- txt('DUEL ARENA  //  '+(v.collect7?'坂田银行 · 追债人':guards[side]||'BOSS'),b.x,b.y-335,acc+'99',18)
+ txt('DUEL ARENA  //  '+(guards[side]||'BOSS'),b.x,b.y-335,acc+'99',18)
  c.restore()
 }
 
@@ -1192,6 +1247,9 @@ function hotspotTick8(dt){
   let prog=clamp(1-remD/totalD,0,1)
   // Trigger 3 pirate ambush waves along route (18% / 52% / 80%)
   let thresh=[.18,.52,.80]
+  if(h.wavesDone<3&&h.intel88!==h.wavesDone&&prog>thresh[h.wavesDone]-.12&&bond88(career5.log87?.[h.cap87])>=3){
+   h.intel88=h.wavesDone;tip85(fleet87[h.cap87][0]+' 来讯 · 前方第 '+(h.wavesDone+1)+' 波海盗，准备冲刺！')
+  }
   if(h.wavesDone<3&&prog>=thresh[h.wavesDone]){
    h.wavesDone++;spawnConvoyPirates8(h,h.wavesDone)
   }
@@ -1610,7 +1668,7 @@ function bestiary8(){
  let mobHtml=mobs8.map(([n,tag,info],i)=>'<div class="mobCard8"><i class="mobIcon8" style="background-image:url(\''+bUrl+'\');background-position:'+((i%4)*33.333)+'% '+(Math.floor(i/4)*100)+'%"></i><div><b>'+n+'</b><small>'+tag+'</small><p>'+info+'</p></div></div>').join('')
  let affHtml=affixInfo8.map(([n,info])=>'<div><b>'+n+'</b><span>'+info+'</span></div>').join('')
  let bossHtml=guards.slice(0,6).map((n,i)=>'<div class="mobCard8"><i class="bossIcon8" style="background-image:url(\''+sUrl+'\');background-position:'+((i%3)*50)+'% '+(Math.floor(i/3)*100)+'%"></i><div><b>#'+ranks[i]+' '+n+'</b><small>掉落 · '+bios6[i][2]+'</small><p>'+bios6[i][1]+'</p></div></div>').join('')
- let hiddenHtml='<div class="mobSub8"><b>隐藏与惩罚首领</b> · <b>账号审判者</b>（风险满 100 触发，击败风险清零） / <b>坂田银行 · 追债人</b>（贷款逾期触发，击败核销坏账） / <b>阿星 · 顶尖操盘手</b>（登顶守擂或阿星离职 20 秒后杀回，复制你的武器并抢夺购物车）。<br><b>12 位月度首领（首月第 120 秒、次月第 112 秒、之后第 105 秒主图登场）</b>：'+story5.join(' · ')+'。<br><b>特殊事件敌军</b>：5 种竞对机甲（隔壁老王 / 义乌卷王 / 资金大卖 / 工厂直营 / 神秘品牌）、商战 4 波（投手→跟卖→主管→服务器）、诈骗逃跑机甲（8 秒内击破退款）、律所买手（15 秒内击破解冻一半余额）。</div>'
+ let hiddenHtml='<div class="mobSub8"><b>隐藏与惩罚首领</b> · <b>账号审判者</b>（风险满 100 触发，击败风险清零） / <b>阿星 · 顶尖操盘手</b>（登顶守擂或阿星离职 20 秒后杀回，复制你的武器并抢夺购物车）。<br><b>12 位月度首领（首月第 120 秒、次月第 112 秒、之后第 105 秒主图登场）</b>：'+story5.join(' · ')+'。<br><b>特殊事件敌军</b>：5 种竞对机甲（隔壁老王 / 义乌卷王 / 资金大卖 / 工厂直营 / 神秘品牌）、商战 4 波（投手→跟卖→主管→服务器）、诈骗逃跑机甲（8 秒内击破退款）、律所买手（15 秒内击破解冻一半余额）。</div>'
  return '<details class="bestiary8"><summary style="color:#ffd878;cursor:pointer">敌军 / 怪物图鉴（8 种小怪 · 10 种精英词缀 · 守护者与首领）</summary><div class="mobSec8">① 8 种基础敌军</div><div class="mobGrid8">'+mobHtml+'</div><div class="mobSec8">② 词缀精英（每 19～28 秒刷出 · 击杀必掉 $180 + 宝箱 + 22% 经验爆单核心）</div><div class="affixGrid8">'+affHtml+'</div><div class="mobSec8">③ 六大 BSR 守护者（点雷达找皇冠 ♛ 挑战 · 独立战场）</div><div class="mobGrid8">'+bossHtml+'</div>'+hiddenHtml+'</details>'
 }
 
@@ -1691,15 +1749,15 @@ function bossTick85(e,dt){
  if(a.charge){
   let f=Math.min(1,dt*12)
   e.x+=(a.x-e.x)*f;e.y+=(a.y-e.y)*f
-  if(dist(e,p)<85)hurt(60,'CPC-999 · 超频冲撞')
+  if(dist(e,p)<85)hurt(60,'CPC-999 · 超频冲撞',angle(p,e))
   if(s.t<a.end+.28)return
  }else if(a.phase===1){
   if(Math.min(Math.abs(p.x-a.x),Math.abs(p.y-a.y))<32&&s.inv<=0&&(v.decoy||0)<=s.t&&!paying5()){
    let fee=Math.min(24,Math.max(0,s.money),96-(e.tax85||0))
    if(!s.shield){s.money-=fee;s.ads+=fee;e.tax85=(e.tax85||0)+fee;if(fee)label(p,'竞价 −$'+fee,purple)}
-   hurt(35,'CPC-999 · 交叉激光')
+   hurt(35,'CPC-999 · 交叉激光',angle(p,e))
   }
- }else if(dist(p,a)<96)hurt(45,'CPC-999 · 预判重炮')
+ }else if(dist(p,a)<96)hurt(45,'CPC-999 · 预判重炮',angle(p,e))
  e.attack85=null;e.cast85=s.t+2.1
 }
 function fireCpc85(e){
@@ -1741,7 +1799,7 @@ function pressureFire85(){
  const a=v.anchor85,m=v.mortar85
  if(m&&s.t>=m.end){
   v.mortar85=null;boom(m,78,4,.25)
-  if(dist(p,m)<78)hurt(26,'重装坦克 · 定点炮击')
+  if(dist(p,m)<78)hurt(26,'重装坦克 · 定点炮击',angle(p,m))
  }
  if(!a||dist(a,p)>65){v.anchor85={x:p.x,y:p.y,next:s.t+4};return}
  if(s.t<a.next)return
@@ -1767,6 +1825,8 @@ async function install86(){
 function pickTab86(k){v.tab86=k;draftState85()}
 function respond86(k,j){
  if(state!=='play'||v.tab86!==k)return
+ if(k==='stock')return order3(j)
+ if(k==='reward')return reward88(j)
  if(k==='spot')return accept4(j)
  if(k==='draft')return choose(j)
  if(k==='hr')return chooseHr8(j)
@@ -1783,10 +1843,10 @@ function inboxState86(){
  const box=$('inbox86'),body=$('choice86')
  if(state!=='play'||v.cut8>wall){box.hidden=true;return false}
  const site=v.visits87?nextVisit87():null
- if(!site&&!v.picks85&&!v.hr86&&v.mail86==null&&!office.ship?.wait86&&!v.black86){if(box.hidden&&!v.tab86)return false;v.pendingAt86=null;box.hidden=true;v.tab86=null;box.dataset.key='';return false}
+ if(!site&&!v.stockOpen88&&!v.rewards88?.length&&!v.picks85&&!v.hr86&&v.mail86==null&&!office.ship?.wait86&&!v.black86){if(box.hidden&&!v.tab86)return false;v.pendingAt86=null;box.hidden=true;v.tab86=null;box.dataset.key='';return false}
  if(v.hr86&&hrTask8()?.kind!==v.hr86){v.hr86=null;v.hrActions8=null}
- const names={draft:'强化 ×'+v.picks85,hr:'阿星',mail:'来电',ship:'海盗',black:'黑帽',spot:'现场'+v.visits87}
- const tabs=[v.picks85&&'draft',v.hr86&&'hr',v.mail86!=null&&'mail',office.ship?.wait86&&'ship',v.black86&&'black',site&&'spot'].filter(Boolean)
+ const names={draft:'强化 ×'+v.picks85,hr:'阿星',mail:'来电',ship:'海盗',black:'黑帽',spot:'现场'+v.visits87,stock:'补货',reward:'战利品'}
+ const tabs=[v.picks85&&'draft',v.hr86&&'hr',v.mail86!=null&&'mail',office.ship?.wait86&&'ship',v.black86&&'black',site&&'spot',v.rewards88?.length&&'reward',v.stockOpen88&&'stock'].filter(Boolean)
  if(!tabs.length){box.hidden=true;return false}
  if(!tabs.includes(v.tab86))v.tab86=tabs[0]
  const k=v.tab86
@@ -1794,21 +1854,22 @@ function inboxState86(){
  let age=0
  for(const tab in names){
   if(!tabs.includes(tab)){delete since[tab];continue}
+  if(tab==='stock')continue
   if(tab==='spot')since.spot=site.at87??s.t
   if(!Number.isFinite(since[tab]))since[tab]=s.t
   age=Math.max(age,s.t-since[tab])
  }
 
  const level=age>=20?'late':age>=12?'urgent':age>=5?'warn':'normal'
- const prompt=level==='late'?'等待你的决定':'请选择'
+ const prompt=k==='stock'?'实时':level==='late'?'等待你的决定':'请选择'
  if(box.dataset.level!==level){box.dataset.level=level;const el=box.querySelector('.prompt86');if(el)el.textContent=prompt}
- const key=[tabs.join(),k,v.visits87,v.picks85,v.hr86,v.mail86,k==='hr'&&s.money>=300,k==='spot'&&site?.visit87,k==='spot'&&site?.type===3&&!!s.boss].join('/')
+ const key=[tabs.join(),k,v.rewards88?.[0],v.visits87,v.picks85,v.hr86,v.mail86,k==='hr'&&s.money>=300,k==='spot'&&site?.visit87,k==='spot'&&site?.type===3&&!!s.boss].join('/')
  box.hidden=false
  if(key!==box.dataset.key){
   box.dataset.key=key;box.scrollTop=0
-  box.querySelector('nav').innerHTML='<div class="tabs87">'+tabs.map(t=>'<button data-tab="'+t+'" class="'+(t===k?'selected86':'')+'">'+names[t]+'</button>').join('')+'</div><strong class="prompt86">'+prompt+'</strong>'+(k==='spot'?'<button class="exit87" data-tab="exit">离开 ×</button>':'')
+  box.querySelector('nav').innerHTML='<div class="tabs87">'+tabs.map(t=>'<button data-tab="'+t+'" class="'+(t===k?'selected86':'')+'">'+names[t]+'</button>').join('')+'</div><strong class="prompt86">'+prompt+'</strong>'+(k==='spot'||k==='stock'?'<button class="exit87" data-tab="exit">离开 ×</button>':'')
   box.querySelector('.selected86').scrollIntoView({block:'nearest',inline:'nearest'})
-  box.querySelector('nav').onclick=e=>{let t=e.target.dataset.tab;if(t==='exit')decline4();else if(t)pickTab86(t)}
+  box.querySelector('nav').onclick=e=>{let t=e.target.dataset.tab;if(t==='exit'){if(k==='stock')closeStock88();else decline4()}else if(t)pickTab86(t)}
   if(body.dataset.active!==k){body.dataset.active=k;body.scrollTop=0}
   body.hidden=k==='draft'
   if(!body.hidden){
@@ -1818,6 +1879,8 @@ function inboxState86(){
      body.scrollTop=0;body.dataset.visit=site.visit87;visit87(site)
     }
    }
+   else if(k==='stock')displayStock88()
+   else if(k==='reward')showLoot88(body)
    else if(k==='hr')body.innerHTML=openHr8()||''
    else{
     const mail=deals3[v.mail86],q=office.ship
@@ -1862,7 +1925,7 @@ function fleetBook87(){
  const list=career5.log87||[],count=fleet87.filter((_,i)=>list[i]).length
  const cards=fleet87.map(([name,,story],i)=>{
   const a=list[i]
-  return '<article class="'+(a?'':'locked87')+'"><img src="'+faces87[i]+'" alt=""><div><b>'+String(i+1).padStart(2,'0')+' · '+(a?name:'未接通信号')+'</b><p>'+(a?story:'成功护航或营救解锁')+'</p><small>'+(a?'护航 '+a.sail+'　营救 '+a.save+'<br>初遇 '+new Date(a.first).toLocaleString('zh-CN'):'航线加密')+'</small></div></article>'
+  return '<article class="'+(a?'':'locked87')+'"><img src="'+faces87[i]+'" alt=""><div><b>'+String(i+1).padStart(2,'0')+' · '+(a?name+' · '+bondTitle88(a):'未接通信号')+'</b><p>'+(a?story:'成功护航或营救解锁')+'</p><small>'+(a?'护航 '+a.sail+'　营救 '+a.save+'<br>初遇 '+new Date(a.first).toLocaleString('zh-CN'):'航线加密')+'</small></div></article>'
  }).join('')
  show('fleet','舰队通讯录 · '+count+'/10','<button class="back87" onclick="home()">返回 ×</button><div class="book87">'+cards+'</div>',count===10?'★ 美森舰队总指挥':'MATSON　/　集齐十位解锁总指挥称号')
 }
@@ -1873,6 +1936,8 @@ function comm87(i,kind,bonus){
  if(ok){
   const a=log[i]??={sail:0,save:0,first:Date.now()}
   a[kind]++
+  if(saved)v.save88=(v.save88||0)+1
+  else v.sail88=(v.sail88||0)+1
   if(a.sail+a.save===1&&log.filter(Boolean).length===10)bonus+=' · ★ 美森舰队总指挥'
   saveCareer5()
  }
@@ -1880,6 +1945,12 @@ function comm87(i,kind,bonus){
  el.querySelector('img').src=faces87[i]
  el.querySelector('b').textContent=(lost?'⚠ 失联':saved?'⚓ 营救成功':ok?'⚓ 抵港':'⚠ 撤离')+' · '+name
  el.querySelector('p').textContent=lost?'你没赶上护航，海盗劫走了'+name+'！最后信号来自外海。':saved?'收到你的信号了！这次换你带我回家。':ok?thanks:'支援已收到，船体受损，我先撤离。你也要平安回来！'
+ const level=bond88(log[i])
+ if(ok&&level>=2){
+  el.querySelector('b').textContent+=' · '+bondTitle88(log[i])
+  if(saved&&level>=4)el.querySelector('p').textContent='我就知道是你！还记得我们的暗号吗？'+name+'号归队。'
+  else if(!saved)el.querySelector('p').textContent=['这次我给你留了头等舱！','你的信号，我一直记得。','下次一起去看海上烟花吧！','你的坐标已加入最高优先级。','下次出航的咖啡，我请。','听见你的引擎声，我就安心了。','下趟咱们直接端了海盗老巢！','救生舱一直给你留着。','才没有偷偷等你……好吧，谢谢。','全舰列队，向老朋友致敬！'][i]
+ }
  el.querySelector('small').textContent=bonus
  el.hidden=false;clearTimeout(navigator85.timer);navigator85.timer=setTimeout(()=>el.hidden=true,4800)
 }
@@ -1947,14 +2018,15 @@ function routeHint87(){
 
 function entry87(){return v.month===1?120:v.month===2?112:105}
 function playerBar87(){
- const hp=clamp(p.hp/maxhp(),0,1),x=p.x-27,y=p.y-45
+ const hp=clamp(p.hp/maxhp(),0,1),w=hp<.2?86:54,height=hp<.2?9:5,x=p.x-w/2,y=p.y-45
  c.save()
- rect(x-2,y-2,58,9,'#01101e')
- rect(x,y,54,5,'#532436');rect(x,y,54*hp,5,hp<.3?red:hp<.55?yellow:green)
- if(s.shield)rect(x,y+6,Math.min(54,s.shield*9),2,cyan)
+ defense88()
+ rect(x-2,y-2,w+4,height+4,'#01101e')
+ rect(x,y,w,height,'#532436');rect(x,y,w*hp,height,hp<.3?red:hp<.55?yellow:green)
+ if(s.shield)rect(x,y+height+1,Math.min(w,s.shield*9),2,cyan)
  if(v.combo87>s.t)ring(p.x,p.y,32+8*(v.combo87-s.t),yellow,2)
  const h=v.lastHit85
- if(h&&s.t-h.t<.65)txt('−'+h.hit,x+27,y-5,red,13)
+ if(h&&s.t-h.t<.65)txt('−'+h.hit,p.x,y-5,red,13)
  c.restore()
 }
 function warning87(){
@@ -1985,3 +2057,28 @@ function bindVisits87(){
  },true)
 }
 bindVisits87()
+
+function bond88(a){
+ const pts=(a?.sail||0)+(a?.save||0)*2
+ return [1,2,4,7,10].filter(n=>pts>=n).length
+}
+function bondTitle88(a){return ['','初识','熟悉','信赖','默契','★ 生死之交'][bond88(a)]}
+function dangerArc88(a,col,r){
+ c.beginPath();c.arc(p.x,p.y,r,a-.42,a+.42);c.strokeStyle=col;c.lineWidth=4;c.stroke()
+}
+function defense88(){
+ const hit=v.lastHit85
+ if(hit&&Number.isFinite(hit.dir)&&s.t-hit.t<.48)dangerArc88(hit.dir,red,62)
+ const elite=v.eliteAlert88
+ if(elite&&elite.end>s.t)dangerArc88(elite.dir,yellow,73)
+ const w=s.warning||s.boss?.attack85
+ if(w&&!w.charge&&w.phase!==1&&w.end>s.t)ring(w.x,w.y,Math.max(5,96*clamp((w.end-s.t)/1.12,0,1)),yellow,2)
+ const l=s.boss?.laser
+ if(l&&!l.hit){
+  const d=l.axis?p.y-l.y:p.x-l.x,off=d-100*Math.round(d/100)
+  if(Math.abs(d)<570){
+   const safe=Math.abs(off)>28
+   txt(safe?'安全空隙':l.axis?(off<0?'↑ 上移':'↓ 下移'):(off<0?'← 左移':'右移 →'),p.x,p.y+58,safe?green:yellow,16)
+  }
+ }
+}

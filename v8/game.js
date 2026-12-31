@@ -34,7 +34,7 @@ function init(){if(!boot86.code)return;try{if(!ac&&window.AudioContext)ac=new Au
 function sound(){init();enabled=!enabled;mix7();if(!enabled)window.speechSynthesis?.cancel();$('audio').textContent='音效 '+(enabled?'ON':'OFF');beep(660)}
 function beep(f,d){uiSound7(f)}
 function show(mode,title,html,tag='BANTIAN　//　2077'){
- $('inbox86').hidden=$('draft85').hidden=$('radio85').hidden=true;$('overlay').classList.toggle('half86',['shipping','spot'].includes(mode));$('receipt87').hidden=true;$('cut8').hidden=true;$('gossip8').hidden=true;state=mode;keys={};stick=null;$('overlay').hidden=false;$('overlay').innerHTML='<section><small><em>'+tag+'</em></small><h2>'+title+'</h2>'+html+'</section>';$('overlay').scrollTop=0
+ $('inbox86').hidden=$('draft85').hidden=$('radio85').hidden=true;$('overlay').classList.toggle('half86',false);$('receipt87').hidden=true;$('cut8').hidden=true;$('gossip8').hidden=true;state=mode;keys={};stick=null;$('overlay').hidden=false;$('overlay').innerHTML='<section><small><em>'+tag+'</em></small><h2>'+title+'</h2>'+html+'</section>';$('overlay').scrollTop=0
 }
 function resume(){document.activeElement?.blur();state='play';$('overlay').hidden=true;keys={};stick=null}
 function start(){if(!boot86.ok)return boot86.request()
@@ -88,9 +88,9 @@ function spawn(a=rand(tau),r=Math.min(W,H)*.59+rand(95),k=Math.floor(rand(3+Math
 function burst(o,col,n=9){for(let i=0;i<n;i++){let a=rand(tau),v=40+rand(220);s.fx.push({x:o.x,y:o.y,vx:cos(a)*v,vy:sin(a)*v,col,t:.15+rand(.32)})}}
 function label(o,str,col){s.fx.push({x:o.x,y:o.y-14,vx:0,vy:-52,t:.72,str,col})}
 function beam(o,b,col,width){s.fx.push({x:o.x,y:o.y,bx:b.x,by:b.y,t:.16,col,width})}
-function hurt(n,source='同行攻击'){
+function hurt(n,source='同行攻击',dir){
  if(paying5()||s.inv>0||v.decoy>s.t||state!=='play')return;s.inv=mode5===2?1.0:duel5()?.78:.68;if(s.shield){s.shield--;if(has(76))s.shots=s.shots.filter(b=>!b.enemy||dist(p,b)>180);shieldSound7();return}
- v.cause=duel5()?(v.collect7?'坂田银行 · 追债人':guards[s.boss.side]):s.boss?bosses[s.stage]:"同行围攻";let hit=n*(1-.15*has(41)-.35*has(10));const before=Math.ceil(p.hp);p.hp-=hit;s.ui=0;v.lastHit85={before,source,hit:Math.round(hit),t:s.t};
+ v.cause=duel5()?(guards[s.boss.side]):s.boss?bosses[s.stage]:"同行围攻";let hit=n*(1-.15*has(41)-.35*has(10));const before=Math.ceil(p.hp);p.hp-=hit;s.ui=0;v.lastHit85={before,source,dir,hit:Math.round(hit),t:s.t};
  const hits=v.hits87??=[];hits.push(v.lastHit85);if(hits.length>4)hits.shift()
  label(p,'−'+Math.round(hit)+' HP',red);if(p.hp<maxhp()*.15&&!v.alarm85){v.alarm85=true;tone7('sine',145,44,.55,.25,0,0,'alerts')}if(v.bounty8?.kind===3)v.bounty8.safeAt=s.t;if(has(76))s.shots=s.shots.filter(b=>!b.enemy||dist(p,b)>150);s.combo=0;s.shake=7;hurtSound7();burst(p,red);
  if(p.hp<maxhp()*.22&&v.staff.includes(2)&&s.t>=(v.undo7||0)){v.undo7=s.t+60;p.hp=Math.min(maxhp(),p.hp+65);s.shots=s.shots.filter(b=>!b.enemy);notice("Ctrl+Z · 撤回伤害 +65")}revive4();if(p.hp<=0){if(tool(4)&&s.save<=0){Object.assign(p,s.history[0]||{hp:50});s.save=75-tool(4)*14;p.hp=Math.max(p.hp,30);notice('Keepa // 回溯成功');s.inv=2}else if(s.revive){s.revive--;if(has(37)){s.course=true;notice("不卖货了，改卖课！")}p.hp=has(70)?80:50;notice('前运营已背锅')}else finish(false)}
@@ -118,7 +118,9 @@ function damage(e,n,col,chainDepth=0,stored=false){
  if(!e.boss&&e.k===5&&link(1))for(let j=0;j<16;j++)shot(e,j*tau/16,20,purple);
  if(e.side!=null){win4(e);return}if(e.boss){defeat5();s.warning=null;s.boss=null;s.shots=[];s.shake=14;if(s.stage<3)p.hp=Math.min(maxhp(),p.hp+45);s.money+=250;notice('首领击破　//　健康恢复 +45');beep(88,.7,'triangle',.18,720);}
 }
+function warnElite88(o){v.eliteAlert88={dir:angle(p,o),end:s.t+.74}}
 function shot(o,a,n,col,enemy=false,target=null){
+ if(enemy&&o.mods7&&(Math.abs(o.x-p.x)>W/2||Math.abs(o.y-p.y)>H/2))warnElite88(o)
  let v=enemy?166:630;if(enemy)n=Math.max(n,o.boss?(o.side!=null&&o.side<6?12:20):o.mods7?30:12);s.shots.push({source85:enemy?(o.boss?'首领弹幕':o.mods7?'精英弹幕':'敌方射击'):null,x:o.x,y:o.y,vx:cos(a)*v,vy:sin(a)*v,n,col,enemy,target,t:enemy?4:1.45})
 }
 function fight(dt){
@@ -164,7 +166,7 @@ function tick(dt){
  if(s.progress>=enter85&&!s.boss&&!v.beaten){v.near=null;s.boss=spawn(-1.57,Math.min(245,H*.28),s.stage,true);s.boss.month=v.month;boss5();bossSound7(s.stage);speak(quotes[s.stage]);notice(bosses[s.stage]+' // '+quotes[s.stage],3);beep(99,1,'sawtooth',.09,45)}
 
  pressureFire85();if(s.boss)bossTick85(s.boss,dt);if(state!=='play')return;
- if(s.warning&&s.t>=s.warning.end){if(dist(p,s.warning)<96)hurt(duel5()?28:45,'首领重炮');burst(s.warning,red,20);s.warning=null}let speed=active("冻结")?0:s.power>0&&id===2?0:s.power>0&&id===1 ? .28:1;
+ if(s.warning&&s.t>=s.warning.end){if(dist(p,s.warning)<96)hurt(duel5()?28:45,'首领重炮',angle(p,s.warning));burst(s.warning,red,20);s.warning=null}let speed=active("冻结")?0:s.power>0&&id===2?0:s.power>0&&id===1 ? .28:1;
  for(let e of s.foes){
  if(e.hp<=0)continue;let d=dist(e,p),decoyTarget=!e.boss&&!e.pirate8&&v.dashDecoy8?.end>s.t&&dist(e,v.dashDecoy8)<340?v.dashDecoy8:null,convoyTarget=!e.boss&&(e.raider8||e.pirate8)&&v.hotspot8?.kind==='convoy'?v.hotspot8:null,aimPt=convoyTarget||decoyTarget||(v.decoy>s.t&&!e.boss?{x:p.x+Math.sign(e.x-p.x)*114,y:p.y}:p),a=e.a=angle(e,aimPt),stepDist=dt*e.speed*speed*(1+.18*has(21));if(e.fixed)stepDist=0;e.hit-=dt;e.cd-=dt*speed;eliteTick7(e,dt);
  if(e.kx||e.ky){let damp=Math.pow(.0008,dt);e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=damp;e.ky*=damp;if(Math.abs(e.kx)+Math.abs(e.ky)<3)e.kx=e.ky=0}
@@ -173,7 +175,7 @@ function tick(dt){
   if(cd>orb+18){e.x+=cos(a)*stepDist*1.3;e.y+=sin(a)*stepDist*1.3}
   else{let ta=a+(e.orbitDir8||1)*Math.PI/2;e.x+=cos(ta)*stepDist*.75;e.y+=sin(ta)*stepDist*.75}
   if(e.pirate8===2&&e.cd<=0&&d<560){for(let j=-1;j<=1;j++)shot(e,angle(e,p)+j*.22,10+Math.min(10,v.month),red,true);e.cd=2.2}
-  if(d<e.r+19)hurt(10+Math.min(12,v.month*1.4));
+  if(d<e.r+19)hurt(10+Math.min(12,v.month*1.4),'海盗撞击',angle(p,e));
   continue
  }
  if(!e.boss&&!e.unit&&!e.fixed&&!e.pirate8&&aimPt===p){
@@ -184,7 +186,7 @@ function tick(dt){
  if(e.fixed)stepDist=0;if(e.boss||e.k===2||e.k===5) stepDist*=d<165?-.5:d<215?0:1;
  if(!e.fixed&&!e.pirate8&&d>(e.boss?Math.min(W,H)*.64:Math.max(W,H)*.9)){let back=e.boss?Math.min(W,H)*.38:460;e.x=p.x-cos(a)*back;e.y=p.y-sin(a)*back}
  e.x+=cos(a)*stepDist;e.y+=sin(a)*stepDist;
- if(d<e.r+19){let touch=e.boss?35:e.mods7?24:e.k===3?28:e.k===1?20:14;hurt(touch+Math.min(14,(v.month-1)*2),e.boss?'首领撞击':e.mods7?'精英撞击':['点击虫','机械狗','审核无人机','重装坦克','跟卖无人机','培训导师','退货怪','分裂怪'][e.k])}
+ if(d<e.r+19){let touch=e.boss?35:e.mods7?24:e.k===3?28:e.k===1?20:14;hurt(touch+Math.min(14,(v.month-1)*2),e.boss?'首领撞击':e.mods7?'精英撞击':['点击虫','机械狗','审核无人机','重装坦克','跟卖无人机','培训导师','退货怪','分裂怪'][e.k],angle(p,e))}
  if(e.cd<=0&&d<550){
  if(e.side!=null){rival4(e)}else if(e.turret85){shot(e,a,20,red,true);e.cd=2.6}else if(e.unit){fire6(e)}else if(e.cpc85){fireCpc85(e)}else if(e.boss){pattern5(e);if(e.hp<e.max*.6){s.warning={x:p.x,y:p.y,end:s.t+.88};e.cd=.28}let m=[12,16,22][s.stage],bd=20+Math.min(14,(v.month-1)*1.5);for(let j=0;j<m;j++)shot(e,a+j*tau/m,bd,red,true);
  if(!s.stage){let loss=Math.min(24,Math.max(0,s.money));s.money-=loss;s.ads+=loss;beam(e,p,red,3)}
@@ -199,7 +201,7 @@ function tick(dt){
  let step=dt*(b.enemy?speed:1);b.t-=step;
  if(b.seek7>s.t){let a=angle(b,p);b.vx=186*cos(a);b.vy=186*sin(a)}else if(b.curve>0)b.curve-=dt;else if(b.target&&b.target.hp>0){let a=angle(b,b.target);b.vx=560*cos(a);b.vy=560*sin(a)}
  b.x+=b.vx*step;b.y+=b.vy*step;
- if(b.enemy){if(dist(b,p)<19){hurt(b.n,b.source85);b.t=0}}
+ if(b.enemy){if(dist(b,p)<19){hurt(b.n,b.source85,Math.atan2(-b.vy,-b.vx));b.t=0}}
  else {let e=collision(b);if(e){b.t=0;if(b.target){boom(b,56);burst(b,b.col,5);for(let f of s.foes)if(dist(f,b)<105)damage(f,b.n,b.col)}else damage(e,b.n,b.col)}}
  }
  s.foes=s.foes.filter(e=>e.hp>0);s.shots=s.shots.filter(b=>b.t>0);s.fx=s.fx.filter(f=>(f.t-=dt)>0);for(let f of s.fx){f.x+=(f.vx||0)*dt;f.y+=(f.vy||0)*dt}

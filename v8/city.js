@@ -172,7 +172,7 @@ function openAssetStore8(o,title,ids,emptyMsg){
 function prize6(n,msg){v.wealth+=n;career5.wealth+=n;milestone7(n);saveCareer5();ticket6(msg,'个人奖金 +'+yuan5(n),8);checkpoint5()}
 facilities.push('ONT8 黑洞','伊利诺伊法院','南山豪车中心','AI 算力中心')
 towns.splice(0,towns.length,'恢复 40 · 加速 15 秒','能量盾 +2','超频芯片 / 水冷二选一','开箱查找遗失货物','击破 80 家 · $300','到货 45 件 · 在途提速','招募队友 $280','商战夺排名 / 侦察弱点','本局采购成本 −8%','解除异常 · 风险 −20','随机群聊情报大盲盒','装备竞拍 $240','6 大梯度豪宅售楼处','搜寻遗失货件','解冻资金 · 挑战买手','用个人余额购车','部署 AI 分身')
-function hint6(o){return [towns[o.n],'线索鉴定 · 按需付费','接触扣健康 10 · 火力 +15%',guards[o.n]+' · 自选挑战','恢复全部健康','接触自动开箱','解密 · 库存或同行情报'][o.type]}
+function hint6(o){return [towns[o.n],'线索鉴定 · 按需付费','接触扣健康 · 风险 +10',guards[o.n]+' · 自选挑战','恢复全部健康','接触自动开箱','解密 · 库存或同行情报'][o.type]}
 function tag6(o){let n=hint6(o);rect(o.x-100,o.y+45,200,22,'#03131bef');txt(n,o.x,o.y+61,cyan,13)}
 function ticket6(...args){enqueue8(...args)}
 function collect4(o){
@@ -237,7 +237,7 @@ function draw6(){
  else{ring(x,y,60+t*100,green,3);txt(['☕','盾','改','箱','令','货','聘','战','合同','客服','情报','成交','♛','仓','法','车','AI'][r.kind]||'◆',x,y-90-t*30,yellow,25)}
  c.restore()
  }
- if(v.gold>s.t){if($('receipt87').hidden&&$('radio85').hidden&&$('inbox86').hidden)txt(v.goldTitle8||(own6(9)&&r?.title==='深圳湾一号'?'深圳湾一号业主':'ORDER CONFIRMED  ·  BSR #1'),p.x,p.y+154,yellow,24);for(let i=-9;i<=9;i++){let h=60+45*cos(i*8);rect(p.x+i*50,p.y+210-h,43,h,'#ffcd403b');txt('$',p.x+i*49,p.y+(s.t*200+i*720)%550-280,yellow,32)}}
+ if(v.gold>s.t){if(!paying5()&&$('receipt87').hidden&&$('radio85').hidden&&$('inbox86').hidden)txt(v.goldTitle8||(own6(9)&&r?.title==='深圳湾一号'?'深圳湾一号业主':'ORDER CONFIRMED  ·  BSR #1'),p.x,p.y+154,yellow,24);for(let i=-9;i<=9;i++){let h=60+45*cos(i*8);rect(p.x+i*50,p.y+210-h,43,h,'#ffcd403b');txt('$',p.x+i*49,p.y+(s.t*200+i*720)%550-280,yellow,32)}}
  let j=0;for(let k of career5.assets)if(career5.display[k]!==false&&k!==9){
  let a=j++*2.4+s.t*.36,x=p.x+cos(a)*138,y=p.y+sin(a)*116
  ring(x,y,16,yellow,2);txt(['▥','▣','◈','⚡','↯','◆','➤','✧','▤','','✈','▨','⌂','❖','★','♦','♛'][k]||'◆',x,y+6,yellow,17)

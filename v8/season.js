@@ -128,14 +128,16 @@ function validate6(a){
   const q=run.v.rescue87,hits=run.v.hits87,sites=run.v.points.filter(o=>o.visit87)
   if(q&&(!Number.isInteger(q.i)||q.i<0||q.i>=10||![q.x,q.y,q.wait,q.left,q.cid].every(Number.isFinite)))throw Error()
   if(hits&&(!Array.isArray(hits)||hits.length>4||hits.some(h=>typeof h.source!=='string'||!Number.isFinite(h.t)||!Number.isFinite(h.hit))))throw Error()
-  if(sites.length>6||sites.some(o=>!Number.isSafeInteger(o.visit87)||!menuSpot8(o)||!Number.isInteger(o.type)||!Number.isInteger(o.n)))throw Error()
+  if(sites.length>6||sites.some(o=>!Number.isSafeInteger(o.visit87)||(!menuSpot8(o)&&!(o.type===0&&o.n===17))||!Number.isInteger(o.type)||!Number.isInteger(o.n)))throw Error()
+  const rewards=run.v.rewards88
+  if(rewards!=null&&(!Array.isArray(rewards)||rewards.length>6||new Set(rewards).size!==rewards.length||rewards.some(i=>!Number.isInteger(i)||i<0||i>=run.v.cycle)))throw Error()
   if(run.v.pendingAt86&&typeof run.v.pendingAt86!=='object')throw Error()
   if(run.v.route87&&(!Number.isInteger(run.v.route87.step)||run.v.route87.step<0||run.v.route87.step>4))throw Error()
  }
  let h=a.career5,r=a.run;if(!Array.isArray(h.assets)||!h.assets.every(i=>Number.isInteger(i)&&cost6[i])||!Array.isArray(h.won6)||!h.display||!Number.isFinite(h.spent)||h.spent>h.wealth)throw Error()
  if(r&&(!Array.isArray(r.v.queue)||!Array.isArray(r.v.ledger)||!r.s.gun.every(i=>i>=0)||!Number.isInteger(r.v.cycle)||r.v.cycle>6||r.v.cycle<0))throw Error()
 }
-function dividend6(r){return Math.floor(Math.max(0,r.profit)*7.2*(v.job>=8?Math.min(7,v.month*.22):0))+(v.month%12===0?180000:0)}
+function dividend6(r){return r.job>=8?Math.floor(Math.max(0,r.profit)*.25*7.2):r.month%12===0?180000:0}
 function floor6(){return [1001,101,11,4,3,2,1][v.cycle]}
 function boostRank6(k){v.rank=Math.max(floor6(),Math.ceil(v.rank*(1-k)));syncGate85()}
 function ranking6(){
@@ -196,7 +198,7 @@ function hud6(){
  let k=v.rank,goal=v.cycle<6?'目标 #'+ranks[v.cycle]+' '+guards[v.cycle]:'守擂 · 类目话事人'
  $('rank4').textContent='BSR #'+k+(v.changes>0?' ▲'+v.changes:v.changes<0?' ▼'+(-v.changes):'')+' · 风险 '+v.risk
  $('goal6').textContent=(duel5()?bios6[s.boss.side][1]:goal+' · 美西 '+String(Math.floor(s.progress/7.5)).padStart(2,'0')+'h')+(v.yellow?' / 黄标 −30%':'')+(v.cube>t?' / 配送 $9':'')+(v.tro?' / 冻结 '+cash(v.tro.money):'')+(v.contract?' / 悬赏剩 '+Math.max(0,v.contract-s.kills):'')
- hud8();if(duel5())$('clock').innerHTML=(v.collect7?'坂田银行 · 追债人':guards[s.boss.side])+'　'+Math.ceil(100*s.boss.hp/s.boss.max)+'%<br><small>PHASE 0'+(1+Math.max(0,s.boss.phase6))+' · 威胁 '+(s.boss.tier8||'A')+'</small>'
+ hud8();if(duel5())$('clock').innerHTML=(guards[s.boss.side])+'　'+Math.ceil(100*s.boss.hp/s.boss.max)+'%<br><small>PHASE 0'+(1+Math.max(0,s.boss.phase6))+' · 威胁 '+(s.boss.tier8||'A')+'</small>'
 }
 
 
