@@ -119,6 +119,90 @@ function pulseLogo8(el){
  el.classList.remove('amz-glitch');void el.offsetWidth;el.classList.add('amz-glitch')
  setTimeout(()=>el.classList.remove('amz-glitch'),420)
 }
+const SHARE_BASE_8='https://liuxingchen4399-bit.github.io/little-game/v8/'
+let sharePrevState8=null,shareCtx8={url:SHARE_BASE_8,text:''}
+function getShareUrl8(withBsr){
+ let url=SHARE_BASE_8
+ try{
+  let loc=location,h=loc.hostname
+  let local=!h||h==='localhost'||h==='127.0.0.1'||h==='::1'||/^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./.test(h)
+  if(/^https?:$/.test(loc.protocol)&&!local)url=loc.origin+loc.pathname
+ }catch{}
+ if(withBsr&&v?.rank>0&&v.rank<1000000)url+=(url.includes('?')?'&':'?')+'bsr='+Math.round(v.rank)
+ return url
+}
+function buildSharePayload8(mode){
+ let end=mode==='end'||state==='end'
+ let live=state==='play'||state==='pause'||state==='board'
+ let winRun=end&&s?.win
+ let highLive=!end&&live&&v?.rank>0&&v.rank<=100&&s?.sales>0
+ let useBsr=winRun||highLive
+ let url=getShareUrl8(useBsr)
+ let title=end?'晒出本局战绩':'分享给摸鱼搭子'
+ let text
+ if(winRun||highLive){
+  text='刚在《跨境幸存者2077》冲上 BSR #'+v.rank+'，单局狂揽 '+cash(s.sales)+'！现实卷不动，游戏里当坂田大卖真爽，不服来破纪录（需科学上网）：'+url
+ }else if(end&&!s?.win){
+  text='惨，在《跨境幸存者2077》硬扛跟卖、差评潮和阿星背刺，还是资金链断了当场破产……来个运营大佬替我报仇（需科学上网）：'+url
+ }else{
+  text='被跟卖和差评气麻了？来坂田开重甲全突突了，顺手补货冲 BSR #1，手机电脑即开摸鱼（需科学上网）：'+url
+ }
+ return {title,text,url}
+}
+function openShare8(mode){
+ let dlg=$('shareDlg8');if(!dlg)return
+ if(state==='play'){checkpoint5();sharePrevState8='play';state='share';keys={};stick=null}
+ else sharePrevState8=null
+ shareCtx8=buildSharePayload8(mode)
+ $('shareTitle8').textContent=shareCtx8.title
+ $('shareCopyBox8').textContent=shareCtx8.text
+ let btn=$('shareMainBtn8');btn.classList.remove('copied8');btn.textContent='一键复制分享文案'
+ $('shareLinkBtn8').textContent='仅复制链接'
+ let coarse=window.matchMedia?.('(pointer:coarse)')?.matches
+ $('shareNativeBtn8').hidden=!(typeof navigator.share==='function'&&coarse)
+ dlg.onclose=()=>{if(sharePrevState8==='play'&&state==='share'){state='play';sharePrevState8=null}}
+ dlg.onclick=e=>{if(e.target===dlg)closeShare8()}
+ if(!dlg.open)dlg.showModal()
+}
+function closeShare8(){
+ let dlg=$('shareDlg8');if(dlg?.open)dlg.close()
+ if(sharePrevState8==='play'&&state==='share'){state='play';sharePrevState8=null}
+}
+function fallbackCopy8(str){
+ let ta=document.createElement('textarea');ta.value=str;ta.readOnly=true
+ ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0'
+ document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,str.length)
+ let ok=false;try{ok=document.execCommand('copy')}catch{}
+ ta.remove();return ok
+}
+async function copyShare8(linkOnly){
+ let payload=linkOnly?shareCtx8.url:shareCtx8.text
+ let ok=false
+ if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(payload);ok=true}catch{}}
+ if(!ok)ok=fallbackCopy8(payload)
+ let main=$('shareMainBtn8'),link=$('shareLinkBtn8')
+ if(ok){
+  if(linkOnly){link.textContent='✓ 链接已复制';setTimeout(()=>{if(link)link.textContent='仅复制链接'},1800)}
+  else{main.classList.add('copied8');main.textContent='✓ 已复制，去群里粘贴';setTimeout(()=>{if(main){main.classList.remove('copied8');main.textContent='一键复制分享文案'}},1800)}
+ }else{
+  let box=$('shareCopyBox8'),r=document.createRange();r.selectNodeContents(box)
+  let sel=window.getSelection();sel.removeAllRanges();sel.addRange(r)
+  main.textContent='已选中文本，请手动复制'
+ }
+}
+async function nativeShare8(){
+ if(typeof navigator.share!=='function')return copyShare8(false)
+ try{await navigator.share({title:'跨境幸存者 2077',text:shareCtx8.text,url:shareCtx8.url})}
+ catch(e){if(e?.name!=='AbortError')copyShare8(false)}
+}
+function initRival8(){
+ try{
+  let raw=new URLSearchParams(location.search).get('bsr')
+  let n=raw&&/^\d{1,6}$/.test(raw)?parseInt(raw,10):0
+  let el=$('rival8')
+  if(el&&n>=1&&n<=999999){el.textContent='◆ 好友战绩 BSR #'+n+' 等你来破';el.hidden=false}
+ }catch{}
+}
 function hud8(){
  stock8();receipts8();questStep8()
  let vfx8=state==='home'?'home':duel5()?'boss':(s.surge>0||s.power>0)?'surge':'idle'
@@ -784,33 +868,89 @@ function secondaryObjective8(prim){
  }
  return list[0]||null
 }
+function drawHoloGuide8(x1,y1,x2,y2,col,fade,compact){
+ let dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)
+ if(len<24||fade<=.02)return
+ let ux=dx/len,uy=dy/len,px=-uy,py=ux,a=Math.atan2(dy,dx)
+ let pulse=.5+.5*sin(wall*7)
+ c.save()
+ // 1. Wide luminous cyber runway corridor glow
+ c.lineCap='round'
+ c.strokeStyle=col;c.lineWidth=compact?14:24;c.globalAlpha=(.15+.07*pulse)*fade
+ c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()
+ // 2. Twin high-speed side rails (cyber runway borders)
+ let off=compact?5:8.5
+ c.lineWidth=1.8;c.globalAlpha=.54*fade
+ c.setLineDash([16,14]);c.lineDashOffset=-wall*195
+ c.beginPath()
+ c.moveTo(x1+px*off,y1+py*off);c.lineTo(x2+px*off,y2+py*off)
+ c.moveTo(x1-px*off,y1-py*off);c.lineTo(x2-px*off,y2-py*off)
+ c.stroke()
+ // 3. Center high-voltage core energy filament
+ c.strokeStyle='#ffffff';c.lineWidth=compact?1.4:2.2;c.globalAlpha=(.34+.16*pulse)*fade
+ c.setLineDash([22,24]);c.lineDashOffset=-wall*260
+ c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()
+ c.setLineDash([])
+ // 4. High-speed flowing neon chevrons (>>>) racing toward the target
+ let step=compact?42:46,speed=245,shift=(wall*speed)%step
+ let maxDraw=Math.min(len-14,compact?680:1150)
+ let sz=compact?8:11.5
+ for(let distOn=shift+12;distOn<maxDraw;distOn+=step){
+  let cx=x1+ux*distOn,cy=y1+uy*distOn
+  let wave=.55+.45*sin(wall*10-distOn*.028)
+  let edgeFade=clamp(Math.min(distOn/40,(len-distOn)/48),0,1)
+  c.save();c.translate(cx,cy);c.rotate(a)
+  // Colored outer neon chevron
+  c.strokeStyle=col;c.lineWidth=compact?3.2:4.2;c.lineJoin='miter';c.globalAlpha=(.48+.46*wave)*fade*edgeFade
+  c.beginPath();c.moveTo(-sz,-sz*.86);c.lineTo(sz*.55,0);c.lineTo(-sz,sz*.86);c.stroke()
+  // Crisp bright white inner core chevron
+  c.strokeStyle='#ffffff';c.lineWidth=compact?1.2:1.6;c.globalAlpha=(.35+.55*wave)*fade*edgeFade
+  c.beginPath();c.moveTo(-sz*.82,-sz*.68);c.lineTo(sz*.42,0);c.lineTo(-sz*.82,sz*.68);c.stroke()
+  c.restore()
+ }
+ // 5. Subtle pulsing target anchor ring at destination
+ if(!compact){
+  let tr=16+((wall*42)%22)
+  c.strokeStyle=col;c.lineWidth=2.2;c.globalAlpha=(1-(tr-16)/22)*.55*fade
+  c.beginPath();c.arc(x2,y2,tr,0,tau);c.stroke()
+ }
+ c.restore()
+}
 function compass8(){
  if(!s||duel5()||state!=='play')return
  let prim=primaryObjective8()
  if(!prim)return
- let d=dist(p,prim),a=angle(p,prim),r=54
- let fade=clamp((d-100)/75,0,1)
+ let d=dist(p,prim),a=angle(p,prim),r=56
+ let fade=clamp((d-95)/75,0,1)
  if(fade<=.02)return
+ // Upgraded dynamic neon holo-runway guide straight to active objective
+ drawHoloGuide8(p.x+cos(a)*(r+14),p.y+sin(a)*(r+14),prim.x,prim.y,prim.col,fade,false)
  c.save()
- // Permanent subtle under-foot compass arc + auto flowing dashed guide line (0 clicks needed!)
- c.globalAlpha=.42*fade
- c.beginPath();c.arc(p.x,p.y,r,a-.75,a+.75);c.strokeStyle=prim.col;c.lineWidth=3;c.stroke()
- c.globalAlpha=.9*fade
- c.save();c.translate(p.x+cos(a)*(r+6),p.y+sin(a)*(r+6));c.rotate(a)
- poly(prim.col,13,0,-6,-8,-2,0,-6,8);c.restore()
- txt(Math.round(d)+'m',p.x+cos(a)*(r+28),p.y+sin(a)*(r+28)+4,prim.col,13)
- // Always-on gentle flowing dashed guide line straight to active objective
- c.strokeStyle=prim.col;c.lineWidth=2.5;c.globalAlpha=.34*fade
- c.setLineDash([8,12]);c.lineDashOffset=-wall*95
- c.beginPath();c.moveTo(p.x+cos(a)*(r+14),p.y+sin(a)*(r+14));c.lineTo(prim.x,prim.y);c.stroke()
- c.setLineDash([])
+ // Double-layered luminous under-foot compass arc
+ let pulse=.5+.5*sin(wall*7)
+ c.globalAlpha=(.22+.12*pulse)*fade
+ c.beginPath();c.arc(p.x,p.y,r,a-.82,a+.82);c.strokeStyle=prim.col;c.lineWidth=8;c.stroke()
+ c.globalAlpha=.82*fade
+ c.beginPath();c.arc(p.x,p.y,r,a-.74,a+.74);c.strokeStyle=prim.col;c.lineWidth=2.8;c.stroke()
+ // Sharp glowing directional arrowhead on compass rim
+ c.globalAlpha=.96*fade
+ c.save();c.translate(p.x+cos(a)*(r+7),p.y+sin(a)*(r+7));c.rotate(a)
+ poly(prim.col,16,0,-7,-10,-2,0,-7,10)
+ poly('#ffffff',10,0,-4,-5,-1,0,-4,5);c.restore()
+ // High-contrast pill distance readout
+ let lx=p.x+cos(a)*(r+32),ly=p.y+sin(a)*(r+32)
+ let label=Math.round(d)+'m'
+ c.globalAlpha=.88*fade
+ c.fillStyle='#04111ed8';c.strokeStyle=prim.col;c.lineWidth=1.4
+ c.fillRect(lx-22,ly-9,44,18);c.strokeRect(lx-22,ly-9,44,18)
+ txt(label,lx,ly+4,prim.col,12)
  // Secondary dot on compass if another objective coexists
  let sec=secondaryObjective8(prim)
  if(sec&&dist(p,sec)>140){
   let sa=angle(p,sec)
-  c.globalAlpha=.75
+  c.globalAlpha=.82
   c.save();c.translate(p.x+cos(sa)*(r+4),p.y+sin(sa)*(r+4));c.rotate(sa)
-  poly(sec.col,8,0,-4,-5,-1,0,-4,5);c.restore()
+  poly(sec.col,9,0,-4,-5,-1,0,-4,5);c.restore()
  }
  c.restore()
 }
@@ -956,7 +1096,8 @@ function drawHotspot8(){
  }else{
   // Convoy & FBA Port destination
   drawBeaconPillar8(h.tx,h.ty,green,64,'⚓ FBA 卸货港','快船距港 '+Math.round(dist(h,{x:h.tx,y:h.ty}))+'m')
-  c.save();c.strokeStyle='#61ffab66';c.lineWidth=2;c.setLineDash([12,10]);line(h.x,h.y,h.tx,h.ty,'#61ffab66',2);c.setLineDash([])
+  drawHoloGuide8(h.x,h.y,h.tx,h.ty,green,.85,true)
+  c.save()
   // Draw glowing cyber container ship
   let near=dist(p,h)<175
   ring(h.x,h.y,175,near?'#61ffab77':'#61ffab28',2)

@@ -225,7 +225,7 @@ function finish(win){
  career5.keepsake7=s.gun.indexOf(Math.max(...s.gun));voice7(win?'mission_completed':'game_over');let title=v.title6|| (profit()<0?'跨境慈善家':!win&&s.stage===2?'黑五受害者':win&&s.stock===0?'库存管理大师':win&&s.ads<100?'亚马逊公务员':s.ads>s.sales*.45?'广告公司年度客户':s.tool.filter(Boolean).length===3?'Excel 之神':win&&p.hp>90?'老板克星':id===1?'两毛战神':profit()>1000?'坂田巴菲特':'运营牛马');
  high=Math.max(high,Math.round(profit()));try{localStorage.cbHighV8=high}catch{}
  s.report=[pilots[id][0]+'　/　'+time(s.t)+'　/　击破 '+s.kills,'订单 '+s.orders+'　 销售额 '+cash(s.sales),'广告 '+cash(s.ads)+'　货本 '+cash(s.cost),'平台配送 '+cash(6*s.orders),'净利润 '+cash(profit()),profit()<0?'养活了整条产业链，除了自己。':win?'老板说，明天目标翻倍。':'老板说，先复盘一下。'];s.title=title;s.win=win;ending3(win);s.report.push("BSR #"+v.rank+" · 风险 "+v.risk+" · 挑战 "+v.cycle+"/6"+(endless?" · 第 "+(v.round+1)+" 年":""));end5();title=s.title;
- show('end',title,'<p>'+s.report.join('<br>')+'</p><button class="primary" onclick="start()">再战一局</button> <button onclick="saveReport()">保存战报 PNG</button> <button onclick="home()">机库</button> <button onclick="archive3()">档案</button>',win?'通关　//　老板已下线':'账号停用　//　运营结束')
+ show('end',title,'<p>'+s.report.join('<br>')+'</p><button class="primary" onclick="start()">再战一局</button> <button class="shareAct8" onclick="openShare8(\'end\')">分享战绩</button> <button onclick="saveReport()">战报 PNG</button> <button onclick="home()">机库</button> <button onclick="archive3()">档案</button>',win?'通关　//　老板已下线':'账号停用　//　运营结束')
 }
 function saveReport(){
  let el=document.createElement('canvas');el.width=850;el.height=1450;finishArt8(el.getContext('2d'));let a=document.createElement('a');a.download='跨境幸存者-'+s.title+'.png';a.href=el.toDataURL();a.click()
@@ -242,4 +242,4 @@ function frame(t){
  }
  requestAnimationFrame(frame)
 }
-window.addEventListener('load',()=>{initTouch8();requestAnimationFrame(frame)})
+window.addEventListener('load',()=>{initTouch8();initRival8();requestAnimationFrame(frame)})

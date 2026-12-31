@@ -28,6 +28,7 @@
 | **V8.3 双指动作与生态地图升级** | ✅ 已完成 | `v8/neon.js`, `v8/neon.css`, `v8/game.js`, `v8/explore.js`, `v8/deals.js`, `v8/payday.js`, `v8/city.js`, `v8/index.html` | 修复 iOS Safari 摇杆+技能双指并发；重铸冲刺与三机甲专属技；视觉指向 3 件套；双动态热点；0 贴图增量 6 大生态分区 + 主题 Boss 决斗擂台 |
 | **V8.4 极简爽感与双端横竖屏精修** | ✅ 已完成 | `v8/neon.js`, `v8/neon.css`, `v8/game.js`, `v8/empire.js`, `v8/payday.js`, `v8/city.js`, `v8/index.html`, `v8/manifest.json` | 删繁就简：冲刺与脉冲合二为一回归「空格+E」双键无脑爽，新增 40 击破自动清场吸金，LD 黄金坑改纯走位 5s 保底 / 8s 自动爆 ×3；0 点击全自动常驻柔和虚线 + 超薄半透明顶部微条 + 底部轻浮结算条；拆出互斥手机横/竖屏两套 CSS + `100dvh`/`visualViewport` 延迟校准 + 安全区 + PWA `manifest.json`；修复 `#overlay` 溢出裁切并瘦身阿星转正卡实现横/竖双端一屏全览 |
 | **黄金三角战损重工品牌系统** | ✅ 已完成 | `v8/index.html`, `v8/neon.css`, `v8/neon.js`, `v8/manifest.json`, `v8/pack.cjs`, `v8/icon-*.png` | 去除 Logo 版本号 `V8.4`；落地做旧热能微笑刃主标（L1 霓虹扫光 + Hover/点按 L2 RGB 色散）+ 顶栏迷你战损补给箱徽章（L3 爆单/Boss 联动）+ iOS 180px / Android 192 & 512 & Maskable 安全圆桌面图标 + 850×1450 竖版战报红甲 01 钢印与热能刃微标；单文件 `play.html` 自动内联 Favicon 与 `apple-touch-icon` |
+| **极简一键分享 & 动感全息引路** | ✅ 已完成 | `v8/index.html`, `v8/neon.css`, `v8/neon.js`, `v8/game.js`, `v8/payday.js`, `v8/explore.js` | 顶栏/暂停/结算页接入极简「分享」入口与原生 `<dialog>` 极简分享卡（3 套按状态自动切换的短文案 + 1 行科学上网提示 + 三层剪贴板兜底 + 移动端原生分享 + `?bsr=` 好友战绩挑衅彩蛋）；地面引导虚线升级为双轨高速流光 + 发光脉冲箭头列 `>>>` + 呼吸靶心的赛博全息战术跑道 |
 | 竖版战报 PNG & 新手文档 | ✅ 已完成 | `v8/neon.js`, `v8/操作说明.txt`, `v8/README.txt` | 本地导出 850×1450 高清战报；含简明中文操作说明 |
 
 ---
@@ -46,7 +47,8 @@
 | `LittleGame-V8.2-NeonPro.zip` | ~27.1 MB | + 空格冲刺手感修复、屏边路标与任务系统、6 大豪宅、高频招聘、同事刮刮乐变动、慢船海盗、全部新梗与轻量 3A 视觉 |
 | `LittleGame-V8.3-ActionMap.zip` | ~27.1 MB | + iOS 双指并发、冲刺重铸、爆单脉冲、强指向与 6 大生态分区 |
 | `LittleGame-V8.4-CleanFlow.zip` | ~27.1 MB | + 空格/脉冲合一极简无脑爽 + 40 斩自动清场 + 0 点击全自动虚线与半透明微条 + 手机横竖屏互斥自适应 + 阿星弹窗横竖双端一屏全览 |
-| **`LittleGame-V8.4-BrandLogo.zip`**（最新） | **~27.1 MB** | **+ 黄金三角战损重工品牌 Logo（做旧热能微笑刃主标 + 顶栏补给箱徽章 + iOS/Android 全规格桌面图标 + 竖版战报红甲 01 钢印，无版本号）** |
+| `LittleGame-V8.4-BrandLogo.zip` | ~27.1 MB | + 黄金三角战损重工品牌 Logo（做旧热能微笑刃主标 + 顶栏补给箱徽章 + iOS/Android 全规格桌面图标 + 竖版战报红甲 01 钢印，无版本号） |
+| **`LittleGame-V8.4-ShareGuide.zip`**（最新） | **~27.1 MB** | **+ 极简「一键分享」弹窗（3 场景动态文案 + 科学上网提示 + `?bsr=` 好友挑战）+ 炫酷动感赛博全息地面引导光轨** |
 
 ---
 

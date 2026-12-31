@@ -75,7 +75,8 @@ function explore4(){if(v.disaster>s.t){c.save();c.strokeStyle=red;c.lineWidth=20
   txt('停顿进入 · 或按 F',o.x,o.y+r+20,yellow,13)
  }
  }
- if(v.target){let a=angle(p,v.target);c.save();c.translate(p.x,p.y);c.rotate(a);poly(cyan,143,0,121,-10,126,0,121,10);c.restore();txt(Math.ceil(dist(p,v.target))+'m',p.x+cos(a)*164,p.y+sin(a)*164+5,cyan,15)}
+ let prim8=typeof primaryObjective8==='function'?primaryObjective8():null
+ if(v.target&&(!prim8||Math.hypot(prim8.x-v.target.x,prim8.y-v.target.y)>24)){let a=angle(p,v.target);c.save();c.translate(p.x,p.y);c.rotate(a);poly(cyan,143,0,121,-10,126,0,121,10);c.restore();txt(Math.ceil(dist(p,v.target))+'m',p.x+cos(a)*164,p.y+sin(a)*164+5,cyan,15)}
 }
 function alert4(msg,d=3){$('flash4').textContent=msg;v.alarm=s.t+d;beep(420,.17,'triangle',.05,120)}
 function hud4(){ $('hud').classList.toggle('boss4',!!s.boss);
