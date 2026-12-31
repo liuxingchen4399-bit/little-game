@@ -103,9 +103,9 @@ function spot4(){
  modal4(title,msg,[['确认',()=>collect4(o)]])
 }
 function modal4(title,msg,choices){
- if(choices.length===1)choices.push(['离开',()=>{}]);v.actions=choices;show('spot',title,'<p>'+msg+'</p><div class="menu4">'+choices.map(([n],i)=>'<button onclick="accept4('+i+')">'+(i+1)+'　'+n+'</button>').join('')+'</div>'+(choices.length>2||choices.every(a=>a[0]!=='离开')?'<p><button onclick="decline4()">退出 Esc</button></p>':''),'现场交互　//　Esc 离开')
+ if(choices.length===1)choices.push(['离开',()=>{}]);v.actions=choices;show('spot',title,'<p>'+msg+'</p><div class="menu4">'+choices.map(([n,,opt],i)=>'<button class="'+(opt?.cls||'')+'" onclick="accept4('+i+')">'+(opt?.html?'<b>'+(i+1)+'</b> '+n:(i+1)+'　'+n)+'</button>').join('')+'</div>'+(choices.length>2||choices.every(a=>a[0]!=='离开')?'<p><button onclick="decline4()">退出 Esc</button></p>':''),'现场交互　//　Esc 离开')
 }
-function accept4(i){if(state!=='spot'||!v.actions[i])return;let fn=v.actions[i][1];if(v.focus)v.focus.ignore=s.t+12;v.hold8=null;resume();s.readyAt=Math.max(s.readyAt,s.t+6);v.npc=Math.max(v.npc,s.t+8);fn()}
+function accept4(i){if(state!=='spot'||!v.actions[i])return;let opt=v.actions[i][2],fn=v.actions[i][1];if(v.focus&&!opt?.stay)v.focus.ignore=s.t+12;v.hold8=null;if(!opt?.stay){resume();s.readyAt=Math.max(s.readyAt,s.t+6);v.npc=Math.max(v.npc,s.t+8)}fn()}
 function decline4(){if(state==='spot'){if(v.focus){v.focus.ignore=s.t+12;if(v.focus.type===2&&!v.focus.refused){v.focus.refused=true;if(++v.no>=3)badge(31)}}v.hold8=null;resume();s.readyAt=Math.max(s.readyAt,s.t+5);v.npc=Math.max(v.npc,s.t+6)}}
 
 function hint4(k){return ({盾:"防御",独立:"重置大招",公开:"同行涌入",回血:"恢复",火力:"伤害提升",查验:"物流延误",注资:"预算与怪潮",审计:"可能扣费",降价:"收益下降",狂热8:"消耗五倍",围攻:"敌群来袭",样品:"先强后弱"})[k]||"触发运营事件"}

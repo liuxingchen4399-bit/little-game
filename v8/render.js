@@ -57,7 +57,7 @@ function createBatch(){
 function crowd(){
  let boss=s.boss;
  for(let e of s.foes){
- if(e.boss||Math.abs(e.x-p.x)>W/2+50||Math.abs(e.y-p.y)>H/2+50)continue;
+ if(e.boss||e.pirate8||Math.abs(e.x-p.x)>W/2+50||Math.abs(e.y-p.y)>H/2+50)continue;
  let r=e.r*1.48,y=e.y+sin(wall*8+e.x*.02)*2;
  if(gpu)gpu.add(e.x,y,r,e.k);else c.drawImage(atlas,e.k%4*64+1,1025+64*Math.floor(e.k/4),62,62,e.x-r,y-r,r*2,r*2);
  if(e.hit>0)flare(e.x,y,27,0);

@@ -189,10 +189,12 @@ function step5(dt){
  if(duel5()){
  for(let q of shipments5())q.eta+=dt;
  for(let k of ['npc','festival','scan','heat','payEnd'])v[k]+=dt;
+ if(typeof freezeHotspot8==='function')freezeHotspot8(dt);
  if(office.task)office.task.end+=dt;
  for(let k in office.until)office.until[k]+=dt;
  s.swarm+=dt
  }else{
+ if(paying5()&&typeof freezeHotspot8==='function')freezeHotspot8(dt);
  s.progress+=dt;v.best=Math.min(v.rank,v.best);
  for(let q of v.extraShip)if(q.eta<=s.t){if(s.stock<=3)highlight8(0,'极限补货',q.name+' 到仓 +'+q.n+' 件');cargo(q.n,q.cost/q.n);notice(q.name+' 入库 +'+q.n)}
  v.extraShip=v.extraShip.filter(q=>q.eta>s.t);if(!office.ship&&v.extraShip.length)office.ship=v.extraShip.shift();
@@ -270,7 +272,7 @@ function cardName5(i){return i>=200?fallback5(i):i>=100?tools[i-100]:i<6?guns[i]
 function saved5(){try{return localStorage.cb8run}catch{return null}}
 function checkpoint5(){
  try{
- let o={s:{...s,fx:[],nova:[],scars:[],after:[],shots:s.shots.map(b=>({...b,target:s.foes.indexOf(b.target)})),boss:s.foes.indexOf(s.boss)},p,v:{...v,actions:null,hrActions8:null,hold8:null,focus:null,near:null,cut8:0,freeze5:0,dashZones8:[],dashArcs8:[],dashDecoy8:null,pulseFx8:null,target:v.points.indexOf(v.target),thief:s.foes.indexOf(v.thief),fieldThief8:v.field?.foes.indexOf(v.thief)},office,id,mode5,state};
+ let o={s:{...s,fx:[],nova:[],scars:[],after:[],shots:s.shots.map(b=>({...b,target:s.foes.indexOf(b.target)})),boss:s.foes.indexOf(s.boss)},p,v:{...v,actions:null,hrActions8:null,hold8:null,focus:null,near:null,cut8:0,freeze5:0,dashZones8:[],dashArcs8:[],dashDecoy8:null,pulseFx8:null,kanmusu8:null,dealPrev8:null,target:v.points.indexOf(v.target),thief:s.foes.indexOf(v.thief),fieldThief8:v.field?.foes.indexOf(v.thief)},office,id,mode5,state};
  localStorage.cb8run=JSON.stringify(o,(k,x)=>x instanceof Set?[...x]:x===Infinity?1e12:x)
  }catch{notice('无法自动存档')}
 }
@@ -298,6 +300,7 @@ function import5(){
 }
 onkeydown=e=>{
  let k=e.code,isSpace=k==='Space'||e.key===' '||e.keyCode===32,j=Number(e.key)-1;if($('confirm8').open)return
+ if($('dealDlg8')?.open){if(k==='Escape'||isSpace||k==='Enter'){e.preventDefault();let b=$('dealDlg8').querySelector('.dealBtn8');if(!b||!b.disabled)closeDealDlg8()}return}
  if($('shareDlg8')?.open){if(k==='Escape')closeShare8();return}
  if(isSpace||k.startsWith('Arrow'))e.preventDefault();
  if(state==='play'&&v.cut8>wall){if(isSpace||k==='Escape'||k==='Enter')skip8();return}

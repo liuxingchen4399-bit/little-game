@@ -210,6 +210,14 @@ function initRival8(){
   if(el&&n>=1&&n<=999999){el.textContent='◆ 好友战绩 BSR #'+n+' 等你来破';el.hidden=false}
  }catch{}
 }
+let gossipTimer8=0
+function gossip8(group,msg){
+ let el=$('gossip8');if(!el)return
+ el.innerHTML='<small>💬 【'+group+'】</small><p>'+msg+'</p>'
+ el.hidden=false
+ clearTimeout(gossipTimer8)
+ gossipTimer8=setTimeout(()=>{if(el)el.hidden=true},3800)
+}
 function hud8(){
  stock8();receipts8();questStep8()
  let vfx8=state==='home'?'home':duel5()?'boss':(s.surge>0||s.power>0)?'surge':'idle'
@@ -219,6 +227,9 @@ function hud8(){
  if(v.bad>=3)highlight8(4,'服务商养活者','连续三次服务踩坑')
  if(v.team.length>=3&&v.team.every(q=>q.grade===5))highlight8(5,'全明星运营团队','全员神话品质')
  let a=Object.entries(office.until).filter(([k,t])=>t>s.t).map(([k,t])=>[k,t-s.t])
+ if(v.kissBuff8>s.t)a.unshift(['💋 舰娘之吻',v.kissBuff8-s.t])
+ if(v.ragePoor8>s.t)a.unshift(['🔥 莫欺少年穷',v.ragePoor8-s.t])
+ if(v.guarCrit8>s.t)a.unshift(['⚡ 破绽必暴',v.guarCrit8-s.t])
  if(v.dashOverdrive8>s.t)a.unshift(['冲刺超频',v.dashOverdrive8-s.t])
  if(v.overclock8>s.t)a.unshift(['华强北超频',0])
  if(v.laHot8>s.t)a.unshift(['洛杉矶热力',0])
@@ -310,6 +321,7 @@ function front8(){
   ring(p.x,p.y,48+155*t,yellow,2);ring(p.x,p.y,51+155*t,'#ffe89370',6)
  }
  if(v.thief?.hp>0)txt('▼ 追回',v.thief.x,v.thief.y-42,yellow,19)
+ drawPirates8();drawKanmusu8()
 }
 function phases8(e,n){
  if(e.side==null||e.side>=6||e.final)return n
@@ -554,10 +566,15 @@ function initTouch8(){
  bindTouch8($('ult'),ult)
  bindTouch8($('act4'),spot4)
  bindTouch8($('scan4'),scan4)
+ bindTouch8($('help'),pause)
  updateRotateHint8()
 }
 
-function dashCooldown8(){return Math.max(1.7,(own6(6)?2.0:2.8)-(own6(4)?.2:0)-(own6(13)?.1:0))}
+function dashCooldown8(){
+ let base=Math.max(1.7,(own6(6)?2.0:2.8)-(own6(4)?.2:0)-(own6(13)?.1:0))
+ if(v?.hotspot8?.kind==='pit'&&v.hotspot8.started)base*=.55
+ return Math.max(.95,base)
+}
 function dashStart8(){
  v.dashSeq8=(v.dashSeq8||0)+1;v.dashActive8=true
  v.dashFrom8={x:p.x,y:p.y}
@@ -588,28 +605,34 @@ function dashTick8(dt){
    if(e.hp<=0||e.dashMark8===seq)continue
    if(dist(p,e)<e.r+56){
     e.dashMark8=seq
-    if(!e.boss&&!e.fixed){let a=angle(p,e);e.x+=cos(a)*72;e.y+=sin(a)*72}
-    damage(e,ram,pilots[id][2]);burst(e,yellow,4)
-    if(v.hotspot8?.kind==='convoy'&&e.raider8)v.hotspot8.boost=Math.max(v.hotspot8.boost||0,s.t+2.5)
+    if(!e.boss&&!e.fixed){let a=angle(p,e);e.kx=(e.kx||0)+cos(a)*460;e.ky=(e.ky||0)+sin(a)*460}
+    let mult=e.pirate8?2.2:1
+    damage(e,ram*mult,pilots[id][2]);burst(e,yellow,e.pirate8?10:4)
+    if(e.pirate8){e.stunHook8=s.t+1.6;label(e,'⚡ 撞断钩索！',yellow)}
+    if(v.hotspot8?.kind==='convoy'&&(e.raider8||e.pirate8))v.hotspot8.boost=Math.max(v.hotspot8.boost||0,s.t+2.5)
    }
   }
-  s.shots=s.shots.filter(b=>{if(b.enemy&&dist(p,b)<76){burst(b,cyan,2);return false}return true})
+  s.shots=s.shots.filter(b=>{if(b.enemy&&dist(p,b)<76){v.dashCleared8=(v.dashCleared8||0)+1;burst(b,cyan,2);return false}return true})
   return
  }
  // Landing! Merged all-in-one shockwave (bullet clear + knockback + magnet + 1.8s fire overdrive + free volley + mech signature)
  v.dashActive8=false
- let from=v.dashFrom8||p,rad=own6(6)?290:230,cleared=0
+ let from=v.dashFrom8||p,rad=own6(6)?290:230,cleared=v.dashCleared8||0;v.dashCleared8=0
  v.dashOverdrive8=s.t+1.8
  v.pulseFx8={x:p.x,y:p.y,start:s.t,end:s.t+.4,r:rad}
  let waveDmg=(52+s.lv*8)*v.damage
  for(let e of s.foes.slice()){
   if(e.hp<=0)continue
   if(dist(p,e)<rad){
-   if(!e.boss&&!e.fixed){let a=angle(p,e);e.x+=cos(a)*105;e.y+=sin(a)*105}
-   damage(e,waveDmg,pilots[id][2])
+   if(!e.boss&&!e.fixed){let a=angle(p,e);e.kx=(e.kx||0)+cos(a)*480;e.ky=(e.ky||0)+sin(a)*480}
+   damage(e,waveDmg*(e.pirate8?1.6:1),pilots[id][2])
   }
  }
  s.shots=s.shots.filter(b=>{if(b.enemy&&dist(p,b)<rad+20){cleared++;burst(b,cyan,2);return false}return true})
+ if(cleared>0){
+  v.slow=Math.max(v.slow||0,s.t+.42);v.guarCrit8=Math.max(v.guarCrit8||0,s.t+2.0)
+  s.dash*=.5;label(p,'⚡ 极限擦弹 · 必暴！',yellow)
+ }
  for(let o of s.cores8||[])if(dist(p,o)<500){o.x=p.x;o.y=p.y}
  collect8()
  if(id===0){
@@ -959,7 +982,35 @@ function compass8(){
   c.save();c.translate(p.x+cos(sa)*(r+4),p.y+sin(sa)*(r+4));c.rotate(sa)
   poly(sec.col,9,0,-4,-5,-1,0,-4,5);c.restore()
  }
+ // When convoy is locked by pirates, pull a vivid crimson targeting laser to nearest pirate
+ if(v.hotspot8?.kind==='convoy'){
+  let pir=s.foes.filter(e=>e.hp>0&&e.pirate8&&e.pirateCid8===v.hotspot8.cid).sort((a,b)=>dist(a,p)-dist(b,p))[0]
+  if(pir){
+   let pa=angle(p,pir)
+   c.strokeStyle='#ff3358';c.lineWidth=2.6;c.globalAlpha=.85;c.setLineDash([10,8]);c.lineDashOffset=-wall*175
+   c.beginPath();c.moveTo(p.x+cos(pa)*46,p.y+sin(pa)*46);c.lineTo(pir.x,pir.y);c.stroke();c.setLineDash([])
+  }
+ }
  c.restore()
+}
+function reserveFoeBudget8(need){
+ let maxCap=cap()
+ if(s.foes.length+need<=maxCap)return
+ let rem=s.foes.length+need-maxCap,minDist=Math.max(W,H)*.56
+ let far=s.foes.filter(e=>e.hp>0&&!e.boss&&!e.unit&&!e.mods7&&!e.pirate8&&!e.pitMob8&&!e.tro&&!e.corp&&!e.scam8&&dist(e,p)>minDist).sort((a,b)=>dist(b,p)-dist(a,p))
+ for(let i=0;i<Math.min(rem,far.length);i++)far[i].hp=0
+ s.foes=s.foes.filter(e=>e.hp>0)
+}
+function freezeHotspot8(dt){
+ let h=v.hotspot8
+ if(h){
+  h.end+=dt
+  if(h.waveAt)h.waveAt+=dt
+  if(h.raidAt)h.raidAt+=dt
+  if(h.boost)h.boost+=dt
+  if(h.blockUntil)h.blockUntil+=dt
+ }
+ if(v.nextHotspot8)v.nextHotspot8+=dt
 }
 function spawnHotspot8(){
  let seq=(v.hotspotSeq8=(v.hotspotSeq8||0)+1)
@@ -967,154 +1018,482 @@ function spawnHotspot8(){
  let a=rand(tau)
  if(kind==='pit'){
   let r=310+rand(85)
-  v.hotspot8={kind:'pit',x:p.x+cos(a)*r,y:p.y+sin(a)*r,r:96,hold:0,safeNeed:5,need:8,amped:false,end:s.t+36,waveAt:0}
-  ticket6('⚡ LD 黄金坑现身！','站满 5s 稳拿大奖 · 硬扛到 8s 自动爆出 ×3 超级大奖！',9,'HOTSPOT  /  走位贪婪')
+  v.hotspot8={kind:'pit',cid:seq,x:p.x+cos(a)*r,y:p.y+sin(a)*r,r:112,hold:0,elapsed:0,limit:8,started:false,stage1Done:false,wave2Done:false,coyote:0,kills:0,burstQ:[],burstAt:0,end:s.t+36}
+  ticket6('⚡ LD 黄金坑现身！','踩进圈瞬间爆发百怪潮 · 8 秒硬上限疯狂割草拿 ×3 大奖！',9,'HOTSPOT  /  8秒极速爆单')
  }else{
   let r=270,sx=p.x+cos(a)*r,sy=p.y+sin(a)*r,da=a+(rand(1)-.5)*1.1
-  let tx=sx+cos(da)*560,ty=sy+sin(da)*560
-  v.hotspot8={kind:'convoy',x:sx,y:sy,tx,ty,hp:100,maxHp:100,end:s.t+42,raidAt:s.t+1.5,boost:0}
-  ticket6('🚢 美森快船护航！','靠近快船加速驶向卸货港 · 冲刺撞飞拦截海盗！',9,'HOTSPOT  /  全村库存护航')
+  let tx=sx+cos(da)*620,ty=sy+sin(da)*620
+  v.hotspot8={kind:'convoy',cid:seq,x:sx,y:sy,sx,sy,tx,ty,hp:100,maxHp:100,end:s.t+50,wavesDone:0,totalPirates:0,killedPirates:0,boost:0,blockUntil:0,ang:angle({x:sx,y:sy},{x:tx,y:ty})}
+  ticket6('🚢 美森重工巨轮启航！','护航驶向 FBA 卸货港 · 击败随机劫船海盗解锁加速，到港有神秘惊喜！',9,'HOTSPOT  /  美森快船护航')
  }
 }
-function ampHotspot8(){
- let h=v.hotspot8
- if(!h||h.kind!=='pit'||h.amped)return
- h.amped=true;h.end=Math.max(h.end,s.t+12);h.r=86
- braam7(58,.55,.2);s.shake=9;boom(h,190,4,.5)
- for(let j=0;j<2;j++){
-  let e=spawn(rand(tau),240,pick3([1,3,4,5])),m=Math.floor(rand(10))
-  e.mods7=[m];e.shield7=m===0?7:0;e.facing7=angle(e,p);e.hp=e.max*=2.4;e.r=m===7?38:26
+function triggerPitBurst8(h,big){
+ let total=big?(lite?48:90):(lite?16:32)
+ reserveFoeBudget8(total+4)
+ h.burstQ=big?[{n:Math.round(total*.36),r1:185,r2:245,ks:[0,1],hpMul:.72},{n:Math.round(total*.44),r1:255,r2:335,ks:[4,7,6,1],hpMul:.9},{n:Math.round(total*.2),r1:345,r2:425,ks:[3,5,4],hpMul:1,elites:lite?2:3}]:[{n:total,r1:220,r2:340,ks:[1,4,7,0],hpMul:.82,elites:1}]
+ h.burstAt=s.t
+ if(big){
+  s.dash=0;s.surge=Math.max(s.surge,3.2);s.shake=12
+  boom(h,320,3,.58);braam7(54,.68,.24)
+  notice('🔥 秒杀流量海啸爆发！8 秒硬上限 · 冲刺冷却减半，狂砍清屏！',2.6)
  }
- wave(16,1)
- notice('🔥 满 5s 已保底！硬扛最后 3s 自动引爆 ×3 超级大奖（出圈即领保底）',2.8)
+}
+function flushPitBurst8(h){
+ if(!h.burstQ?.length||s.t<h.burstAt)return
+ h.burstAt=s.t+.18
+ let b=h.burstQ.shift()
+ for(let i=0;i<b.n&&s.foes.length<cap()+12;i++){
+  let ang=i*tau/b.n+rand(.22),rad=b.r1+rand(b.r2-b.r1)
+  let e=spawn(ang,rad,pick3(b.ks))
+  e.x=h.x+cos(ang)*rad;e.y=h.y+sin(ang)*rad;e.pitMob8=true
+  if(b.hpMul&&b.hpMul!==1){e.hp=e.max*=b.hpMul}
+ }
+ for(let j=0;j<(b.elites||0);j++){
+  let ang=rand(tau),rad=330+rand(60)
+  let e=spawn(ang,rad,pick3([3,4,5])),m=Math.floor(rand(10))
+  e.x=h.x+cos(ang)*rad;e.y=h.y+sin(ang)*rad;e.pitMob8=true
+  e.mods7=[m];e.shield7=m===0?6:0;e.facing7=angle(e,p);e.hp=e.max*=2.1;e.r=m===7?36:25
+ }
+}
+function spawnConvoyPirates8(h,waveIdx){
+ let cnt1=waveIdx===1?2:(Math.random()<.5?2:3)
+ let cnt2=waveIdx===2?1:(waveIdx===3&&Math.random()<.65?1:0)
+ reserveFoeBudget8(cnt1+cnt2+2)
+ let pwr=playerPower8()
+ for(let i=0;i<cnt1;i++){
+  let a=h.ang+(i%2?1.2:-1.2)+(rand(.5)-.25),rad=245+rand(45)
+  let e=spawn(a,rad,4)
+  e.x=h.x+cos(a)*rad;e.y=h.y+sin(a)*rad
+  e.pirate8=1;e.pirateCid8=h.cid;e.raider8=true;e.orbitDir8=i%2?1:-1
+  e.hp=e.max=Math.round(Math.max(220*(1+s.lv*.13),pwr*.82))
+  e.r=24;e.speed=128
+  h.totalPirates++
+ }
+ for(let i=0;i<cnt2;i++){
+  let a=h.ang+(rand(1)-.5)*1.6,rad=270
+  let e=spawn(a,rad,5)
+  e.x=h.x+cos(a)*rad;e.y=h.y+sin(a)*rad
+  e.pirate8=2;e.pirateCid8=h.cid;e.raider8=true;e.orbitDir8=1
+  e.hp=e.max=Math.round(Math.max(620*(1+s.lv*.15),pwr*2.15))
+  e.r=34;e.speed=108;e.cd=1.4
+  h.totalPirates++
+ }
+ h.blockUntil=s.t+16
+ tone7('sawtooth',192,86,.32,.18,0,0,'alerts',900)
+ notice('☠ 第 '+waveIdx+' 波海盗快艇劫船！击破锁船海盗解锁推进！',2.6)
+}
+function onPirateKill8(e){
+ let h=v.hotspot8
+ let isBoss=e.pirate8===2
+ s.money+=isBoss?240:95
+ spawnCore8(e.x,e.y,isBoss?2:1)
+ label(e,isBoss?'☠ 海盗头目击沉 +$240':'☠ 海盗快艇击沉 +$95',yellow)
+ if(isBoss)point4(5,angle(p,e),Math.min(180,dist(p,e))).grade=3
+ if(!h||h.kind!=='convoy'||h.cid!==e.pirateCid8)return
+ h.killedPirates=(h.killedPirates||0)+1
+ let left=s.foes.filter(f=>f!==e&&f.hp>0&&f.pirate8&&f.pirateCid8===h.cid).length
+ if(left===0){
+  v.freeze5=Math.max(v.freeze5||0,wall+.04)
+  boom(h,260,1,.52);braam7(64,.55,.2)
+  h.boost=s.t+4.0;h.hp=Math.min(h.maxHp,h.hp+15);h.blockUntil=0
+  s.money+=220;boostRank6(.04);s.dash=0
+  notice('⛓ 钩索全断 · 赏金 +$220 · 冲刺已刷新 · 快船全速突进！',2.4)
+ }
+}
+function spawnKanmusuKiss8(x,y){
+ v.kanmusu8={x,y,t:0,dur:4.8,kissed:false,hearts:[],ang:0}
+ v.kissBuff8=s.t+8
+ s.surge=Math.max(s.surge,8)
+ for(let a of v.team)a.mood=clamp((a.mood??75)+15,0,100)
+ try{
+  if(typeof tone7==='function'){
+   tone7('triangle',523,659,.24,.16,0,0,'alerts',2400)
+   tone7('triangle',659,784,.28,.16,0,.14,'alerts',2400)
+   tone7('sine',784,1046,.38,.14,0,.28,'alerts',2800)
+  }
+ }catch{}
+ gossip8('坂田跨境摸鱼群','运营小美：卧槽！你护送的美森快船进港居然变身舰娘亲了你一口？！全群酸成柠檬精了！')
 }
 function hotspotTick8(dt){
  if(duel5()||paying5()||state!=='play')return
+ // Update Matson Shipgirl kiss celebration animation
+ if(v.kanmusu8){
+  let k=v.kanmusu8;k.t+=dt
+  if(k.t>=k.dur){v.kanmusu8=null}
+  else{
+   let tx=p.x+(k.x>=p.x?44:-44),ty=p.y-10
+   if(k.t>.55&&k.t<1.45){
+    let f=clamp((k.t-.55)/.9,0,1)
+    k.x+=(tx-k.x)*Math.min(1,dt*8.5);k.y+=(ty-k.y)*Math.min(1,dt*8.5)
+   }else if(k.t>=1.45&&k.t<2.4){
+    k.x+=(tx-k.x)*Math.min(1,dt*10);k.y+=(ty-k.y)*Math.min(1,dt*10)
+    if(!k.kissed){
+     k.kissed=true;v.kissMarkUntil8=s.t+6.5;s.shake=5
+     boom(p,180,4,.5)
+     label(p,'💋 啵唧！美森酱的谢礼 · 爆单 8s！','#ff66b8')
+     notice('💖 美森快船变身舰娘亲了你一口！全员士气 +15 · 8s 爆单 · 物流提速！',3.2)
+     for(let i=0;i<14;i++)k.hearts.push({x:p.x+(rand(30)-15),y:p.y-24,vx:(rand(1)-.5)*95,vy:-55-rand(85),life:1.4+rand(1.1),sz:12+rand(10)})
+    }
+   }else if(k.t>=2.4){k.y-=dt*32}
+   for(let ht of k.hearts){ht.x+=ht.vx*dt;ht.y+=ht.vy*dt;ht.life-=dt}
+   k.hearts=k.hearts.filter(ht=>ht.life>0)
+  }
+ }
  // Stage 1 First-Order Surge Zone
  if((v.qStage8||0)===0&&!v.stage1Zone8&&s.t>=2.5){
   let a=rand(tau)
-  v.stage1Zone8={x:p.x+cos(a)*235,y:p.y+sin(a)*235,r:96,hold:0,need:6}
-  notice('★ 首单爆单圈已出现 · 顺着虚线跑进去站 6 秒起飞',2.6)
+  v.stage1Zone8={x:p.x+cos(a)*235,y:p.y+sin(a)*235,r:104,hold:0,need:5.5}
+  notice('★ 首单爆单圈已出现 · 顺着霓虹光轨跑进去站 5.5 秒起飞',2.6)
  }
  if(v.stage1Zone8&&(v.qStage8||0)===0){
   let z=v.stage1Zone8
-  if(dist(p,z)<z.r+12){
+  if(dist(p,z)<z.r+14){
    z.hold+=dt
    if(z.hold>=z.need){
     v.stage1Zone8=null;v.qStage8=1
-    s.money+=350;cargo(40);s.surge=Math.max(s.surge,4)
-    braam7(64,.5,.16);boom(p,210,3,.5)
-    ticket6('首单起飞完成！','+$350 · +40 件 · 虚线已自动指向【招聘市场】',9,'QUEST  /  1/5')
+    s.money+=350;cargo(40);s.surge=Math.max(s.surge,4);spawnCore8(p.x+30,p.y,1)
+    braam7(64,.5,.16);boom(p,220,3,.5)
+    ticket6('首单起飞完成！','+$350 · +40 件 · 全息光轨已自动指向【招聘市场】',9,'QUEST  /  1/5')
    }
-  }else z.hold=Math.max(0,z.hold-dt*.35)
+  }
  }
  // Dual Dynamic Hotspots (every 45s after t>=28s)
- if(!v.hotspot8&&!s.boss&&s.t>=(v.nextHotspot8??28)){
-  spawnHotspot8()
- }
+ if(!v.hotspot8&&!s.boss&&s.t>=(v.nextHotspot8??28))spawnHotspot8()
  let h=v.hotspot8
  if(!h)return
- if(s.t>h.end){
-  if(h.kind==='pit'&&h.hold>=(h.safeNeed||5)){
-   v.hotspot8=null;v.nextHotspot8=s.t+45
-   s.money+=400;cargo(35);boostRank6(.08);point4(5,rand(tau),95).grade=3
-   braam7(64,.5,.16);impact5(3)
-   ticket6('⚡ LD 黄金坑保底到手','+$400 · +35 件 · 史诗宝箱 · BSR +8%',9,'HOTSPOT  /  稳健收割')
-   return
-  }
-  if(h.kind==='pit')ticket6('LD 黄金坑已结束','错过本轮秒杀坑 · 45 秒后刷新下个热点',-2,'HOTSPOT  /  超时')
-  else ticket6('美森快船延误','超时未抵港 · 下次贴身护送加速',-2,'HOTSPOT  /  超时')
-  v.hotspot8=null;v.nextHotspot8=s.t+45;return
- }
  if(h.kind==='pit'){
-  let inside=dist(p,h)<h.r+14,safe=h.safeNeed||5
-  if(inside){
-   h.hold+=dt
-   if(h.hold>=safe&&!h.amped)ampHotspot8()
-   if(h.amped&&s.t>(h.waveAt||0)){h.waveAt=s.t+2.6;wave(8,pick3([1,4,5]))}
-   if(h.hold>=h.need){
-    v.hotspot8=null;v.nextHotspot8=s.t+45
-    s.money+=950;cargo(70);s.surge=Math.max(s.surge,6);s.boost=Math.max(s.boost,6);boostRank6(.18)
-    point4(5,rand(tau),95).grade=4
-    braam7(56,.85,.24);impact5(5)
-    ticket6('🎰 LD 黄金坑 ×3 超级大奖！','+$950 · +70 件 · 传奇宝箱 · BSR 飙升 18% · 6s 爆单！',9,'HOTSPOT  /  ×3 大胜')
+  if(!h.started&&s.t>h.end){
+   ticket6('LD 黄金坑已结束','错过本轮秒杀坑 · 45 秒后刷新下个热点',-2,'HOTSPOT  /  超时')
+   v.hotspot8=null;v.nextHotspot8=s.t+45;return
+  }
+  let inside=dist(p,h)<h.r+16
+  if(inside&&!h.started){
+   h.started=true;h.elapsed=0;h.hold=0;h.end=s.t+h.limit
+   triggerPitBurst8(h,true)
+  }
+  if(h.started){
+   flushPitBurst8(h)
+   h.elapsed+=dt
+   if(inside){h.coyote=.35;h.hold+=dt}
+   else if(h.coyote>0){h.coyote-=dt;h.hold+=dt}
+   if(h.elapsed>=4.0&&!h.wave2Done){h.wave2Done=true;triggerPitBurst8(h,false)}
+   if(h.hold>=4.2&&!h.stage1Done){
+    h.stage1Done=true;s.money+=300;cargo(30);s.dash=0
+    label(p,'⚡ 阶段赏金 +$300 · 冲刺刷新！',yellow)
    }
-  }else if(h.hold>=safe){
-   // Player stepped out after 5s -> instant safe cash-out!
-   v.hotspot8=null;v.nextHotspot8=s.t+45
-   s.money+=400;cargo(35);boostRank6(.08);point4(5,rand(tau),95).grade=3
-   braam7(64,.5,.16);impact5(3)
-   ticket6('⚡ LD 黄金坑见好就收！','+$400 · +35 件 · 史诗宝箱 · BSR +8%',9,'HOTSPOT  /  落袋为安')
-  }else if(h.hold>0){
-   h.hold=Math.max(0,h.hold-dt*.45)
+   // Hard 8.0s cap! Always resolves cleanly at <= 8s!
+   if(h.elapsed>=h.limit||h.hold>=7.2){
+    let full=h.hold>=6.4,mid=h.hold>=3.8
+    v.hotspot8=null;v.nextHotspot8=s.t+45
+    if(full){
+     // Massive golden supernova clear!
+     boom(h,460,3,.65);s.shake=14;braam7(54,.85,.26);impact5(5)
+     for(let e of s.foes)if(e.hp>0&&!e.boss&&dist(e,h)<480)damage(e,e.max*2,yellow)
+     s.money+=950;cargo(70);s.surge=Math.max(s.surge,6);s.boost=Math.max(s.boost,6);boostRank6(.18)
+     point4(5,rand(tau),95).grade=4
+     ticket6('🎰 LD 黄金坑 8秒满贯 ×3！','+$950 · +70 件 · 传奇宝箱 · BSR 飙升 18% · 黄金清屏！',9,'HOTSPOT  /  ×3 满贯')
+     gossip8('亚马逊运营互助群','大卖阿伟：卧槽兄弟 8 秒硬扛百怪把 LD 秒杀坑打穿了？求带选品！')
+    }else if(mid){
+     boom(h,260,3,.5);braam7(64,.55,.18);impact5(3)
+     s.money+=450;cargo(40);boostRank6(.10);point4(5,rand(tau),95).grade=3
+     ticket6('⚡ LD 黄金坑稳健收割！','+$450 · +40 件 · 史诗宝箱 · BSR +10%',9,'HOTSPOT  /  8秒结算')
+    }else{
+     s.money+=220;cargo(20);braam7(68,.4,.14)
+     ticket6('⚡ LD 黄金坑保底补贴','+$220 · +20 件 · 下次顶满 8 秒冲 ×3 满贯！',9,'HOTSPOT  /  8秒结算')
+    }
+   }
   }
  }else{
-  // Convoy escort logic
-  let near=dist(p,h)<175,ang=angle(h,{x:h.tx,y:h.ty})
-  let spd=(near?78:34)*((h.boost||0)>s.t?1.5:1)
+  // Convoy escort with random pirate waves & locking laser hooks
+  if(s.t>h.end){
+   for(let e of s.foes)if(e.pirateCid8===h.cid){e.pirate8=0;e.raider8=false;e.pirateCid8=0}
+   ticket6('美森快船延误','超时未抵港 · 下次速清海盗贴身护航',-2,'HOTSPOT  /  超时')
+   v.hotspot8=null;v.nextHotspot8=s.t+45;return
+  }
+  let near=dist(p,h)<180,ang=h.ang=angle(h,{x:h.tx,y:h.ty})
+  let totalD=Math.max(1,dist({x:h.sx,y:h.sy},{x:h.tx,y:h.ty})),remD=dist(h,{x:h.tx,y:h.ty})
+  let prog=clamp(1-remD/totalD,0,1)
+  // Trigger 3 pirate ambush waves along route (18% / 52% / 80%)
+  let thresh=[.18,.52,.80]
+  if(h.wavesDone<3&&prog>=thresh[h.wavesDone]){
+   h.wavesDone++;spawnConvoyPirates8(h,h.wavesDone)
+  }
+  let pirates=s.foes.filter(e=>e.hp>0&&e.pirate8&&e.pirateCid8===h.cid)
+  // 16s anti-softlock Coast Guard safety net
+  if(pirates.length&&h.blockUntil&&s.t>h.blockUntil){
+   for(let e of pirates){boom(e,110,1,.4);e.hp=0}
+   pirates=[];h.blockUntil=0;notice('⚓ 盐田海警支援炮清场 · 快船恢复航行！',2.2)
+  }
+  let hooked1=0,hooked2=0
+  for(let e of pirates){
+   let hooked=dist(e,h)<225&&!(e.stunHook8>s.t)
+   e.hooked8=hooked
+   if(hooked){if(e.pirate8===2)hooked2++;else hooked1++}
+  }
+  let locked=hooked2>=1||hooked1>=2
+  h.locked8=locked;h.pirateCount8=pirates.length
+  let spd=(near?88:42)*((h.boost||0)>s.t?1.85:1)
+  if(locked)spd=0
+  else if(hooked1===1)spd*=.3
+  // Cannot dock while pirates remain alive
+  if(remD<74&&pirates.length>0)spd=0
   h.x+=cos(ang)*spd*dt;h.y+=sin(ang)*spd*dt
-  if(s.t>(h.raidAt||0)){
-   h.raidAt=s.t+4.2
-   for(let j=0;j<4;j++){let e=spawn(rand(tau),240,pick3([1,4,7]));e.x=h.x+cos(j*1.6)*210;e.y=h.y+sin(j*1.6)*210;e.raider8=true}
-  }
-  for(let e of s.foes)if(e.hp>0&&dist(e,h)<46){
-   h.hp-=dt*(near?4.5:11)
-   if(near&&Math.random()<.08)burst(h,cyan,2)
-  }
+  // Capped hull damage per frame (never instakills)
+  let hitters=0
+  for(let e of s.foes)if(e.hp>0&&dist(e,h)<56)hitters++
+  let dps=Math.min(14,hooked1*2.4+hooked2*4.2+hitters*(near?2.2:5.2))*(near?.55:1)
+  if(dps>0){h.hp-=dps*dt;if(Math.random()<.1)burst(h,red,2)}
   if(h.hp<=0){
+   for(let e of pirates){e.pirate8=0;e.raider8=false;e.pirateCid8=0}
    v.hotspot8=null;v.nextHotspot8=s.t+45
-   cargo(20);s.money+=120
-   ticket6('货柜翻车 · 喜提不可售库存！','快船被劫，打捞回 20 件滞销货 + $120 保险残值',-2,'HOTSPOT  /  护航翻车')
+   cargo(25);s.money+=150
+   ticket6('货柜翻车 · 喜提不可售库存！','快船被海盗击沉，打捞回 25 件滞销货 + $150 保险残值',-2,'HOTSPOT  /  护航翻车')
    return
   }
-  if(dist(h,{x:h.tx,y:h.ty})<52){
+  if(remD<56&&pirates.length===0){
+   let dockX=h.x,dockY=h.y,perfect=h.killedPirates>0
    v.hotspot8=null;v.nextHotspot8=s.t+45
-   s.money+=750;cargo(120);s.shield+=2;s.surge=Math.max(s.surge,7);boostRank6(.12)
+   s.money+=750;cargo(120);s.shield+=2;boostRank6(.12)
+   if(perfect){v.ship*=.92;point4(5,rand(tau),105).grade=4}
    braam7(60,.75,.22);impact5(4)
-   ticket6('🚢 美森准时入仓 · 爆仓撒钱！','+$750 · +120 件 · 护盾 +2 · 7s 爆单 · BSR 飙升 12%！',9,'HOTSPOT  /  护航成功')
+   ticket6('🚢 美森准时入仓 · 舰娘献吻！','+$750 · +120 件 · 护盾 +2 · 物流永久 −8% · 传奇宝箱！',9,'HOTSPOT  /  完美护航')
+   spawnKanmusuKiss8(dockX,dockY)
   }
  }
 }
-function drawBeaconPillar8(x,y,col,r,title,sub){
+function drawBeaconPillar8(x,y,col,r,title,sub,opts={}){
  c.save()
- // Translucent sky-high neon light pillar
- let g=c.createLinearGradient(x,y-460,x,y)
- g.addColorStop(0,col+'00');g.addColorStop(.6,col+'28');g.addColorStop(1,col+'55')
- c.fillStyle=g;c.fillRect(x-r*.36,y-460,r*.72,460)
- line(x,y-460,x,y,col+'aa',2)
- ring(x,y,r,col,3);ring(x,y,r*(.65+.2*sin(wall*5)),col+'88',2)
- txt(title,x,y-r-14,col,16)
- if(sub)txt(sub,x,y+r+20,'#fff',13)
+ // 1. Rich radial cyber floor glow pool
+ let rg=c.createRadialGradient(x,y,r*.12,x,y,r*1.12)
+ rg.addColorStop(0,col+'44');rg.addColorStop(.68,col+'1a');rg.addColorStop(1,col+'00')
+ c.fillStyle=rg;c.beginPath();c.arc(x,y,r*1.12,0,tau);c.fill()
+ // 2. Rotating radar scan sweep sector
+ let sa=wall*2.2
+ c.fillStyle=col+'24';c.beginPath();c.moveTo(x,y);c.arc(x,y,r,sa,sa+.85);c.closePath();c.fill()
+ // 3. Outer segmented tactical ring + inner counter-rotating octagon array
+ c.save();c.translate(x,y);c.rotate(wall*.7)
+ c.strokeStyle=col;c.lineWidth=3.2;c.setLineDash([22,12]);c.beginPath();c.arc(0,0,r,0,tau);c.stroke();c.setLineDash([])
+ c.rotate(-wall*1.5)
+ c.strokeStyle='#ffffff88';c.lineWidth=1.5;c.beginPath()
+ for(let i=0;i<8;i++){let a=i*tau/8,rr=r*.74;if(!i)c.moveTo(cos(a)*rr,sin(a)*rr);else c.lineTo(cos(a)*rr,sin(a)*rr)}
+ c.closePath();c.stroke()
+ // 4 corner locking mechanical brackets pulsing inward
+ let bOff=r*.92+sin(wall*6)*6
+ c.strokeStyle=col;c.lineWidth=3.2
+ for(let i=0;i<4;i++){
+  c.save();c.rotate(i*Math.PI/2+Math.PI/4)
+  c.beginPath();c.moveTo(bOff-12,-10);c.lineTo(bOff,-10);c.lineTo(bOff,10);c.lineTo(bOff-12,10);c.stroke()
+  c.restore()
+ }
+ c.restore()
+ // 4. Multi-layer ascending holographic sky beam + rising energy particles
+ let g=c.createLinearGradient(x,y-480,x,y)
+ g.addColorStop(0,col+'00');g.addColorStop(.55,col+'26');g.addColorStop(1,col+'66')
+ c.fillStyle=g;c.fillRect(x-r*.42,y-480,r*.84,480)
+ let g2=c.createLinearGradient(x,y-360,x,y)
+ g2.addColorStop(0,'#ffffff00');g2.addColorStop(1,'#ffffff55')
+ c.fillStyle=g2;c.fillRect(x-r*.12,y-360,r*.24,360)
+ for(let i=0;i<6;i++){
+  let py=y-((wall*140+i*78)%340),px=x+sin(wall*3+i*2.1)*r*.55
+  c.fillStyle=i%2?'#ffffffbb':col;c.fillRect(px-2,py-7,4,14)
+ }
+ // Optional giant translucent floor countdown number (for LD 8s pit!)
+ if(opts.bigNum!=null){
+  c.save();c.globalAlpha=.38+.18*sin(wall*10)
+  txt(String(opts.bigNum),x,y+24,opts.urgent?'#ff4560':'#edff32',68)
+  c.restore()
+ }
+ txt(title,x,y-r-18,col,16)
+ if(sub)txt(sub,x,y+r+24,'#ffffff',13)
+ c.restore()
+}
+function drawMatsonShip8(h){
+ let near=dist(p,h)<180,locked=!!h.locked8,boosted=(h.boost||0)>s.t
+ let spdMul=locked?.1:boosted?1.85:near?1.15:.65
+ let ang=h.ang||angle(h,{x:h.tx,y:h.ty})
+ c.save()
+ // Layer 2 outer escort energy ring (world space)
+ let rCol=locked?'#ff3358':boosted?'#edff32':near?'#61ffab':'#45faff'
+ c.strokeStyle=rCol+(near||locked?'aa':'48');c.lineWidth=locked?3.5:2.4
+ c.setLineDash([18,12]);c.lineDashOffset=-wall*(locked?120:65)
+ c.beginPath();c.arc(h.x,h.y,180+(locked?sin(wall*14)*6:0),0,tau);c.stroke();c.setLineDash([])
+ // Transform into rotating heavy-industrial ship local space (152x58)
+ c.save();c.translate(h.x,h.y)
+ c.rotate(ang+(locked?sin(wall*38)*.018:sin(wall*3.2)*.024))
+ // Layer 1: Dynamic plasma V-wake + thruster exhaust
+ let wLen=26+spdMul*92
+ c.fillStyle='rgba(69,250,255,.22)'
+ c.beginPath();c.moveTo(-70,-16);c.lineTo(-70-wLen,-36-spdMul*14);c.lineTo(-70-wLen*.65,0);c.lineTo(-70-wLen,36+spdMul*14);c.lineTo(-70,16);c.closePath();c.fill()
+ for(let i=0;i<3;i++){
+  let wx=-78-((wall*145+i*32)%Math.max(36,wLen))
+  c.strokeStyle='#d8ffff66';c.lineWidth=2;c.beginPath();c.moveTo(wx,-12);c.lineTo(wx-10,0);c.lineTo(wx,12);c.stroke()
+ }
+ for(let ty of [-13,13]){
+  flare(-78,ty,locked?12:22*spdMul,boosted?3:1)
+  poly(boosted?'#edff32':'#45faff',-74,ty-5,-74,ty+5,-96-24*spdMul,ty)
+ }
+ // Layer 2b: Hull drop shadow
+ c.fillStyle='rgba(2,8,20,.55)';c.beginPath();c.ellipse(4,8,80,32,0,0,tau);c.fill()
+ // Layer 3: 8-point beveled cyber-industrial steel hull (152x58)
+ c.fillStyle='#081e30';c.strokeStyle=locked?'#ff4560':'#45faff';c.lineWidth=2.4
+ c.beginPath()
+ c.moveTo(76,0);c.lineTo(54,-27);c.lineTo(-62,-29);c.lineTo(-76,-19);c.lineTo(-76,19);c.lineTo(-62,29);c.lineTo(54,27);c.closePath()
+ c.fill();c.stroke()
+ // Inner steel deck
+ c.fillStyle='#102f47';c.beginPath()
+ c.moveTo(64,0);c.lineTo(48,-22);c.lineTo(-56,-23);c.lineTo(-68,-14);c.lineTo(-68,14);c.lineTo(-56,23);c.lineTo(48,22);c.closePath();c.fill()
+ // Bow ram blade & side yellow hazard chevrons
+ poly('#45faff',78,0,56,-13,62,0,56,13)
+ c.strokeStyle='#edff32cc';c.lineWidth=2.2
+ for(let hx of [34,42,-30,-22]){c.beginPath();c.moveTo(hx,-26);c.lineTo(hx+4,-22);c.moveTo(hx,26);c.lineTo(hx+4,22);c.stroke()}
+ // Layer 4: 2.5D stacked colorful cyber container cargo array (3x3 + 2 upper tier)
+ let cols=['#ff7a29','#1ec8ff','#edff32','#ff3b6b','#3dffb8','#c084ff']
+ for(let r=0;r<3;r++)for(let colI=0;colI<3;colI++){
+  let cx=-22+colI*22,cy=-20+r*14,cc=cols[(r*3+colI)%6]
+  rect(cx,cy,19,12,cc);rect(cx,cy,19,2,'rgba(255,255,255,.42)');rect(cx,cy+10,19,2,'rgba(0,0,0,.45)')
+ }
+ // Upper 2.5D offset high-cube containers
+ for(let [cx,cy,cc] of [[-12,-11,'#edff32'],[10,1,'#ff7a29']]){
+  rect(cx+2,cy+2,20,11,'rgba(0,0,0,.5)');rect(cx,cy,20,11,cc);rect(cx,cy,20,2,'rgba(255,255,255,.65)')
+ }
+ // Layer 5: Superstructure bridge + cyan panoramic window + spinning radar + nav lights
+ rect(-60,-20,24,40,'#1c384f');c.strokeStyle='#6fdfff88';c.lineWidth=1.2;c.strokeRect(-60,-20,24,40)
+ rect(-55,-14,15,28,'#cfe8f7');rect(-43,-12,4,24,'#45faff')
+ let ra=wall*4.5;line(-48-cos(ra)*9,-sin(ra)*9,-48+cos(ra)*9,sin(ra)*9,'#edff32',2)
+ c.fillStyle=sin(wall*8)>0?'#ff3b5c':'#661122';c.beginPath();c.arc(-54,-23,3,0,tau);c.fill()
+ c.fillStyle=sin(wall*8)<0?'#3dffb8':'#115533';c.beginPath();c.arc(-54,23,3,0,tau);c.fill()
+ // Layer 6: Bow dual sweeping searchlights + elliptical energy shield halo
+ let sw=sin(wall*2.4)*.14,beamCol=locked?'rgba(255,42,85,.28)':'rgba(130,248,255,.22)'
+ for(let sy of [-10,10]){
+  c.fillStyle=beamCol;c.beginPath();c.moveTo(62,sy);c.lineTo(205,sy-36+sw*90);c.lineTo(205,sy+36+sw*90);c.closePath();c.fill()
+ }
+ c.strokeStyle=locked?'rgba(255,51,88,.72)':'rgba(80,238,255,.48)';c.lineWidth=2.5
+ c.beginPath();c.ellipse(0,0,88,40,0,0,tau);c.stroke()
+ c.restore()
+ // Non-rotated crisp HUD bar & status text
+ rect(h.x-48,h.y-52,96,7,'#000b14');rect(h.x-48,h.y-52,96*clamp(h.hp/h.maxHp,0,1),7,h.hp>40?green:red)
+ txt('🚢 美森重工巨轮 '+Math.ceil(h.end-s.t)+'s',h.x,h.y-60,locked?'#ff6b81':green,14)
+ txt(locked?'⛓ 海盗锁死！击破海盗解锁 ('+h.pirateCount8+')':h.pirateCount8?'☠ 清完 '+h.pirateCount8+' 艘海盗入港！':boosted?'⚡ 离子过载全速突进 ▶▶':near?'护航加速中 ▶▶':'靠近护航！',h.x,h.y+54,locked?'#ff4d6a':boosted?yellow:near?cyan:'#fff',13)
+ c.restore()
+}
+function drawPirates8(){
+ let h=v.hotspot8?.kind==='convoy'?v.hotspot8:null
+ for(let e of s.foes){
+  if(e.hp<=0||!e.pirate8)continue
+  let boss=e.pirate8===2,ang=h?angle(e,h):e.a
+  // Draw live red boarding laser hook cable to Matson ship
+  if(h&&e.hooked8&&e.pirateCid8===h.cid){
+   let mx=(e.x+h.x)/2+sin(wall*48+e.x)*5,my=(e.y+h.y)/2+cos(wall*48+e.y)*5
+   c.save()
+   c.strokeStyle='rgba(255,30,77,.4)';c.lineWidth=boss?11:7;c.beginPath();c.moveTo(e.x,e.y);c.quadraticCurveTo(mx,my,h.x,h.y);c.stroke()
+   c.strokeStyle='#ff3358';c.lineWidth=boss?3.8:2.4;c.setLineDash([12,7]);c.lineDashOffset=-wall*165
+   c.beginPath();c.moveTo(e.x,e.y);c.quadraticCurveTo(mx,my,h.x,h.y);c.stroke();c.setLineDash([])
+   c.strokeStyle='#ffffffaa';c.lineWidth=1.1;c.beginPath();c.moveTo(e.x,e.y);c.quadraticCurveTo(mx,my,h.x,h.y);c.stroke()
+   flare(h.x+(e.x-h.x)*.22,h.y+(e.y-h.y)*.22,14,4)
+   c.restore()
+  }
+  // Draw custom vector pirate gunboat / raider boss
+  c.save();c.translate(e.x,e.y);c.rotate(ang)
+  let sc=boss?1.45:1
+  c.scale(sc,sc)
+  flare(-22,0,15,4);poly('#ff4522',-18,-5,-18,5,-32,0)
+  // Crimson-black catamaran pirate hull
+  c.fillStyle=e.hit>0?'#ffffff':'#1a0912';c.strokeStyle=boss?'#ffdc76':'#ff385c';c.lineWidth=2.2
+  c.beginPath();c.moveTo(24,0);c.lineTo(6,-13);c.lineTo(-18,-14);c.lineTo(-12,-5);c.lineTo(-20,0);c.lineTo(-12,5);c.lineTo(-18,14);c.lineTo(6,13);c.closePath();c.fill();c.stroke()
+  // Crimson armor stripe & twin gun barrels
+  poly(boss?'#d92b43':'#b81e38',16,0,2,-8,-10,-7,-10,7,2,8)
+  if(boss){line(8,-7,26,-7,'#ffdc76',3);line(8,7,26,7,'#ffdc76',3);ring(0,0,26,'#ffdc7677',2)}
+  c.restore()
+  // Crisp skull icon + overhead HP bar & tag (unrotated)
+  let ty=e.y-(boss?44:32)
+  c.save()
+  rect(e.x-24,ty+8,48,5,'#14040a');rect(e.x-24,ty+8,48*clamp(e.hp/e.max,0,1),5,boss?yellow:'#ff385c')
+  txt(boss?'☠ 海盗头目':'☠ 劫船海盗',e.x,ty,boss?yellow:'#ff6b81',boss?14:12)
+  c.restore()
+ }
+}
+function drawKanmusu8(){
+ // Persistent cyber pink lipstick kiss mark on player after Matson Shipgirl kiss!
+ if(v.kissMarkUntil8>s.t){
+  let fade=clamp((v.kissMarkUntil8-s.t)/1.2,0,1)
+  c.save();c.globalAlpha=fade
+  c.translate(p.x+16,p.y-24);c.rotate(-.2)
+  // Cute glowing cyber lipstick mark
+  c.fillStyle='#ff3d9a';c.beginPath();c.moveTo(-12,0);c.quadraticCurveTo(-5,-9,0,-3);c.quadraticCurveTo(5,-9,12,0);c.quadraticCurveTo(0,2,-12,0);c.fill()
+  c.beginPath();c.moveTo(-11,2);c.quadraticCurveTo(0,11,11,2);c.quadraticCurveTo(0,4,-11,2);c.fill()
+  c.restore()
+ }
+ let k=v.kanmusu8;if(!k)return
+ c.save()
+ // Floating neon hearts
+ for(let ht of k.hearts){
+  c.globalAlpha=clamp(ht.life,0,1)
+  txt('♥',ht.x,ht.y,'#ff5cb8',Math.round(ht.sz))
+ }
+ c.globalAlpha=k.t>3.6?clamp((k.dur-k.t)/1.2,0,1):1
+ // Transformation burst aura (0..0.6s)
+ if(k.t<.65){
+  let f=k.t/.65
+  ring(k.x,k.y,30+f*150,'#ff66c4',5*(1-f)+1);ring(k.x,k.y,15+f*110,cyan,3)
+ }
+ // Draw cute stylized Cyber Matson Shipgirl (pure Canvas 2D!)
+ let bob=sin(wall*8)*4,lean=k.t>=1.45&&k.t<2.4?(p.x<k.x?-.22:.22):0
+ c.translate(k.x,k.y+bob);c.rotate(lean)
+ // Glowing shipgirl rigging wings (mini cyber containers floating on both sides)
+ for(let side of [-1,1]){
+  c.fillStyle='#0d2b42';c.strokeStyle='#50eeff';c.lineWidth=1.8
+  c.fillRect(side*22-9,-14,18,24);c.strokeRect(side*22-9,-14,18,24)
+  c.fillStyle=side<0?'#ff7a29':'#edff32';c.fillRect(side*22-6,-10,12,7)
+  c.fillStyle='#50eeff';c.fillRect(side*22-6,0,12,7)
+ }
+ // Twin-tail cyan neon hair
+ c.fillStyle='#3ceeff'
+ c.beginPath();c.ellipse(-18,-6,8,20,.35,0,tau);c.fill()
+ c.beginPath();c.ellipse(18,-6,8,20,-.35,0,tau);c.fill()
+ // Sailor dress body & crimson cyber ribbon bow
+ poly('#e8f7ff',0,-4,-14,24,14,24);poly('#103554',0,-2,-11,10,11,10)
+ poly('#ff3d8b',-7,6,0,9,-7,13);poly('#ff3d8b',7,6,0,9,7,13)
+ // Head & hair bangs
+ c.fillStyle='#ffe5d9';c.beginPath();c.arc(0,-16,13,0,tau);c.fill()
+ c.fillStyle='#3ceeff';c.beginPath();c.arc(0,-20,14,Math.PI,tau);c.fill()
+ // Cute mini sailor captain cap with yellow anchor stripe
+ poly('#0a243b',-11,-28,11,-28,8,-36,-8,-36);rect(-9,-30,18,2,'#edff32')
+ // Rosy blush cheeks & wink / kiss expression
+ c.fillStyle='rgba(255,90,150,.55)';c.beginPath();c.ellipse(-7,-12,3.5,2,0,0,tau);c.ellipse(7,-12,3.5,2,0,0,tau);c.fill()
+ c.strokeStyle='#152338';c.lineWidth=1.8
+ // Left wink eye & right bright eye
+ c.beginPath();c.moveTo(-8,-16);c.lineTo(-3,-15);c.lineTo(-8,-14);c.stroke()
+ c.fillStyle='#152338';c.beginPath();c.arc(5,-16,2.2,0,tau);c.fill()
+ // Kissing pucker mouth or happy smile
+ c.fillStyle='#ff3d8b';c.beginPath();c.arc(0,-9,k.t>=1.35&&k.t<2.4?2.6:1.8,0,tau);c.fill()
+ // Speech bubble
+ c.rotate(-lean)
+ txt(k.t<1.45?'💖 指挥官！美森酱来报恩啦~':k.t<2.6?'💋 啵唧~ 谢谢你护送人家！':'✨ 下次还要护送人家哦~',0,-48,'#ff94d4',13)
  c.restore()
 }
 function drawHotspot8(){
  if(duel5())return
  if(v.stage1Zone8&&(v.qStage8||0)===0){
   let z=v.stage1Zone8,frac=clamp(z.hold/z.need,0,1)
-  drawBeaconPillar8(z.x,z.y,yellow,z.r,'★ 首单爆单圈 · 转化 ×2.5',frac>0?'站圈进度 '+Math.round(frac*100)+'%':'站进光圈 6 秒起飞！')
-  if(frac>0){c.beginPath();c.arc(z.x,z.y,z.r+10,-Math.PI/2,-Math.PI/2+tau*frac);c.strokeStyle=green;c.lineWidth=6;c.stroke()}
+  drawBeaconPillar8(z.x,z.y,yellow,z.r,'★ 首单爆单圈 · 转化 ×2.5',frac>0?'站圈进度 '+Math.round(frac*100)+'%':'站进法阵 5.5 秒起飞！')
+  if(frac>0){c.beginPath();c.arc(z.x,z.y,z.r+12,-Math.PI/2,-Math.PI/2+tau*frac);c.strokeStyle=green;c.lineWidth=7;c.stroke()}
  }
  let h=v.hotspot8
  if(!h)return
  if(h.kind==='pit'){
-  let col=h.amped?'#ff3b5c':'#ff8a38',frac=clamp(h.hold/h.need,0,1)
-  drawBeaconPillar8(h.x,h.y,col,h.r,h.amped?'🔥 贪婪加码 ×3 · 剩 '+Math.ceil(h.need-h.hold)+'s':'⚡ 限时 LD 黄金坑 ('+Math.ceil(h.end-s.t)+'s)',h.amped?'出圈领保底 · 站满 8s 拿 ×3 大奖！':'站 5s 稳拿奖 · 硬扛 8s 爆 ×3 超级大奖')
-  if(frac>0){c.beginPath();c.arc(h.x,h.y,h.r+10,-Math.PI/2,-Math.PI/2+tau*frac);c.strokeStyle=h.amped?yellow:green;c.lineWidth=6;c.stroke()}
+  let rem=h.started?Math.max(1,Math.ceil(h.limit-h.elapsed)):Math.ceil(h.end-s.t)
+  let col=h.started?(rem<=3?'#ff3b5c':'#ffaa22'):'#ff8a38'
+  let frac=h.started?clamp(h.hold/6.4,0,1):0
+  drawBeaconPillar8(h.x,h.y,col,h.r,h.started?'🔥 百怪秒杀狂潮 · 剩 '+rem+'s':'⚡ 限时 LD 黄金坑 ('+rem+'s)',h.started?'8秒上限 · 冲刺CD减半 · 满贯进度 '+Math.round(frac*100)+'%':'踩进瞬间刷爆怪海 · 8 秒上限抢 ×3 超级大奖！',{bigNum:h.started?rem:null,urgent:rem<=3})
+  if(h.started){
+   c.beginPath();c.arc(h.x,h.y,h.r+12,-Math.PI/2,-Math.PI/2+tau*clamp(h.elapsed/h.limit,0,1));c.strokeStyle='#ff3b5c99';c.lineWidth=4;c.stroke()
+   c.beginPath();c.arc(h.x,h.y,h.r+20,-Math.PI/2,-Math.PI/2+tau*frac);c.strokeStyle=yellow;c.lineWidth=7;c.stroke()
+  }
  }else{
   // Convoy & FBA Port destination
-  drawBeaconPillar8(h.tx,h.ty,green,64,'⚓ FBA 卸货港','快船距港 '+Math.round(dist(h,{x:h.tx,y:h.ty}))+'m')
-  drawHoloGuide8(h.x,h.y,h.tx,h.ty,green,.85,true)
-  c.save()
-  // Draw glowing cyber container ship
-  let near=dist(p,h)<175
-  ring(h.x,h.y,175,near?'#61ffab77':'#61ffab28',2)
-  c.translate(h.x,h.y)
-  rect(-32,-18,64,36,'#083344');c.strokeStyle=green;c.lineWidth=2.5;c.strokeRect(-32,-18,64,36)
-  rect(-24,-10,20,20,'#ff8c38');rect(2,-10,20,20,cyan)
-  rect(-32,-30,64,6,'#001');rect(-32,-30,64*clamp(h.hp/h.maxHp,0,1),6,h.hp>40?green:red)
-  txt('美森快船 '+Math.ceil(h.end-s.t)+'s',0,-38,green,14)
-  txt(near?'护航加速中 ▶▶':'靠近护航！',0,34,near?yellow:'#fff',12)
-  c.restore()
+  drawBeaconPillar8(h.tx,h.ty,green,72,'⚓ FBA 卸货港 · 舰娘迎接点','快船距港 '+Math.round(dist(h,{x:h.tx,y:h.ty}))+'m')
+  drawHoloGuide8(h.x,h.y,h.tx,h.ty,h.locked8?'#ff385c':green,.88,true)
+  drawMatsonShip8(h)
  }
 }
 function waypoints8(){
