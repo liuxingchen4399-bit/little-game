@@ -113,8 +113,16 @@ function receipts8(){
  }
  el.hidden=false
 }
+function pulseLogo8(el){
+ if(!el||el._cd8>Date.now())return
+ el._cd8=Date.now()+600
+ el.classList.remove('amz-glitch');void el.offsetWidth;el.classList.add('amz-glitch')
+ setTimeout(()=>el.classList.remove('amz-glitch'),420)
+}
 function hud8(){
  stock8();receipts8();questStep8()
+ let vfx8=state==='home'?'home':duel5()?'boss':(s.surge>0||s.power>0)?'surge':'idle'
+ if(document.body.dataset.vfx!==vfx8)document.body.dataset.vfx=vfx8
  let item=formulas7[v.track8]
  if(item)$('goal6').textContent+=' · ★ '+item[0]+' '+item[1].filter(has7).length+'/'+item[1].length
  if(v.bad>=3)highlight8(4,'服务商养活者','连续三次服务踩坑')
@@ -224,12 +232,81 @@ function phases8(e,n){
  }
  return n
 }
+function drawWeatheredBlade8(ctx,x,y,w,win){
+ let sc=w/240
+ ctx.save();ctx.translate(x,y);ctx.scale(sc,sc)
+ // Beveled dark gunmetal plate with rivets
+ ctx.fillStyle='rgba(7,19,31,.88)';ctx.strokeStyle=win?'#ffdc7688':'#50eeff66';ctx.lineWidth=1.6
+ ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(240,0);ctx.lineTo(240,86);ctx.lineTo(230,96);ctx.lineTo(0,96);ctx.lineTo(0,8);ctx.closePath();ctx.fill();ctx.stroke()
+ for(let [rx,ry] of [[10,10],[230,10],[10,86],[224,86]]){ctx.fillStyle='#1d3345';ctx.beginPath();ctx.arc(rx,ry,2.2,0,tau);ctx.fill()}
+ // Title + crimson 2077 riveted tag (no version number)
+ ctx.fillStyle='#eef8ff';ctx.font='900 18px Consolas';ctx.textAlign='left';ctx.fillText('CROSS-BORDER',14,32)
+ ctx.fillStyle='#a82235';ctx.fillRect(166,14,60,22);ctx.strokeStyle='#ff7c8e88';ctx.lineWidth=1;ctx.strokeRect(166,14,60,22)
+ ctx.fillStyle='#edff32';ctx.font='italic 900 15px Consolas';ctx.fillText('2077',177,30)
+ // Dual-channel RGB glitch offset (L3 frozen frame)
+ let arc=new Path2D('M18,54 C84,78 152,78 214,48'),tip=new Path2D('M196,42 L224,44 L211,64')
+ ctx.save();ctx.globalAlpha=.46;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=5
+ ctx.strokeStyle='#50eeff';ctx.translate(-2.6,-1);ctx.stroke(arc);ctx.stroke(tip)
+ ctx.strokeStyle='#fd465f';ctx.translate(5.2,2);ctx.stroke(arc);ctx.stroke(tip);ctx.restore()
+ // Weathered hazard-striped steel smile blade
+ let g=ctx.createLinearGradient(18,54,224,44);g.addColorStop(0,'#b58218');g.addColorStop(.58,'#e8b322');g.addColorStop(.84,'#ff6e1a');g.addColorStop(1,'#50eeff')
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='#ff8c1a';ctx.shadowBlur=12;ctx.strokeStyle=g;ctx.lineWidth=8;ctx.stroke(arc)
+ ctx.shadowBlur=0;ctx.strokeStyle='#151b22';ctx.lineWidth=6;ctx.setLineDash([7,8]);ctx.stroke(arc);ctx.setLineDash([])
+ // Glowing plasma edge & welding sparks
+ ctx.shadowColor='#50eeff';ctx.shadowBlur=8;ctx.strokeStyle='#50eeff';ctx.lineWidth=4.5;ctx.stroke(tip)
+ ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;ctx.stroke(arc)
+ ctx.shadowBlur=0
+ for(let [sx,sy,sr,col] of [[227,39,2.2,'#50eeff'],[232,48,1.7,'#edff32'],[220,62,1.6,'#ff7b24']]){ctx.fillStyle=col;ctx.fillRect(sx,sy,sr,sr)}
+ // Subtle weathered scratches + scanlines
+ ctx.strokeStyle='rgba(80,238,255,.1)';ctx.lineWidth=1;for(let sy=6;sy<94;sy+=5){ctx.beginPath();ctx.moveTo(2,sy);ctx.lineTo(238,sy);ctx.stroke()}
+ ctx.fillStyle='#8fd8e8';ctx.font='bold 10px Consolas';ctx.fillText('NEON AWAKENING // BANTIAN',14,87)
+ ctx.restore()
+}
+function drawMechaSeal8(ctx,cx,cy,r,win){
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(-.19)
+ let sc=r/60;ctx.scale(sc,sc)
+ // Heavy 45-deg beveled crimson-and-gunmetal mecha shield (Scheme D, no version number)
+ ctx.fillStyle=win?'#241114':'#180d14';ctx.strokeStyle=win?'#ffdc76':'#7b8b99';ctx.lineWidth=4.2
+ ctx.beginPath();ctx.moveTo(-44,-48);ctx.lineTo(44,-48);ctx.lineTo(54,-34);ctx.lineTo(46,24);ctx.lineTo(0,54);ctx.lineTo(-46,24);ctx.lineTo(-54,-34);ctx.closePath();ctx.fill();ctx.stroke()
+ // Weathered crimson armor face
+ ctx.fillStyle=win?'#b82436':'#9c1e2e';ctx.strokeStyle='#151b22';ctx.lineWidth=2
+ ctx.beginPath();ctx.moveTo(-36,-38);ctx.lineTo(36,-38);ctx.lineTo(44,-26);ctx.lineTo(37,18);ctx.lineTo(0,42);ctx.lineTo(-37,18);ctx.lineTo(-44,-26);ctx.closePath();ctx.fill();ctx.stroke()
+ // Battle scratches on crimson plate
+ ctx.strokeStyle='rgba(235,246,255,.28)';ctx.lineWidth=1.4
+ ctx.beginPath();ctx.moveTo(-30,-12);ctx.lineTo(-14,-24);ctx.moveTo(22,-18);ctx.lineTo(34,-6);ctx.moveTo(-22,12);ctx.lineTo(-10,20);ctx.stroke()
+ // 6 steel rivets
+ ctx.fillStyle='#2a333c';for(let [rx,ry] of [[-35,-28],[35,-28],[-37,6],[37,6],[-20,26],[20,26]]){ctx.beginPath();ctx.arc(rx,ry,2.5,0,tau);ctx.fill()}
+ // Glowing cyan mecha visor slit
+ ctx.shadowColor='#50eeff';ctx.shadowBlur=10;ctx.fillStyle='#50eeff'
+ ctx.beginPath();ctx.moveTo(-26,-29);ctx.lineTo(0,-20);ctx.lineTo(26,-29);ctx.lineTo(21,-22);ctx.lineTo(0,-14);ctx.lineTo(-21,-22);ctx.closePath();ctx.fill()
+ ctx.shadowBlur=0
+ // Distressed military stencil "01"
+ ctx.fillStyle='#f4f8fc';ctx.textAlign='center';ctx.font='900 29px Consolas';ctx.fillText('01',0,8)
+ // Titanium plate banner "BSR #1 · 2077" / "SURVIVOR 2077"
+ ctx.fillStyle='#242e38';ctx.strokeStyle='#96a9b8';ctx.lineWidth=1.6;ctx.fillRect(-52,13,104,17);ctx.strokeRect(-52,13,104,17)
+ ctx.fillStyle=win?'#edff32':'#d9eff8';ctx.font='bold 10.5px Consolas';ctx.fillText(win?'BSR #1 · 2077':'SURVIVOR 2077',0,25)
+ // Riveted yellow-black hazard smile-arrow sweeping underneath
+ let arc=new Path2D('M-48,35 Q0,67 48,32'),tip=new Path2D('M36,27 L54,27 L47,44')
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#e0a41b';ctx.lineWidth=8;ctx.stroke(arc)
+ ctx.strokeStyle='#151b22';ctx.lineWidth=6.5;ctx.setLineDash([6,7]);ctx.stroke(arc);ctx.setLineDash([])
+ ctx.strokeStyle='#edff32';ctx.lineWidth=3.6;ctx.stroke(tip)
+ // Hot welding sparks at arrowhead
+ ctx.shadowColor='#ffaa22';ctx.shadowBlur=12;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(48,27,3.2,0,tau);ctx.fill()
+ ctx.shadowBlur=0;ctx.strokeStyle='#ffdc76';ctx.lineWidth=1.4
+ for(let a of [-1.2,-.5,.2,.8,1.5]){ctx.beginPath();ctx.moveTo(48+cos(a)*5,27+sin(a)*5);ctx.lineTo(48+cos(a)*14,27+sin(a)*14);ctx.stroke()}
+ ctx.restore()
+}
 function finishArt8(ctx){
  let g=ctx.createLinearGradient(0,0,850,1450);g.addColorStop(0,'#14294a');g.addColorStop(.45,'#06101e');g.addColorStop(1,'#10373e')
  ctx.fillStyle=g;ctx.fillRect(0,0,850,1800);ctx.strokeStyle='#46dfd9';ctx.strokeRect(29,29,792,1392)
+ // Center-field anti-counterfeit watermark (behind data grid)
+ ctx.save();ctx.translate(425,860);ctx.rotate(-.24);ctx.globalAlpha=.045;ctx.strokeStyle='#50eeff';ctx.lineWidth=14;ctx.lineCap='round'
+ ctx.beginPath();ctx.moveTo(-220,20);ctx.quadraticCurveTo(0,135,220,-10);ctx.stroke()
+ ctx.fillStyle='#50eeff';ctx.textAlign='center';ctx.font='900 48px Consolas';ctx.fillText('CROSS-BORDER // 2077',0,-18);ctx.restore()
  ctx.fillStyle='#55ffe2';ctx.fillRect(56,66,70,6)
- ctx.textAlign='left';ctx.font='bold 24px Consolas';ctx.fillText('BANTIAN  /  2077      +      SEASON 08',56,112)
+ ctx.textAlign='left';ctx.font='bold 24px Consolas';ctx.fillText('BANTIAN  /  2077',56,112)
  ctx.font='bold 36px Microsoft YaHei';ctx.fillText('坂田年度经营战报',56,172)
+ drawWeatheredBlade8(ctx,548,54,244,s.win)
  ctx.drawImage(atlas,id*512,0,512,490,408,184,382,366)
  ctx.fillStyle='#fff';ctx.font='bold 106px Consolas';ctx.fillText('#'+v.rank,54,340,392)
  ctx.fillStyle=yellow;ctx.font='bold 40px Microsoft YaHei';ctx.fillText(s.title,56,418,366)
@@ -240,8 +317,9 @@ function finishArt8(ctx){
   ctx.fillStyle='#03101baa';ctx.fillRect(a,b,356,140);ctx.fillStyle='#8db5c3';ctx.font='24px Microsoft YaHei';ctx.fillText(n,a+22,b+44)
   ctx.fillStyle='white';ctx.font='bold 40px Microsoft YaHei';ctx.fillText(x,a+22,b+104,312)
  })
- ctx.fillStyle=yellow;ctx.font='bold 28px Microsoft YaHei';ctx.fillText(s.report[5],56,1292,740)
+ ctx.fillStyle=yellow;ctx.font='bold 28px Microsoft YaHei';ctx.fillText(s.report[5],56,1292,580)
  ctx.font='22px Microsoft YaHei';ctx.fillStyle='#8bbbbd';ctx.fillText('跨境幸存者    /    霓虹觉醒     +     '+(s.win?'荣耀退休':'运营结束'),56,1365)
+ drawMechaSeal8(ctx,720,1324,66,s.win)
 }
 
 

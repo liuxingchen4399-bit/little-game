@@ -62,3 +62,7 @@ were skipped as duplicates.
 
 All files created for this index (`scripts/`, `index.json`, `categories.json`,
 docs) are MIT-licensed (see LICENSE) to maximize reuse by AI agents.
+
+## Brand & Parody Disclaimer
+
+《跨境幸存者 2077 · 霓虹觉醒》为独立开源非商业赛博朋克题材虚构游戏作品，游戏内的品牌图形、徽章与图标均为原创赛博重工业戏仿视觉设计，与任何现实电商平台或商标权利人无隶属、赞助、授权或官方关联。

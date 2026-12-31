@@ -214,3 +214,69 @@ html,body,canvas,#art,#home,#hud{height:100dvh}
  #cut8>div{max-width:90vw}
  #cut8 canvas{width:54vw}
 }
+
+/* =====================================================================
+   GOLDEN TRIANGLE WEATHERED BRAND LOGO & VFX (Desktop + Mobile)
+   ===================================================================== */
+.heroBrand8{display:inline-flex;flex-direction:column;align-items:flex-start;max-width:min(45vw,530px);cursor:pointer;position:relative}
+.heroTitleRow8{display:flex;align-items:flex-start;gap:12px;flex-wrap:nowrap}
+.heroBrand8 h1{background:linear-gradient(180deg,#ffffff 0%,#d7e5ef 52%,#8599a8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;-webkit-text-stroke:1.5px rgba(10,19,28,.96);filter:drop-shadow(3px 4px 0 #07131e) drop-shadow(-1.5px 0 0 rgba(80,238,255,.6))}
+.heroBrand8 h1 span{background:linear-gradient(180deg,#faff6e 0%,#ebb923 58%,#a9680c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;-webkit-text-stroke:1.5px rgba(20,15,5,.96);filter:drop-shadow(3px 4px 0 #261b05)}
+.plate2077{position:relative;align-self:flex-start;margin-top:.6vh;padding:3px 13px 4px;font:italic 900 clamp(13px,1.45vw,21px)/1 Consolas,monospace;letter-spacing:2px;color:#edff32;background:linear-gradient(145deg,#b52539 0%,#7d1423 58%,#4c0b15 100%);border:1.5px solid #e06173aa;box-shadow:inset 0 1px 0 rgba(255,210,210,.25),inset 0 -2px 6px rgba(0,0,0,.65),0 0 14px rgba(217,43,67,.45);transform:skew(-11deg);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);text-shadow:1px 1px 0 #22060a}
+.plate2077:before,.plate2077:after{content:'';position:absolute;width:3px;height:3px;border-radius:50%;background:#1e0a0e;box-shadow:0 0 0 .8px rgba(255,255,255,.35)}
+.plate2077:before{left:5px;top:4px;box-shadow:0 0 0 .8px rgba(255,255,255,.35),0 calc(100% + 9px) 0 #1e0a0e}
+.plate2077:after{right:5px;top:4px}
+.bladeSvg8{width:min(42vw,470px);max-width:100%;height:auto;display:block;margin-top:-4px;overflow:visible}
+.bladeCore8{animation:bladeBreathe8 3.6s ease-in-out infinite alternate}
+.bladeBolt8{stroke-dasharray:18 100;stroke-dashoffset:118;animation:bladeSweep8 2.8s cubic-bezier(.16,1,.3,1) infinite}
+.bladeGlitchC8,.bladeGlitchM8{opacity:0;pointer-events:none}
+.heroBrand8.amz-boot .bladeCore8{animation:bladeBoot8 .65s cubic-bezier(.22,1,.36,1) 1,bladeBreathe8 3.6s ease-in-out .65s infinite alternate}
+.heroBrand8:hover .bladeBolt8,.heroBrand8.amz-glitch .bladeBolt8{animation-duration:.62s;stroke-dasharray:34 66}
+.heroBrand8:hover .bladeGlitchC8,.heroBrand8.amz-glitch .bladeGlitchC8{opacity:.85;animation:bladeRgbC8 .36s steps(1,end) infinite}
+.heroBrand8:hover .bladeGlitchM8,.heroBrand8.amz-glitch .bladeGlitchM8{opacity:.82;animation:bladeRgbM8 .36s steps(1,end) infinite}
+.heroBrand8.amz-glitch h1{animation:bladeTextGlitch8 .38s steps(1,end) 1}
+#home[hidden] *,.heroBrand8[hidden] *{animation-play-state:paused!important}
+
+/* Top header mini weathered supply crate badge (Scheme B) */
+.brandBadge8{display:inline-flex;align-items:center;gap:8px;padding:3px 10px 3px 5px;background:linear-gradient(115deg,rgba(8,18,28,.9),rgba(20,14,20,.78));border:1px solid rgba(80,238,255,.32);border-left:3px solid #d92b43;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%);pointer-events:auto;cursor:pointer;transition:border-color .25s,box-shadow .25s}
+.brandBadge8 .crateSvg8{width:24px;height:24px;flex:none;filter:drop-shadow(0 0 4px rgba(80,238,255,.35))}
+.brandBadge8 b{font:900 13px/1 Consolas,monospace;letter-spacing:1.8px;color:#effaff}
+.brandBadge8 em{color:#edff32;font-style:normal}
+.brandBadge8.amz-glitch{animation:bladeRgbC8 .32s steps(1,end) 1;border-color:#edff32}
+body[data-vfx="surge"] .brandBadge8{border-color:#ffdc76;box-shadow:0 0 14px rgba(237,255,50,.4);animation:badgeSurge8 .55s alternate infinite}
+body[data-vfx="boss"] .brandBadge8{border-color:#fd465f;box-shadow:0 0 14px rgba(253,70,95,.48);animation:badgeBoss8 1.6s steps(1,end) infinite}
+
+@keyframes bladeBreathe8{0%{filter:drop-shadow(0 2px 3px rgba(0,0,0,.75)) drop-shadow(0 0 4px rgba(237,255,50,.28))}100%{filter:drop-shadow(0 2px 3px rgba(0,0,0,.75)) drop-shadow(0 0 9px rgba(80,238,255,.52))}}
+@keyframes bladeSweep8{0%{stroke-dashoffset:118;opacity:0}8%{opacity:.95}32%{stroke-dashoffset:-24;opacity:.95}40%{opacity:0}100%{stroke-dashoffset:-24;opacity:0}}
+@keyframes bladeBoot8{0%{opacity:0;transform:translateX(-14px)}60%{opacity:1;transform:translateX(2px)}100%{opacity:1;transform:none}}
+@keyframes bladeRgbC8{0%{transform:translate(-4px,-1px)}35%{transform:translate(3px,1px)}70%{transform:translate(-2px,1px)}100%{transform:none}}
+@keyframes bladeRgbM8{0%{transform:translate(4px,1px)}35%{transform:translate(-3px,-1px)}70%{transform:translate(2px,-1px)}100%{transform:none}}
+@keyframes bladeTextGlitch8{0%{transform:skew(-11deg) translate(-2px,0);filter:drop-shadow(-4px 0 #50eeff) drop-shadow(4px 0 #fd465f)}50%{transform:skew(-13deg) translate(2px,-1px);filter:drop-shadow(4px 0 #50eeff) drop-shadow(-4px 0 #fd465f)}100%{transform:skew(-11deg)}}
+@keyframes badgeSurge8{to{box-shadow:0 0 18px rgba(237,255,50,.68);filter:brightness(1.18)}}
+@keyframes badgeBoss8{0%,88%,100%{transform:none}91%{transform:translate(-2px,0)}95%{transform:translate(2px,0)}}
+
+@media (orientation: portrait) and (max-width: 760px){
+ .heroBrand8{max-width:min(90vw,360px)}
+ .heroTitleRow8{gap:7px}
+ .heroBrand8 h1{font-size:clamp(34px,12.5vw,56px)}
+ .plate2077{font-size:12px;padding:2px 8px 3px;margin-top:4px;letter-spacing:1.2px}
+ .bladeSvg8{width:min(88vw,346px);margin-top:-3px}
+ body:has(#hud[hidden]) header{justify-content:space-between}
+ body:has(#hud[hidden]) #brand{display:inline-flex!important;margin-right:auto;padding:2px 7px 2px 4px;gap:5px}
+ body:has(#hud[hidden]) .brandBadge8 .crateSvg8{width:20px;height:20px}
+ body:has(#hud[hidden]) .brandBadge8 b{font-size:11px;letter-spacing:1px}
+ body:has(#hud:not([hidden])) #brand{display:none!important}
+}
+@media (orientation: landscape) and (max-height: 520px){
+ .heroBrand8{max-width:min(46vw,340px)}
+ .heroTitleRow8{gap:7px}
+ .heroBrand8 h1{font-size:10.5vh}
+ .plate2077{font-size:11px;padding:2px 7px;margin-top:2px;letter-spacing:1px}
+ .bladeSvg8{width:min(35vw,275px);height:auto;margin-top:-2px}
+ #brand{display:none!important}
+}
+@media (prefers-reduced-motion: reduce){
+ .heroBrand8,.heroBrand8 *,.brandBadge8,.brandBadge8 *{animation:none!important;transition:none!important}
+ .bladeGlitchC8,.bladeGlitchM8{display:none!important}
+ .bladeBolt8{stroke-dasharray:24 100;stroke-dashoffset:-64;opacity:.7}
+}
