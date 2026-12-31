@@ -1,4 +1,4 @@
-const limits=[10,50,100,300,500,1000,3000,10000],calls=['开单了','链接起飞','爆单','类目屠杀','全站霸榜','坂田神话','同行集体转行','反垄断调查中'];
+const limits=[10,20,50,100,200,500,1000,3000,10000],calls=['开单了','新人运营','广告优化师','爆单机器','坂田卷王','深圳大卖','类目屠夫','同行集体转行','反垄断调查中'];
 const events=['1688 同款上线 · $29.99 → $3.99','培训老师公开了你的蓝海产品','美国人起床了 · 转化翻倍','黑五零点 · 购物车告急'];
 const jokes=['老板｜这个品还是我选得好。','老板｜为什么不早点这么做？','老板｜广告关了能保持销量吗？','老板｜离职是没有提成的。','老板｜下个月按今天乘以三。'];
 const extra=['老板的朋友','工厂说没问题','客服已理解','祖传加密表格','老板娘查账','ChatGPT Plus','Codex 自动运营','跨境培训师'];
@@ -73,7 +73,7 @@ function kill(e,crit){
  if(!e.boss&&e.k===7&&!e.copy&&s.foes.length<cap()-2){if(Math.random()<.22)label(e,pick3(['1688 同款 3.9','义乌包邮']),yellow);for(let j of [-1,1]){let m=spawn(angle(p,e)+j*.09,dist(p,e)+55,7);m.copy=true;m.r=9;m.hp=5}}
  if(e.boss&&e.side==null&&e.k===1)s.reboot=s.t+.5;
  let tier=limits.findLastIndex(v=>s.chain>=v);s.call=calls[tier]||'订单加载中';
- if(limits.includes(s.chain)){streak7(tier);boom(p,145,id);if(tier>2)s.barrage=true}
+ if(limits.includes(s.chain)){if(s.chain>=20){v.combo87=s.t+1.4;label(p,s.chain+' · '+s.call,yellow)}streak7(tier);boom(p,145,id);if(s.chain>=200)s.barrage=true}
  if(e.boss||Math.random()<.42){boom(e,e.boss?240:25+rand(34),e.k===6?1:0);if(s.scars.length<65)s.scars.push({x:e.x,y:e.y,t:s.t})}
 }
 function strike(targets){

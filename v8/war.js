@@ -13,7 +13,7 @@ function challenge4(o){
  let i=o.n;if(i!==v.cycle)return notice('先击破上一档守护者')
  if(!gateReady85()||!v.points.includes(o))return notice('先冲到 #'+floor6())
  let b=bios6[i]
- modal4('BSR #'+ranks[i]+' · '+guards[i],b[0]+'<br>'+b[1]+'<br>掉落　'+b[2]+'<br>独立战场 · 主线与物流冻结',[['接受挑战',()=>{remove4(o);begin4(i)}]])
+ modal4('BSR #'+ranks[i]+' · '+guards[i],b[0]+'<br>'+b[1]+'<br>掉落　'+b[2]+'<br>独立战场 · 主线与物流冻结',[['接受挑战',()=>{begin4(i);if(s.boss?.side===i)remove4(o)}]])
 }
 function begin4(i){
  if(s.boss||i<6&&(i!==v.cycle||mode5!==4&&!gateReady85()))return

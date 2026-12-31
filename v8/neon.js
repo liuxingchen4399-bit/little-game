@@ -228,6 +228,8 @@ function hud8(){
  if(v.bad>=3)highlight8(4,'服务商养活者','连续三次服务踩坑')
  if(v.team.length>=3&&v.team.every(q=>q.grade===5))highlight8(5,'全明星运营团队','全员神话品质')
  let a=Object.entries(office.until).filter(([k,t])=>t>s.t).map(([k,t])=>[k,t-s.t])
+ if(v.king87>s.t)a.unshift(['供应链王者 +30%',v.king87-s.t])
+ if(v.route87?.step)a.unshift([routeHint87(),0])
  if(v.kissBuff8>s.t)a.unshift(['⚓ 舰娘的谢礼',v.kissBuff8-s.t])
  if(v.ragePoor8>s.t)a.unshift(['🔥 莫欺少年穷',v.ragePoor8-s.t])
  if(v.guarCrit8>s.t)a.unshift(['⚡ 破绽必暴',v.guarCrit8-s.t])
@@ -262,12 +264,12 @@ function intro8(i){
  let title=v.collect7?'坂田银行 · 追债人':i===7?'阿星 · 顶尖操盘手':guards[i]
  let tier=s.boss?.tier8?'　/　动态适配 · 威胁 '+s.boss.tier8:''
  let tag=(i===7?'员工 0001　/　原实习生　→　竞对顶尖操盘手':i===6?'特殊事件':'BSR #'+ranks[i]+'　 /　 '+names[i])+tier
- let face=i<6?'<canvas width="510" height="510"></canvas>':face3(i===7?0:3)
- let box=$('cut8')
- box.innerHTML=face+'<div><small>'+tag+'</small><strong>'+title+'</strong>“'+(v.collect7?'您说的下周究竟是哪一周？':bios6[i][0])+'”<p>'+bios6[i][1]+'</p><small>SPACE　/　点击跳过</small></div>'
- if(i<6&&bossSheet.naturalWidth)box.querySelector('canvas').getContext('2d').drawImage(bossSheet,i%3*512+1,Math.floor(i/3)*512+1,510,510,0,0,510,510);frame.refresh8=true;box.hidden=false;v.cut8=wall+(career5.seen8?.includes(i)?1.15:2.5)
+ const box=$('cut8')
+ box.innerHTML='<strong>'+title+'</strong>　'+tag+'<br>'+bios6[i][1]
+ box.classList.add('entry87');box.hidden=false;v.cut8=0
+ clearTimeout(intro8.timer);intro8.timer=setTimeout(skip8,2300)
+ if(s.boss){s.boss.cd=Math.max(s.boss.cd,2.3);s.boss.next6=Math.max(s.boss.next6||0,s.t+2.6)}
  career5.seen8??=[];if(!career5.seen8.includes(i))career5.seen8.push(i)
- keys={};stick=null
 }
 function skip8(){v.cut8=0;$('cut8').hidden=true}
 function ground8(){
@@ -857,6 +859,10 @@ function primaryObjective8(){
  if(!s||duel5())return null
  const gate=gatePoint85()
  if(gate&&!s.boss)return {x:gate.x,y:gate.y,col:yellow,label:'BSR #'+ranks[v.cycle]+' '+guards[v.cycle],short:'♛#'+ranks[v.cycle],reward:'击破晋级',prio:0,gate85:true}
+ if(v.rescue87?.wait<=0&&!s.boss){
+  const q=v.rescue87
+  return {x:q.x,y:q.y,col:red,label:'营救'+fleet87[q.i][0],short:'SOS 营救',reward:'击破海盗头目',prio:1,sos87:true}
+ }
  if(v.thief?.hp>0)return {x:v.thief.x,y:v.thief.y,col:red,label:'追回诈骗款',short:'☠追回',reward:'退款+火力',prio:0}
  if(office.task)return {x:office.task.x,y:office.task.y,col:yellow,label:'现场 '+office.task.k,short:'!'+office.task.k,reward:'限时任务',prio:1}
  if(v.hotspot8){
@@ -991,7 +997,7 @@ function reserveFoeBudget8(need){
  let maxCap=cap()
  if(s.foes.length+need<=maxCap)return
  let rem=s.foes.length+need-maxCap,minDist=Math.max(W,H)*.56
- let far=s.foes.filter(e=>e.hp>0&&!e.boss&&!e.unit&&!e.mods7&&!e.pirate8&&!e.pitMob8&&!e.tro&&!e.corp&&!e.scam8&&dist(e,p)>minDist).sort((a,b)=>dist(b,p)-dist(a,p))
+ let far=s.foes.filter(e=>e.hp>0&&!e.boss&&!e.unit&&!e.mods7&&!e.pirate8&&!e.pitMob8&&!e.tro&&!e.corp&&!e.scam8&&!e.sos87&&dist(e,p)>minDist).sort((a,b)=>dist(b,p)-dist(a,p))
  for(let i=0;i<Math.min(rem,far.length);i++)far[i].hp=0
  s.foes=s.foes.filter(e=>e.hp>0)
 }
@@ -1017,8 +1023,8 @@ function spawnHotspot8(){
  }else{
   let r=520+rand(100),sx=p.x+cos(a)*r,sy=p.y+sin(a)*r,da=a+(rand(1)-.5)*1.05
   let tx=sx+cos(da)*760,ty=sy+sin(da)*760
-  v.hotspot8={kind:'convoy',cid:seq,x:sx,y:sy,sx,sy,tx,ty,hp:100,maxHp:100,end:s.t+56,wavesDone:0,totalPirates:0,killedPirates:0,boost:0,blockUntil:0,ang:angle({x:sx,y:sy},{x:tx,y:ty})}
-  ticket6('🚢 美森重工巨轮启航！','护航驶向 FBA 卸货港 · 击败随机劫船海盗解锁加速，到港有神秘惊喜！',9,'HOTSPOT  /  美森快船护航')
+  v.hotspot8={kind:'convoy',cap87:nextCaptain87(),cid:seq,x:sx,y:sy,sx,sy,tx,ty,hp:100,maxHp:100,end:s.t+56,wavesDone:0,totalPirates:0,killedPirates:0,boost:0,blockUntil:0,ang:angle({x:sx,y:sy},{x:tx,y:ty})}
+  ticket6('🚢 '+fleet87[v.hotspot8.cap87][0]+' 请求护航','护航驶向 FBA 卸货港 · 击败随机劫船海盗解锁加速，到港有神秘惊喜！',9,'HOTSPOT  /  美森快船护航')
  }
 }
 function triggerPitBurst8(h,big){
@@ -1094,14 +1100,15 @@ function onPirateKill8(e){
   notice('⛓ 钩索全断 · 赏金 +$220 · 冲刺已刷新 · 快船全速突进！',2.4)
  }
 }
-function navigator85(perfect){
+function navigator85(perfect,h){
  v.kissBuff8=s.t+8
  s.surge=Math.max(s.surge,8)
  for(let a of v.team)a.mood=clamp((a.mood??75)+15,0,100)
- const el=$('radio85')
- el.querySelector('p').textContent=pick3(['货物安全到港，谢谢你的护航，指挥官！','这批货一件都没丢，多谢你啦！','谢谢你守住这条航线，祝你今天爆单！','一路有你护航，真让人放心。谢谢！','下次出航也拜托你啦，谢谢，指挥官！',perfect?'海盗撤退了！多谢你的支援！':'货已入仓，感谢护航！'])
- el.querySelector('small').textContent='+$750 · 库存 +120 · 护盾 +2'+(perfect?' · 物流 −8% · 传奇箱':'')
- el.hidden=false;clearTimeout(navigator85.timer);navigator85.timer=setTimeout(()=>el.hidden=true,3000)
+ comm87(captain87(h),'sail','+$750 · 库存 +120 · 护盾 +2'+(perfect?' · 物流 −8% · 传奇箱':''))
+ if(v.route87?.step===2){
+  v.route87.step=3;s.money+=300
+  ticket6('供应链 3/5 · 护航成功','+$300 · 前往洛杉矶',9)
+ }
 }
 function hotspotTick8(dt){
  if(duel5()||paying5()||state!=='play')return
@@ -1124,7 +1131,8 @@ function hotspotTick8(dt){
   }
  }
  // Dual Dynamic Hotspots (every 45s after t>=28s)
- if(!v.hotspot8&&!s.boss&&s.t>=(v.nextHotspot8??28))spawnHotspot8()
+ rescueTick87(dt)
+ if(!v.rescue87&&!v.hotspot8&&!s.boss&&s.t>=(v.nextHotspot8??28))spawnHotspot8()
  let h=v.hotspot8
  if(!h)return
  if(h.kind==='pit'){
@@ -1173,10 +1181,13 @@ function hotspotTick8(dt){
   // Convoy escort with random pirate waves & locking laser hooks
   if(s.t>h.end){
    for(let e of s.foes)if(e.pirateCid8===h.cid){e.pirate8=0;e.raider8=false;e.pirateCid8=0}
+   if(!helped87(h))return missed87(h)
+   comm87(captain87(h),'fail','超时未抵港 · 船员撤离')
    ticket6('美森快船延误','超时未抵港 · 下次速清海盗贴身护航',-2,'HOTSPOT  /  超时')
    v.hotspot8=null;v.nextHotspot8=s.t+45;return
   }
   let near=dist(p,h)<180,ang=h.ang=angle(h,{x:h.tx,y:h.ty})
+  if(near)h.escort87=(h.escort87||0)+dt
   let totalD=Math.max(1,dist({x:h.sx,y:h.sy},{x:h.tx,y:h.ty})),remD=dist(h,{x:h.tx,y:h.ty})
   let prog=clamp(1-remD/totalD,0,1)
   // Trigger 3 pirate ambush waves along route (18% / 52% / 80%)
@@ -1212,18 +1223,21 @@ function hotspotTick8(dt){
   if(h.hp<=0){
    for(let e of pirates){e.pirate8=0;e.raider8=false;e.pirateCid8=0}
    v.hotspot8=null;v.nextHotspot8=s.t+45
+   if(!helped87(h))return missed87(h)
+   comm87(captain87(h),'fail','打捞 25 件 · 保险 $150')
    cargo(25);s.money+=150
    ticket6('货柜翻车 · 喜提不可售库存！','快船被海盗击沉，打捞回 25 件滞销货 + $150 保险残值',-2,'HOTSPOT  /  护航翻车')
    return
   }
   if(remD<56&&pirates.length===0){
-   let perfect=h.killedPirates>0
+   if(!helped87(h))return missed87(h)
+   let perfect=h.killedPirates>0&&h.killedPirates===h.totalPirates&&h.wavesDone===3
    v.hotspot8=null;v.nextHotspot8=s.t+45
    s.money+=750;cargo(120);s.shield+=2;boostRank6(.12)
    if(perfect){v.ship*=.92;point4(5,rand(tau),105).grade=4}
    braam7(60,.75,.22);impact5(4)
    ticket6(perfect?'美森 · 完美护航':'美森 · 准时入仓','士气 +15 · 爆单 8 秒'+(perfect?' · 物流 −8% · 传奇箱':''),9,'护航谢礼')
-   navigator85(perfect)
+   navigator85(perfect,h)
   }
  }
 }
@@ -1416,6 +1430,10 @@ function drawPirates8(){
 }
 function drawHotspot8(){
  if(duel5())return
+ const q=v.rescue87
+ if(q?.wait<=0&&!s.boss&&Math.abs(q.x-p.x)<W/2+100&&Math.abs(q.y-p.y)<H/2+100){
+  drawBeaconPillar8(q.x,q.y,red,88,'SOS · '+fleet87[q.i][0],'击破海盗头目 · '+Math.ceil(q.left)+'s')
+ }
  if(v.stage1Zone8&&(v.qStage8||0)===0){
   let z=v.stage1Zone8,frac=clamp(z.hold/z.need,0,1)
   drawBeaconPillar8(z.x,z.y,yellow,z.r,'★ 首单爆单圈 · 转化 ×2.5',frac>0?'站圈进度 '+Math.round(frac*100)+'%':'站进法阵 5.5 秒起飞！')
@@ -1496,6 +1514,7 @@ function questStep8(){
  box.classList.toggle('hotQuest8',!!hot)
  box.style.setProperty('--qc',prim?.col||yellow)
  if(prim?.gate85)text='♛ #'+v.rank+' → #'+ranks[v.cycle]+' · '+guards[v.cycle]+' '+Math.round(dist(p,prim))+'m · 击破晋级'
+ if(prim?.sos87)text=prim.label+' · '+Math.round(dist(p,prim))+'m · '+Math.ceil(v.rescue87.left)+'s'
  box.textContent='◆ '+text
 }
 function playerPower8(){
@@ -1748,6 +1767,7 @@ async function install86(){
 function pickTab86(k){v.tab86=k;draftState85()}
 function respond86(k,j){
  if(state!=='play'||v.tab86!==k)return
+ if(k==='spot')return accept4(j)
  if(k==='draft')return choose(j)
  if(k==='hr')return chooseHr8(j)
  if(k==='mail')return decide3(j)
@@ -1762,10 +1782,11 @@ function choiceBody86(title,html){return '<b class="subject86">'+title+'</b>'+ht
 function inboxState86(){
  const box=$('inbox86'),body=$('choice86')
  if(state!=='play'||v.cut8>wall){box.hidden=true;return false}
- if(!v.picks85&&!v.hr86&&v.mail86==null&&!office.ship?.wait86&&!v.black86){if(box.hidden&&!v.tab86)return false;v.pendingAt86=null;box.hidden=true;v.tab86=null;box.dataset.key='';return false}
+ const site=v.visits87?nextVisit87():null
+ if(!site&&!v.picks85&&!v.hr86&&v.mail86==null&&!office.ship?.wait86&&!v.black86){if(box.hidden&&!v.tab86)return false;v.pendingAt86=null;box.hidden=true;v.tab86=null;box.dataset.key='';return false}
  if(v.hr86&&hrTask8()?.kind!==v.hr86){v.hr86=null;v.hrActions8=null}
- const names={draft:'强化 ×'+v.picks85,hr:'阿星',mail:'来电',ship:'海盗',black:'黑帽'}
- const tabs=[v.picks85&&'draft',v.hr86&&'hr',v.mail86!=null&&'mail',office.ship?.wait86&&'ship',v.black86&&'black'].filter(Boolean)
+ const names={draft:'强化 ×'+v.picks85,hr:'阿星',mail:'来电',ship:'海盗',black:'黑帽',spot:'现场'+v.visits87}
+ const tabs=[v.picks85&&'draft',v.hr86&&'hr',v.mail86!=null&&'mail',office.ship?.wait86&&'ship',v.black86&&'black',site&&'spot'].filter(Boolean)
  if(!tabs.length){box.hidden=true;return false}
  if(!tabs.includes(v.tab86))v.tab86=tabs[0]
  const k=v.tab86
@@ -1773,20 +1794,31 @@ function inboxState86(){
  let age=0
  for(const tab in names){
   if(!tabs.includes(tab)){delete since[tab];continue}
+  if(tab==='spot')since.spot=site.at87??s.t
   if(!Number.isFinite(since[tab]))since[tab]=s.t
   age=Math.max(age,s.t-since[tab])
  }
- const level=age>=12?'urgent':age>=5?'warn':'normal'
- if(box.dataset.level!==level)box.dataset.level=level
- const key=[tabs.join(),k,v.picks85,v.hr86,v.mail86,s.money>=300].join('/')
+
+ const level=age>=20?'late':age>=12?'urgent':age>=5?'warn':'normal'
+ const prompt=level==='late'?'等待你的决定':'请选择'
+ if(box.dataset.level!==level){box.dataset.level=level;const el=box.querySelector('.prompt86');if(el)el.textContent=prompt}
+ const key=[tabs.join(),k,v.visits87,v.picks85,v.hr86,v.mail86,k==='hr'&&s.money>=300,k==='spot'&&site?.visit87,k==='spot'&&site?.type===3&&!!s.boss].join('/')
  box.hidden=false
  if(key!==box.dataset.key){
   box.dataset.key=key;box.scrollTop=0
-  box.querySelector('nav').innerHTML=tabs.map(t=>'<button data-tab="'+t+'" class="'+(t===k?'selected86':'')+'">'+names[t]+'</button>').join('')+'<strong class="prompt86">请选择</strong>'
-  box.querySelector('nav').onclick=e=>{let t=e.target.dataset.tab;if(t)pickTab86(t)}
+  box.querySelector('nav').innerHTML='<div class="tabs87">'+tabs.map(t=>'<button data-tab="'+t+'" class="'+(t===k?'selected86':'')+'">'+names[t]+'</button>').join('')+'</div><strong class="prompt86">'+prompt+'</strong>'+(k==='spot'?'<button class="exit87" data-tab="exit">离开 ×</button>':'')
+  box.querySelector('.selected86').scrollIntoView({block:'nearest',inline:'nearest'})
+  box.querySelector('nav').onclick=e=>{let t=e.target.dataset.tab;if(t==='exit')decline4();else if(t)pickTab86(t)}
+  if(body.dataset.active!==k){body.dataset.active=k;body.scrollTop=0}
   body.hidden=k==='draft'
   if(!body.hidden){
-   if(k==='hr')body.innerHTML=openHr8()||''
+   if(k!=='spot')body.onclick=null
+   if(k==='spot'){
+    if(body.dataset.visit!==String(site.visit87)||!v.actions||!body.querySelector('.offers87')||site.type===3){
+     body.scrollTop=0;body.dataset.visit=site.visit87;visit87(site)
+    }
+   }
+   else if(k==='hr')body.innerHTML=openHr8()||''
    else{
     const mail=deals3[v.mail86],q=office.ship
     const title=k==='mail'?names3[+mail[0][0]]+' · '+mail[0].slice(2).replaceAll('_',' '):k==='ship'?'红海拦截 · '+q.n+' 件暂缓入仓':'禁忌交易 · 风险 100 触发审判'
@@ -1798,3 +1830,158 @@ function inboxState86(){
  }
  return k==='draft'
 }
+
+// V8.7 · Only names and numeric IDs cross save boundaries. Art loads on first contact.
+const fleet87=[
+ ['赤潮','这批货和我的心都安全到港啦！','赤焰炮台的指挥官，最爱带头破浪。'],
+ ['霜月','坐标确认。还有……谢谢你来接我。','冰海雷达官，凭一段回声识破伏击。'],
+ ['樱凪','今天的海盗全被你打跑啦！','喜欢把每次返航都过成樱花祭。'],
+ ['夜鸦','我记住你的信号了，下次别迟到。','夜航侦察员，从不在同一片海域失手两次。'],
+ ['金砂','这次的运费，就当是我请你的。','旗舰谈判官，能把滞港费谈成下午茶。'],
+ ['深蓝','我一直在等你的雷达信号。','在深潜舱里录下过一百种鲸歌。'],
+ ['绯焰','下次带我一起去炸他们的老巢！','机械臂上的每一道刻痕都来自一次断钩。'],
+ ['碧海','辛苦啦，剩下的交给我吧。','医疗舰队长，曾在风暴里救起整船船员。'],
+ ['雷鸣','哼，我自己也能搞定……谢谢啦。','把第一枚勋章送给了她的维修机器人。'],
+ ['极光','全舰队，向我们的救命恩人致敬！','率领旗舰穿过极夜，永远最后一个离港。']
+]
+const faces87=['fleet87-0.webp','fleet87-1.webp','fleet87-2.webp','fleet87-3.webp','fleet87-4.webp','fleet87-5.webp','fleet87-6.webp','fleet87-7.webp','fleet87-8.webp','fleet87-9.webp']
+function nextCaptain87(){
+ if(!career5.deck87?.length){
+  const a=career5.deck87=fleet87.map((_,i)=>i)
+  for(let i=9;i>0;i--){const j=Math.floor(rand(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  if(a[9]===career5.last87)[a[0],a[9]]=[a[9],a[0]]
+ }
+ career5.last87=career5.deck87.pop();saveCareer5()
+ return career5.last87
+}
+function captain87(h){
+ if(!Number.isInteger(h.cap87)||!fleet87[h.cap87])h.cap87=nextCaptain87()
+ return h.cap87
+}
+function fleetBook87(){
+ const list=career5.log87||[],count=fleet87.filter((_,i)=>list[i]).length
+ const cards=fleet87.map(([name,,story],i)=>{
+  const a=list[i]
+  return '<article class="'+(a?'':'locked87')+'"><img src="'+faces87[i]+'" alt=""><div><b>'+String(i+1).padStart(2,'0')+' · '+(a?name:'未接通信号')+'</b><p>'+(a?story:'成功护航或营救解锁')+'</p><small>'+(a?'护航 '+a.sail+'　营救 '+a.save+'<br>初遇 '+new Date(a.first).toLocaleString('zh-CN'):'航线加密')+'</small></div></article>'
+ }).join('')
+ show('fleet','舰队通讯录 · '+count+'/10','<button class="back87" onclick="home()">返回 ×</button><div class="book87">'+cards+'</div>',count===10?'★ 美森舰队总指挥':'MATSON　/　集齐十位解锁总指挥称号')
+}
+function comm87(i,kind,bonus){
+ $('tip85').hidden=true
+ const el=$('radio85'),lost=kind==='lost',saved=kind==='save',ok=saved||kind==='sail'
+ const [name,thanks]=fleet87[i],log=career5.log87??=[]
+ if(ok){
+  const a=log[i]??={sail:0,save:0,first:Date.now()}
+  a[kind]++
+  if(a.sail+a.save===1&&log.filter(Boolean).length===10)bonus+=' · ★ 美森舰队总指挥'
+  saveCareer5()
+ }
+ el.classList.toggle('lost87',!ok)
+ el.querySelector('img').src=faces87[i]
+ el.querySelector('b').textContent=(lost?'⚠ 失联':saved?'⚓ 营救成功':ok?'⚓ 抵港':'⚠ 撤离')+' · '+name
+ el.querySelector('p').textContent=lost?'你没赶上护航，海盗劫走了'+name+'！最后信号来自外海。':saved?'收到你的信号了！这次换你带我回家。':ok?thanks:'支援已收到，船体受损，我先撤离。你也要平安回来！'
+ el.querySelector('small').textContent=bonus
+ el.hidden=false;clearTimeout(navigator85.timer);navigator85.timer=setTimeout(()=>el.hidden=true,4800)
+}
+function helped87(h){return h.escort87>=3||h.killedPirates>0}
+function missed87(h){
+ const i=captain87(h),a=rand(tau)
+ v.rescue87={cid:h.cid,i,x:p.x+cos(a)*610,y:p.y+sin(a)*610,wait:6,left:55}
+ v.hotspot8=null;v.nextHotspot8=s.t+45
+ comm87(i,'lost','6 秒后定位海盗据点 · 无护航奖励')
+ ticket6('护航缺席 · '+fleet87[i][0]+' 被劫走','追踪红色求救信号，击破海盗头目',-2,'SOS / 救援')
+}
+function rescueTick87(dt){
+ const q=v.rescue87
+ if(!q||s.boss||gatePoint85())return
+ if(q.wait>0){q.wait-=dt;return}
+ if((q.left-=dt)<=0){
+  for(const e of s.foes)if(e.sos87===q.cid)e.hp=0
+  v.rescue87=null;notice('求救信号消失 · 海警接管后续搜救');return
+ }
+ if(dist(q,p)>385||s.foes.some(e=>e.sos87===q.cid))return
+ reserveFoeBudget8(4)
+ const e=spawn(0,1,2)
+ Object.assign(e,{x:q.x,y:q.y,r:34,fixed:true,sos87:q.cid})
+ e.hp=e.max=Math.round(Math.max(430+s.lv*50,playerPower8()*2.6))
+ for(let i=0;i<3;i++){const f=spawn(i*2,220,4);f.x=q.x+cos(i*2)*110;f.y=q.y+sin(i*2)*110}
+ notice('海盗头目：交出广告预算，放你们回去！')
+}
+function rescueKill87(e){
+ const q=v.rescue87
+ if(!q||q.cid!==e.sos87)return
+ v.rescue87=null;s.money+=420;s.shield+=2
+ point4(5,rand(tau),110).grade=3
+ comm87(q.i,'save','隐藏补给 · $420 / 护盾 +2 / 稀有宝箱')
+ checkpoint5()
+}
+function chainRoute87(dt){
+ if(s.boss||paying5()||duel5()||v.rescue87)return
+ const a=v.route87??={step:0,left:0,cd:0}
+ if(a.cd>0){a.cd-=dt;return}
+ if(a.step&&(a.left-=dt)<=0){a.step=0;notice('供应链超时 · 回义乌重新采购');return}
+ if(!a.step&&v.zone===2){a.step=1;a.left=210;cargo(20);ticket6('供应链 1/5 · 义乌采购','库存 +20 · 前往盐田港',5)}
+ else if(a.step===1&&v.zone===3){a.step=2;s.money+=120;ticket6('供应链 2/5 · 盐田起运','运费返还 $120 · 护送美森快船',5)}
+ else if(a.step===3&&v.zone===4){a.step=4;a.base=s.orders;s.shield+=2;ticket6('供应链 4/5 · 洛杉矶入仓','护盾 +2 · 再出 5 单',5)}
+ else if(a.step===4&&s.orders-a.base>=5){
+  a.step=0;a.cd=90;v.king87=s.t+30;s.money+=880
+  ticket6('★ 跨境供应链王者','奖励 $880 · 30 秒内单价 +30%',9,'SUPPLY CHAIN　/　5 连击')
+ }
+}
+function routeHint87(){
+ const a=v.route87
+ if(!a?.step)return ''
+ let next=['','去盐田','护航','去洛杉矶','再出'+Math.max(0,5-s.orders+a.base)+'单'][a.step]
+ if(a.step===1||a.step===3){
+  let best=Infinity,target
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+   const x=(Math.round(p.x/1400)+i)*1400,y=(Math.round(p.y/1100)+j)*1100
+   if(zoneAt8(x,y)!==(a.step===1?3:4))continue
+   const d=Math.hypot(x-p.x,y-p.y)
+   if(d<best){best=d;target=Math.atan2(y-p.y,x-p.x)}
+  }
+  next+='→↘↓↙←↖↑↗'[(Math.round(target*4/Math.PI)+8)%8]
+ }
+ return a.step+'/5 '+next+' '+Math.ceil(a.left)+'s'
+}
+
+function entry87(){return v.month===1?120:v.month===2?112:105}
+function playerBar87(){
+ const hp=clamp(p.hp/maxhp(),0,1),x=p.x-27,y=p.y-45
+ c.save()
+ rect(x-2,y-2,58,9,'#01101e')
+ rect(x,y,54,5,'#532436');rect(x,y,54*hp,5,hp<.3?red:hp<.55?yellow:green)
+ if(s.shield)rect(x,y+6,Math.min(54,s.shield*9),2,cyan)
+ if(v.combo87>s.t)ring(p.x,p.y,32+8*(v.combo87-s.t),yellow,2)
+ const h=v.lastHit85
+ if(h&&s.t-h.t<.65)txt('−'+h.hit,x+27,y-5,red,13)
+ c.restore()
+}
+function warning87(){
+ const box=$('inbox86'),el=$('warn87')
+ const danger=s.warning||s.boss?.attack85||s.boss?.laser||v.danger
+ if(!danger||box.hidden||danger.hit){el.hidden=true;return}
+ const dir=Math.hypot(danger.x-p.x,danger.y-p.y)<18?'◎':'→↘↓↙←↖↑↗'[(Math.round(angle(p,danger)*4/Math.PI)+8)%8]
+ const msg=dir+(danger===s.boss?.laser?' 激光 · 找空隙':' 重击 · 躲开')
+ if(el.textContent!==msg)el.textContent=msg
+ el.hidden=false
+}
+// The primary pointer remains captured by the movement canvas during a second-finger tap.
+function bindVisits87(){
+ const box=document.getElementById('inbox86')
+ let start=null,last=-Infinity
+ box.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'&&!e.isPrimary)start={id:e.pointerId,x:e.clientX,y:e.clientY,b:e.target.closest('button')}
+ })
+ box.addEventListener('pointercancel',()=>start=null)
+ box.addEventListener('pointerup',e=>{
+  if(!start||e.pointerId!==start.id)return
+  const a=start;start=null
+  if(!a.b||!a.b.isConnected||Math.hypot(e.clientX-a.x,e.clientY-a.y)>10||document.elementFromPoint(e.clientX,e.clientY)?.closest('button')!==a.b)return
+  e.preventDefault();e.stopPropagation();last=performance.now();a.b.click()
+ },true)
+ box.addEventListener('click',e=>{
+  if(e.isTrusted&&e.pointerType==='touch'&&performance.now()-last<240){e.preventDefault();e.stopImmediatePropagation()}
+ },true)
+}
+bindVisits87()

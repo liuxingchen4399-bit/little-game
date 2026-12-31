@@ -129,7 +129,12 @@ function effects(){
  if(s.warning&&s.stage===2){let o=s.warning;ring(o.x,o.y,83,'#ffb41188',20);txt('明年给你股份',o.x,o.y+32,yellow,18)}
 }
 function score(){
- if(s.chain>2&&s.last+3>s.t){txt(s.chain+' × KILLS',W*.82,W<660?162:117,yellow,26);txt(s.call,W*.82,W<660?187:142,'white',15)}
- if(s.t<2.8&&!s.boss&&!s.speech){txt('ADVERTISING  ENABLED',W/2,H*.73,yellow,26);txt('广告已开启　/　老板的钱已就位',W/2,H*.73+25,'white',15)}
- if(s.speech&&s.t<s.speech.until)txt(s.speech.str,W/2,H*.72,cyan,17)
+ const busy=!$('inbox86').hidden,comm=!$('radio85').hidden||!$('receipt87').hidden
+ if(s.chain>2&&s.last+3>s.t&&busy){
+  const label=s.chain+' 连杀 · '+s.call
+  rect(W/2-98,H/2+70,196,25,'#031524dc')
+  txt(label,W/2,H/2+88,yellow,15)
+ }else if(s.chain>2&&s.last+3>s.t){txt(s.chain+' × KILLS',W*.82,W<660?162:117,yellow,26);txt(s.call,W*.82,W<660?187:142,'white',15)}
+ if(!comm&&!busy&&s.t<2.8&&!s.boss&&!s.speech&&$('tip85').hidden){txt('ADVERTISING  ENABLED',W/2,H*.73,yellow,26);txt('广告已开启　/　老板的钱已就位',W/2,H*.73+25,'white',15)}
+ if(!comm&&s.speech&&s.t<s.speech.until)txt(s.speech.str,W/2,H*.72,cyan,17)
 }

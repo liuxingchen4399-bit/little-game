@@ -121,6 +121,17 @@ function migrate6(a){
  x.points=x.points.filter(o=>o.type!==3);x.target=-1;x.cycle=Math.min(3,x.cycle);x.rank=Math.max([1001,101,11,4][x.cycle],x.rank);x.crown=false
 }
 function validate6(a){
+ const {log87,deck87}=a.career5,run=a.run
+ if(log87!=null&&(!Array.isArray(log87)||log87.length>10||log87.some(x=>x!=null&&![x.save,x.sail,x.first].every(n=>Number.isSafeInteger(n)&&n>=0))))throw Error()
+ if(deck87!=null&&(!Array.isArray(deck87)||deck87.length>10||new Set(deck87).size!==deck87.length||deck87.some(i=>!Number.isInteger(i)||i<0||i>=10)))throw Error()
+ if(run){
+  const q=run.v.rescue87,hits=run.v.hits87,sites=run.v.points.filter(o=>o.visit87)
+  if(q&&(!Number.isInteger(q.i)||q.i<0||q.i>=10||![q.x,q.y,q.wait,q.left,q.cid].every(Number.isFinite)))throw Error()
+  if(hits&&(!Array.isArray(hits)||hits.length>4||hits.some(h=>typeof h.source!=='string'||!Number.isFinite(h.t)||!Number.isFinite(h.hit))))throw Error()
+  if(sites.length>6||sites.some(o=>!Number.isSafeInteger(o.visit87)||!menuSpot8(o)||!Number.isInteger(o.type)||!Number.isInteger(o.n)))throw Error()
+  if(run.v.pendingAt86&&typeof run.v.pendingAt86!=='object')throw Error()
+  if(run.v.route87&&(!Number.isInteger(run.v.route87.step)||run.v.route87.step<0||run.v.route87.step>4))throw Error()
+ }
  let h=a.career5,r=a.run;if(!Array.isArray(h.assets)||!h.assets.every(i=>Number.isInteger(i)&&cost6[i])||!Array.isArray(h.won6)||!h.display||!Number.isFinite(h.spent)||h.spent>h.wealth)throw Error()
  if(r&&(!Array.isArray(r.v.queue)||!Array.isArray(r.v.ledger)||!r.s.gun.every(i=>i>=0)||!Number.isInteger(r.v.cycle)||r.v.cycle>6||r.v.cycle<0))throw Error()
 }

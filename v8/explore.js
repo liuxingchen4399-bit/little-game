@@ -56,6 +56,7 @@ function paintMap4(el,big=false){
  }
  for(let e of s.foes)if(e.rival||e.boss)marker(e,'☠',red,22);
  if(v.stage1Zone8&&v.qStage8===0)marker(v.stage1Zone8,'★',yellow,24);
+ if(v.rescue87?.wait<=0&&!s.boss)marker(v.rescue87,'SOS',red,14)
  if(v.hotspot8)marker(v.hotspot8,v.hotspot8.kind==='pit'?'⚡':'🚢',v.hotspot8.kind==='pit'?'#ff6644':'#55ffbb',24);
  if(office.ship)marker({x:p.x+Math.min(W*.4,280)*clamp((office.ship.eta-s.t)/office.ship.t,0,1),y:p.y-126},'▣',cyan,19);
  if(office.task)marker(office.task,'!',yellow,22);
@@ -94,22 +95,55 @@ function hud4(){ $('hud').classList.toggle('boss4',!!s.boss);
  else if(endless&&!s.boss)$('clock').innerHTML=time(s.t)+'<br><small>单干 · 第 '+(v.round+1)+' 轮</small>'
 }
 function remove4(o){v.points=v.points.filter(a=>a!==o);if(v.target===o)v.target=null;v.near=null}
-function spot4(){
- if(state!=='play')return;
- let o=v.near;
- if(!o||s.boss){return notice('走入标记即可交互')}
- v.focus=o;
- if(o.type===1)return shop4(o);
+// Store only the visit number on the point. Rebuild its callbacks on demand.
+function spot4(o=v.near){
+ if(state!=='play')return
+ if(!o||s.boss||!v.points.includes(o))return notice('走入标记即可交互')
  if(o.type===2){if(!o.touched)return notice('进入红圈后可交易 · 初次接触扣健康');return shadow4(o)}
- if(o.type===3)return challenge4(o);
- let title=name4(o),msg=o.type===0?towns[o.n]:['回满健康','获得 15% 永久攻击加成','未知情报 / 探索后揭晓'][o.type-4];
- if(o.type===0&&o.n===6)return hire4(o);
- modal4(title,msg,[['确认',()=>collect4(o)]])
+ if(!menuSpot8(o))return collect4(o)
+ if(o.visit87)return
+ if((v.visits87||0)>=6){o.away=true;return notice('现场待办已满，请先处理一项')}
+ v.serial87=(v.serial87||0)+1;o.visit87=v.serial87;o.at87=s.t;o.away=true
+ v.visits87=(v.visits87||0)+1
+ draftState85();checkpoint5()
+}
+function nextVisit87(){
+ let first=null,count=0
+ for(let o of v.points)if(o.visit87){count++;if(!first||o.visit87<first.visit87)first=o}
+ v.visits87=count
+ return first
 }
 function modal4(title,msg,choices){
- if(choices.length===1)choices.push(['离开',()=>{}]);v.actions=choices;show('spot',title,'<p>'+msg+'</p><div class="menu4">'+choices.map(([n,,opt],i)=>'<button class="'+(opt?.cls||'')+'" onclick="accept4('+i+')">'+(opt?.html?'<b>'+(i+1)+'</b> '+n:(i+1)+'　'+n)+'</button>').join('')+'</div>'+(choices.length>2||choices.every(a=>a[0]!=='离开')?'<p><button onclick="decline4()">退出 Esc</button></p>':''),'现场交互　//　Esc 离开')
+ v.actions=choices
+ const body=$('choice86')
+ body.innerHTML='<div class="desk87"><b>'+title+'</b><small>'+msg+'</small></div><div class="offers87">'+choices.map(([name,,opt],i)=>'<button class="'+(opt?.cls||'')+'" data-visit="'+v.focus.visit87+'" data-pick="'+i+'"><em>0'+(i+1)+'</em> '+name+'</button>').join('')+'</div>'
+ body.onclick=e=>{const b=e.target.closest('[data-pick]');if(b&&+b.dataset.visit===v.focus?.visit87)accept4(+b.dataset.pick)}
 }
-function accept4(i){if(state!=='spot'||!v.actions[i])return;let opt=v.actions[i][2],fn=v.actions[i][1];if(v.focus&&!opt?.stay)v.focus.ignore=s.t+12;v.hold8=null;if(!opt?.stay){resume();s.readyAt=Math.max(s.readyAt,s.t+6);v.npc=Math.max(v.npc,s.t+8)}fn()}
-function decline4(){if(state==='spot'){if(v.focus){v.focus.ignore=s.t+12;if(v.focus.type===2&&!v.focus.refused){v.focus.refused=true;if(++v.no>=3)badge(31)}}v.hold8=null;resume();s.readyAt=Math.max(s.readyAt,s.t+5);v.npc=Math.max(v.npc,s.t+6)}}
+function visit87(o){
+ v.focus=o;v.actions=null
+ if(o.type===1)shop4(o)
+ else if(o.type===3){
+  if(!s.boss&&gateReady85()&&o.n===v.cycle)challenge4(o)
+ }else if(o.type===0&&menuSpot8(o))collect4(o)
+ if(!v.actions)modal4(name4(o),'暂时无法办理，请离开或稍后再试。',[])
+}
+function accept4(i){
+ if(state!=='play'||v.tab86!=='spot'||!v.actions?.[i])return
+ let o=v.focus,fn=v.actions[i][1]
+ if(!o?.visit87||!v.points.includes(o)||o!==nextVisit87())return
+ if(o.type===3&&(s.boss||o.n!==v.cycle||!gateReady85()))return notice('当前无法挑战')
+ if(o.type===0&&o.n===7&&v.corp)return notice('商战进行中')
+ if(fn()===false)return
+ endVisit87(o)
+}
+function decline4(){
+ if(state==='play'&&v.tab86==='spot'&&v.focus?.visit87)endVisit87(v.focus)
+}
+function endVisit87(o){
+ delete o.visit87;delete o.at87;o.ignore=s.t+12;o.away=true
+ v.actions=null;v.focus=null;v.hold8=null;nextVisit87()
+ s.readyAt=Math.max(s.readyAt,s.t+5);v.npc=Math.max(v.npc,s.t+6)
+ $('inbox86').dataset.key='';draftState85();checkpoint5()
+}
 
 function hint4(k){return ({盾:"防御",独立:"重置大招",公开:"同行涌入",回血:"恢复",火力:"伤害提升",查验:"物流延误",注资:"预算与怪潮",审计:"可能扣费",降价:"收益下降",狂热8:"消耗五倍",围攻:"敌群来袭",样品:"先强后弱"})[k]||"触发运营事件"}

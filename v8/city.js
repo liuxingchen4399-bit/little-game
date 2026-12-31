@@ -7,7 +7,7 @@ function setup6(){career5.assets??=[];career5.display??={};career5.won6??=[]}
 setup6()
 function garage6(){
  let bal=balance6()
- show('garage','个人资产','<p>个人可用 '+yuan5(bal)+'　累计 '+yuan5(career5.wealth)+'　·　车辆速度取最高值</p><div class="showcase6"><canvas id="preview6" width="350" height="360"></canvas><div class="archive">'+estate6.map((n,i)=>{
+ show('garage','个人资产','<button class="back87" onclick="home()">退出 ×</button><p>个人可用 '+yuan5(bal)+'　累计 '+yuan5(career5.wealth)+'　·　车辆速度取最高值</p><div class="showcase6"><canvas id="preview6" width="350" height="360"></canvas><div class="archive">'+estate6.map((n,i)=>{
   let owned=own6(i),gap=cost6[i]-bal,can=!owned&&i!==9&&gap<=0,poor=!owned&&i!==9&&gap>0
   let tag=owned?(career5.display[i]===false?'显示外观':'隐藏外观'):i===9?'前往地图购买':can?'✓ 可全款入手 '+yuan5(cost6[i]):'🔒 缺 '+yuan5(gap)+' ('+yuan5(cost6[i])+')'
   return '<button class="asset6 '+(can?'canBuy8':poor?'cantBuy8':'')+'" onmouseenter="preview6('+i+')" onclick="asset6('+i+')"><em>'+n+'</em>　'+bonus6[i]+'　'+tag+'</button>'
@@ -90,8 +90,13 @@ function sfxDeal8(){
 }
 function openDealDlg8(html,cls,fromPlay){
  let dlg=$('dealDlg8');if(!dlg)return
- if(fromPlay&&state==='play'){checkpoint5();v.dealPrev8='play';$('inbox86').hidden=true;state='deal';keys={};stick=null}
- else if(v)v.dealPrev8=null
+ if(fromPlay&&state==='play'){
+  const box=$('receipt87')
+  box.innerHTML=html;box.querySelector('button')?.remove()
+  box.hidden=false;clearTimeout(openDealDlg8.timer)
+  openDealDlg8.timer=setTimeout(()=>box.hidden=true,4600)
+  return
+ }
  dlg.className=cls
  dlg.innerHTML=html
  dlg.onclose=()=>{dlg.classList.remove('fallback8','shake8');if(v?.dealPrev8==='play'&&state==='deal'){state='play';v.dealPrev8=null}}
@@ -139,16 +144,29 @@ function showAssetDeal8(k,fromMap){
  openDealDlg8('<div class="dealBox8"><span class="dealStamp8">'+(k>=3&&k<=7?'全款提车':'尊贵业主')+'</span><div class="dealNpc8">★ FULL PAYMENT · '+estate6[k]+' ★</div><div class="dealQuote8">'+quote+'</div><div class="dealBill8">永久生效加成：<b>'+bonus6[k]+'</b><br>实付：'+yuan5(cost6[k])+'　·　剩余个人余额：<b>'+yuan5(balance6())+'</b><div class="dealProg8"><i style="width:100%"></i></div></div><button type="button" class="dealBtn8" onclick="closeDealDlg8()">'+(k>=3&&k<=7?'一脚地板油炸街 (Space)':'淡定收下房产证 (Space)')+'</button></div>','victory8',fromMap)
 }
 function openAssetStore8(o,title,ids,emptyMsg){
- let money=balance6(),avail=ids.filter(k=>!own6(k))
- if(!avail.length){remove4(o);return ticket6(title,emptyMsg,9)}
- let picks=avail.slice(0,3)
- modal4(title,'个人可用余额 <b>'+yuan5(money)+'</b> · 跨局永久保留（点击可买/看嘲讽）',picks.map(k=>{
-  let gap=cost6[k]-money,pct=clamp(Math.round(money/cost6[k]*100),0,100),can=gap<=0
-  let label='<span class="assetTag8">'+(can?'✓ 可全款入手':'🔒 还差 '+yuan5(gap))+'</span><b>'+estate6[k]+' · '+yuan5(cost6[k])+'</b><small style="color:#bfe3f2">'+bonus6[k]+'</small><span class="assetBar8"><i style="width:'+Math.max(4,pct)+'%"></i></span>'
-  return [label,()=>{
-   if(gap>0){showAssetRoast8(k,gap,money,true)}
-   else{if(buy6(k,true))remove4(o)}
-  },{cls:'assetOpt8 '+(can?'canBuy8':'cantBuy8'),html:true}]
+ const money=balance6(),picks=ids.filter(k=>!own6(k)).slice(0,3)
+ if(!picks.length)return modal4(title,emptyMsg,[])
+ const purchase=k=>{
+  if(own6(k))return notice('已持有该资产')
+  const gap=cost6[k]-balance6()
+  if(gap>0)return showAssetRoast8(k,gap,balance6(),true)
+  const ready=performance.now()+350
+  modal4('确认购买 · '+estate6[k],'个人余额 '+yuan5(balance6())+'　成交后 '+yuan5(balance6()-cost6[k]),[
+   ['返回报价',()=>{openAssetStore8(o,title,ids,emptyMsg);return false}],
+   ['确认全款 '+yuan5(cost6[k]),()=>{
+    if(performance.now()<ready)return false
+    if(buy6(k,true))remove4(o)
+    else notice('余额或资产已变更')
+   }]
+  ])
+  const pay=$('choice86').querySelector('[data-pick="1"]')
+  pay.disabled=true
+  setTimeout(()=>{if(pay.isConnected)pay.disabled=false},360)
+  return false
+ }
+ modal4(title,'个人余额 '+yuan5(money)+' · 跨局保留',picks.map(k=>{
+  const gap=cost6[k]-money
+  return ['<span><b>'+estate6[k]+'</b> '+yuan5(cost6[k])+'<small>'+bonus6[k]+'</small></span><strong>'+(gap>0?'差 '+yuan5(gap):'可购买 ›')+'</strong>',()=>purchase(k),{cls:'quote87 '+(gap>0?'poor87':'')}]
  }))
 }
 function prize6(n,msg){v.wealth+=n;career5.wealth+=n;milestone7(n);saveCareer5();ticket6(msg,'个人奖金 +'+yuan5(n),8);checkpoint5()}
@@ -219,7 +237,7 @@ function draw6(){
  else{ring(x,y,60+t*100,green,3);txt(['☕','盾','改','箱','令','货','聘','战','合同','客服','情报','成交','♛','仓','法','车','AI'][r.kind]||'◆',x,y-90-t*30,yellow,25)}
  c.restore()
  }
- if(v.gold>s.t){txt(v.goldTitle8||(own6(9)&&r?.title==='深圳湾一号'?'深圳湾一号业主':'ORDER CONFIRMED  ·  BSR #1'),p.x,p.y+154,yellow,24);for(let i=-9;i<=9;i++){let h=60+45*cos(i*8);rect(p.x+i*50,p.y+210-h,43,h,'#ffcd403b');txt('$',p.x+i*49,p.y+(s.t*200+i*720)%550-280,yellow,32)}}
+ if(v.gold>s.t){if($('receipt87').hidden&&$('radio85').hidden&&$('inbox86').hidden)txt(v.goldTitle8||(own6(9)&&r?.title==='深圳湾一号'?'深圳湾一号业主':'ORDER CONFIRMED  ·  BSR #1'),p.x,p.y+154,yellow,24);for(let i=-9;i<=9;i++){let h=60+45*cos(i*8);rect(p.x+i*50,p.y+210-h,43,h,'#ffcd403b');txt('$',p.x+i*49,p.y+(s.t*200+i*720)%550-280,yellow,32)}}
  let j=0;for(let k of career5.assets)if(career5.display[k]!==false&&k!==9){
  let a=j++*2.4+s.t*.36,x=p.x+cos(a)*138,y=p.y+sin(a)*116
  ring(x,y,16,yellow,2);txt(['▥','▣','◈','⚡','↯','◆','➤','✧','▤','','✈','▨','⌂','❖','★','♦','♛'][k]||'◆',x,y+6,yellow,17)

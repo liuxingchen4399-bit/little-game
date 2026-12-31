@@ -17,7 +17,7 @@ if(scripts.length!==17||scripts[14]!=='samples.js')throw Error('Check script ord
 let html=web.replace('<link rel="stylesheet" href="neon.css">',()=>'<style>'+read('neon.css')+'</style>')
  .replace(/<link rel="manifest"[^>]*>/,'')
  .replace(/<template id="modules86">[\s\S]*?boot86.online\(\)<\/script>/,()=>scripts.map(f=>'<script>'+(f==='samples.js'?sound:read(f))+'</script>').join('')+'<script>boot86.finish()</script>')
-const assets=['hangar','arena','units','bugs','faces','gear','heroes','boss','navigator85'].map(n=>n+'.webp').concat('icon-32.png','icon-192.png','apple-touch-icon.png')
+const assets=['hangar','arena','units','bugs','faces','gear','heroes','boss'].map(n=>n+'.webp').concat(Array.from({length:10},(_,i)=>'fleet87-'+i+'.webp'),'icon-32.png','icon-192.png','apple-touch-icon.png')
 for(const name of assets){
  if(html.split(name).length!==2)throw Error('Expected one asset reference: '+name)
  html=html.replace(name,()=> 'data:image/'+name.split('.')[1]+';base64,'+fs.readFileSync(name).toString('base64'))

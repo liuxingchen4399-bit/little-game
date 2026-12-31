@@ -10,7 +10,7 @@ const staffName7=a=>a.i?people7[a.i]:a.major!=null?special7[a.major]:a.route!=nu
 function setup7(){
  v.links7??=[];v.firms7??=[];v.rareAt7??=s.t+29
  v.team.forEach(a=>{a.grade??=0;a.mood??=75})
- let markets=v.points.filter(o=>!o.type&&o.n===6)
+ let markets=v.points.filter(o=>!o.type&&o.n===6).sort((a,b)=>Number(!!b.visit87)-Number(!!a.visit87))
  for(let o of markets.slice(2))remove4(o)
  if(!v.initial7){v.initial7=true;point4(0,-.58,390,pick3([17,18,19,20]))}
 }
@@ -27,7 +27,7 @@ function hire4(o){
   checkpoint5()
  }
  function sign(i,g){
-  if(!v.points.includes(o))return
+  if(!v.points.includes(o)||i&&v.staff.includes(i))return notice("候选人已签约")
   let hireCost=own6(15)?224:280
   if(s.money<hireCost)return notice('差 '+cash(hireCost-s.money)+' · 简历已保留')
   debit7(hireCost);remove4(o);v.nextHire7=s.t+28+rand(15);v.oldHire7={x:o.x,y:o.y}
@@ -143,14 +143,14 @@ function venue7(o){
  let menu=(msg,list)=>modal4(name4(o),msg,list)
  if(k===0){
   if(v.loan7)return notice('已有贷款 · 第 '+v.loan7.due+' 月偿还 '+cash(v.loan7.sum))
-  return menu('到账即用 · 逾期将遭遇追债人',[2000,10000,50000].map((n,i)=>['借 '+cash(n)+' · '+(i+1)+' 个发薪日后还 '+cash(n*1.1),()=>{s.money+=n;v.loan7={sum:Math.round(n*1.1),due:v.month+i};done('授信到账 '+cash(n))}]))
+  return menu('到账即用 · 逾期将遭遇追债人',[2000,10000,50000].map((n,i)=>['借 '+cash(n)+' · '+(i+1)+' 个发薪日后还 '+cash(n*1.1),()=>{if(v.loan7)return notice('已有贷款');s.money+=n;v.loan7={sum:Math.round(n*1.1),due:v.month+i};done('授信到账 '+cash(n))}]))
  }
  if(k===1)return menu('人走了，后台还挂着。',[['接手店铺 · 可能欠费',()=>{if(rand(1)<.33){fee(460);done('长期仓储费来了 · 最高 $460')}else{point4(5,0,130).grade=4;done('遗留传奇箱 · 向右领取')}}],['搬走显示器 · $120',()=>{s.money+=120;done('已挂闲鱼 +$120')}]])
  if(k===2)return menu('台下全是同行，台上全是服务商。',[['听课 · 刷新 +2',()=>{v.free+=2;done('听了两小时，终于等到资料包')}],['演讲 · 转化 +25%',()=>{v.rate+=.25;done('个人 IP 起飞 · 转化 +25%')}],['卖课 · $998，风险 +20',()=>{s.money+=998;v.risk+=20;done('已收学费 $998 · 风险 +20')}]])
  if(k===3)return menu('全自动运营，最后一步是优化运营本人。',[['全量上线 · 分身 +3，25% 几率降职',()=>{v.clones+=3;s.ai=true;let fired=rand(1)<.25&&!office.founder;if(fired)v.job=0;done(fired?'岗位被替代 · 从实习重新开始':'脚本接管 · 分身 +3')}],['仅在测试店部署 · 分身 +1',()=>{v.clones++;done('测试店先出单了 · 分身 +1')}]])
  if(!office.founder)return notice('仅老板可收购 · 离职单干可直接体验')
  if(v.firms7.length>=5)return notice('全行业都被你买下了')
- menu('每家 $1500 · 当前 '+cash(s.money),firms7.flatMap((n,i)=>v.firms7.includes(i)?[]:[[n,()=>{if(s.money<1500)return notice('余额不足');debit7(1500);v.firms7.push(i);[()=>v.ads*=.5,()=>v.buy*=.5,()=>v.ship*=.5,()=>v.rate+=.5,()=>v.clones+=3][i]();done('并购完成 · '+n)}]]))
+ menu('每家 $1500 · 当前 '+cash(s.money),firms7.flatMap((n,i)=>v.firms7.includes(i)?[]:[[n,()=>{if(!office.founder||v.firms7.includes(i))return notice('无法重复并购');if(s.money<1500)return notice('余额不足');debit7(1500);v.firms7.push(i);[()=>v.ads*=.5,()=>v.buy*=.5,()=>v.ship*=.5,()=>v.rate+=.5,()=>v.clones+=3][i]();done('并购完成 · '+n)}]]))
 }
 
 const formulas7=[

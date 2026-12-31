@@ -28,13 +28,13 @@ function select(i){
 }
 function home(){
  $('inbox86').hidden=$('draft85').hidden=$('radio85').hidden=true;
- state='home';stick=null;keys={};$('overlay').hidden=$('hud').hidden=true;$('boardBtn8').hidden=true;$('art').hidden=$('home').hidden=$('brand').hidden=false;$('help').textContent='操作指南　?';$('best').textContent='最高净利　'+cash(high);select(id);modeText()
+ $('receipt87').hidden=true;$('cut8').hidden=true;$('gossip8').hidden=$('tip85').hidden=true;state='home';stick=null;keys={};$('overlay').hidden=$('hud').hidden=true;$('boardBtn8').hidden=true;$('art').hidden=$('home').hidden=$('brand').hidden=false;$('help').textContent='操作指南　?';$('best').textContent='最高净利　'+cash(high);select(id);modeText()
 }
 function init(){if(!boot86.code)return;try{if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume().catch(()=>{});mix7()}catch{enabled=false}}
 function sound(){init();enabled=!enabled;mix7();if(!enabled)window.speechSynthesis?.cancel();$('audio').textContent='音效 '+(enabled?'ON':'OFF');beep(660)}
 function beep(f,d){uiSound7(f)}
 function show(mode,title,html,tag='BANTIAN　//　2077'){
- $('inbox86').hidden=$('draft85').hidden=$('radio85').hidden=true;$('overlay').classList.toggle('half86',['shipping','spot'].includes(mode));state=mode;keys={};stick=null;$('overlay').hidden=false;$('overlay').innerHTML='<section><small><em>'+tag+'</em></small><h2>'+title+'</h2>'+html+'</section>';$('overlay').scrollTop=0
+ $('inbox86').hidden=$('draft85').hidden=$('radio85').hidden=true;$('overlay').classList.toggle('half86',['shipping','spot'].includes(mode));$('receipt87').hidden=true;$('cut8').hidden=true;$('gossip8').hidden=true;state=mode;keys={};stick=null;$('overlay').hidden=false;$('overlay').innerHTML='<section><small><em>'+tag+'</em></small><h2>'+title+'</h2>'+html+'</section>';$('overlay').scrollTop=0
 }
 function resume(){document.activeElement?.blur();state='play';$('overlay').hidden=true;keys={};stick=null}
 function start(){if(!boot86.ok)return boot86.request()
@@ -90,7 +90,9 @@ function label(o,str,col){s.fx.push({x:o.x,y:o.y-14,vx:0,vy:-52,t:.72,str,col})}
 function beam(o,b,col,width){s.fx.push({x:o.x,y:o.y,bx:b.x,by:b.y,t:.16,col,width})}
 function hurt(n,source='同行攻击'){
  if(paying5()||s.inv>0||v.decoy>s.t||state!=='play')return;s.inv=mode5===2?1.0:duel5()?.78:.68;if(s.shield){s.shield--;if(has(76))s.shots=s.shots.filter(b=>!b.enemy||dist(p,b)>180);shieldSound7();return}
- v.cause=duel5()?(v.collect7?'坂田银行 · 追债人':guards[s.boss.side]):s.boss?bosses[s.stage]:"同行围攻";let hit=n*(1-.15*has(41)-.35*has(10));const before=Math.ceil(p.hp);p.hp-=hit;s.ui=0;v.lastHit85={before,source,hit:Math.round(hit),t:s.t};label(p,'−'+Math.round(hit)+' HP',red);if(p.hp<maxhp()*.15&&!v.alarm85){v.alarm85=true;tone7('sine',145,44,.55,.25,0,0,'alerts')}if(v.bounty8?.kind===3)v.bounty8.safeAt=s.t;if(has(76))s.shots=s.shots.filter(b=>!b.enemy||dist(p,b)>150);s.combo=0;s.shake=7;hurtSound7();burst(p,red);
+ v.cause=duel5()?(v.collect7?'坂田银行 · 追债人':guards[s.boss.side]):s.boss?bosses[s.stage]:"同行围攻";let hit=n*(1-.15*has(41)-.35*has(10));const before=Math.ceil(p.hp);p.hp-=hit;s.ui=0;v.lastHit85={before,source,hit:Math.round(hit),t:s.t};
+ const hits=v.hits87??=[];hits.push(v.lastHit85);if(hits.length>4)hits.shift()
+ label(p,'−'+Math.round(hit)+' HP',red);if(p.hp<maxhp()*.15&&!v.alarm85){v.alarm85=true;tone7('sine',145,44,.55,.25,0,0,'alerts')}if(v.bounty8?.kind===3)v.bounty8.safeAt=s.t;if(has(76))s.shots=s.shots.filter(b=>!b.enemy||dist(p,b)>150);s.combo=0;s.shake=7;hurtSound7();burst(p,red);
  if(p.hp<maxhp()*.22&&v.staff.includes(2)&&s.t>=(v.undo7||0)){v.undo7=s.t+60;p.hp=Math.min(maxhp(),p.hp+65);s.shots=s.shots.filter(b=>!b.enemy);notice("Ctrl+Z · 撤回伤害 +65")}revive4();if(p.hp<=0){if(tool(4)&&s.save<=0){Object.assign(p,s.history[0]||{hp:50});s.save=75-tool(4)*14;p.hp=Math.max(p.hp,30);notice('Keepa // 回溯成功');s.inv=2}else if(s.revive){s.revive--;if(has(37)){s.course=true;notice("不卖货了，改卖课！")}p.hp=has(70)?80:50;notice('前运营已背锅')}else finish(false)}
 }
 function damage(e,n,col,chainDepth=0,stored=false){
@@ -101,7 +103,7 @@ function damage(e,n,col,chainDepth=0,stored=false){
  if(crit&&n>40&&(!v.heavy8||s.t-v.heavy8.t>.22)){v.heavy8={x:e.x,y:e.y,t:s.t,a:angle(p,e)};if((e.boss||e.mods7)&&!v.low)v.freeze5=Math.max(v.freeze5||0,wall+.025)}
  if(crit&&(n>160||s.fx.length<28&&Math.random()<.22)){s.fx.push({x:e.x+(rand(16)-8),y:e.y-16,vx:0,vy:-62,t:.62,maxT:.62,str:Math.round(n)+(n>180?'★':'!'),col:n>180?'#ffae38':yellow,big:n>180?24:19})}
  if(e.hp>0)return;
- if(revive7(e))return;if(e.turret85){s.shield++;label(e,'炮台击破 · 护盾 +1',green)}break7(e);burst(e,col,e.boss?48:e.pirate8?24:lite?2:4);s.kills++;kill(e,crit);after4(e);drop6(e);rewardXP8(e);autoBlast8();
+ if(revive7(e))return;if(e.sos87)rescueKill87(e);if(e.turret85){s.shield++;label(e,'炮台击破 · 护盾 +1',green)}break7(e);burst(e,col,e.boss?48:e.pirate8?24:lite?2:4);s.kills++;kill(e,crit);after4(e);drop6(e);rewardXP8(e);autoBlast8();
  if(s.dash>0){let reduction=Math.min(.6-(s.refund85||0),e.pirate8||e.mods7?.35:.025);s.refund85=(s.refund85||0)+reduction;s.dash-=reduction}
  if(e.pirate8&&typeof onPirateKill8==='function')onPirateKill8(e);
  if(!e.boss&&chainDepth<1&&(crit||s.surge>0)&&Math.random()<.24&&(v.popFrame8!==s.t?(v.popFrame8=s.t,v.popCnt8=0,true):++v.popCnt8<=2)){
@@ -111,7 +113,7 @@ function damage(e,n,col,chainDepth=0,stored=false){
  s.money+=(active("导师")?.535:.035)*(v.zone===5?2:1)+(e.vuln8>s.t?4:0);
  if(!duel5()&&s.stock>0&&(s.t-s.income>(s.surge>0?.22:.52)||e.boss)&&(Math.random()<.048*conversion6()*v.rate*(1+.3*tool(17))*(v.zone===4?1.35:1)*stage1Rate8()*(active("转化")?2:active("抢单")?.5:1)*(active("乐捐转化")?.85:1)*(active("误抓转化")?1.1:1)+(e.k===5?.12:0)||s.surge>0||e.boss)){
  if(active("附费"))fee(2);if(s.money<1)badge(2);let sale=20*(v.cycle>=3?1.2:1)*(v.rank<=5000?1.1:1)*(v.laHot8>s.t?1.25:1)*(active("降价")?.7:1)*(active("高手收益")?1.2:1)*(1+.25*has(2)+.2*has(22)-.4*has(19))*(s.boost>0||s.zone&&dist(p,s.zone)<118?2:1);
- sales8(e,sale)
+ sales8(e,sale*(v.king87>s.t?1.3:1))
  }
  if(!e.boss&&e.k===5&&link(1))for(let j=0;j<16;j++)shot(e,j*tau/16,20,purple);
  if(e.side!=null){win4(e);return}if(e.boss){defeat5();s.warning=null;s.boss=null;s.shots=[];s.shake=14;if(s.stage<3)p.hp=Math.min(maxhp(),p.hp+45);s.money+=250;notice('首领击破　//　健康恢复 +45');beep(88,.7,'triangle',.18,720);}
@@ -156,8 +158,8 @@ function tick(dt){
  let x=+!!(keys.KeyD||keys.ArrowRight)-!!(keys.KeyA||keys.ArrowLeft)+(stick?.dx||0),y=+!!(keys.KeyS||keys.ArrowDown)-!!(keys.KeyW||keys.ArrowUp)+(stick?.dy||0),len=Math.hypot(x,y);
  if(active("反向")){x=-x;y=-y}if(len){p.dx=x/len;p.dy=y/len}if(len||s.rush>0){let spd=dt*(s.rush>0?1100:214*(1+(own6(5)?.08:own6(3)?.05:0)+(own6(13)?.06:0)+.12*has(54)+.18*has(0)+.2*has(8)+.1*has(74)+(v.ragePoor8>s.t?.12:0)+(s.chain>=30?.08:0))*(active("乐捐移速")?.88:1));p.x+=spd*p.dx;p.y+=spd*p.dy;if(s.rush>0){burst(p,cyan,3);s.after.push({x:p.x,y:p.y,t:s.t})}}
  if(!duel5()&&s.rush<=0){p.x+=(v.beltVx8||0)*dt;p.y+=(v.beltVy8||0)*dt}
- dashTick8(dt);biomeTick8(dt);hotspotTick8(dt);
- let enter85=v.month===1?120:v.month===2?112:105;
+ dashTick8(dt);biomeTick8(dt);chainRoute87(dt);hotspotTick8(dt);
+ let enter85=entry87();
  if(s.progress>=enter85-5&&!s.boss&&!v.beaten&&v.warnMonth85!==v.month){v.warnMonth85=v.month;tip85('⚠ '+bosses[s.stage]+' 即将登场')}
  if(s.progress>=enter85&&!s.boss&&!v.beaten){v.near=null;s.boss=spawn(-1.57,Math.min(245,H*.28),s.stage,true);s.boss.month=v.month;boss5();bossSound7(s.stage);speak(quotes[s.stage]);notice(bosses[s.stage]+' // '+quotes[s.stage],3);beep(99,1,'sawtooth',.09,45)}
 
@@ -240,7 +242,7 @@ function draw(){
  paintCombat85();if(s.boss){let o=s.boss;rect(o.x-60,o.y-108,120,6,'#001');rect(o.x-60,o.y-108,120*o.hp/o.max,6,red);for(let f of (o.cpc85?[.42,.60,.80]:o.side===5?[.25,.5,.75]:[.35,.7]))rect(o.x-60+120*f,o.y-110,2,10,yellow)}if(s.shield)ring(p.x,p.y,43,cyan,2);
  for(let b of s.shots){if(!b.enemy&&Math.abs(b.x-p.x)<W/2+45&&Math.abs(b.y-p.y)<H/2+45){line(b.x,b.y,b.x-b.vx*.03,b.y-b.vy*.03,b.col,b.target?7:3);rect(b.x-2,b.y-2,4,4,'white')}}
  for(let f of s.fx){if(f.bx==null&&(Math.abs(f.x-p.x)>W/2+110||Math.abs(f.y-p.y)>H/2+50))continue;c.globalAlpha=Math.min(1,f.t*6);if(f.str){let sz=f.big||17;if(f.maxT&&f.t>f.maxT-.12)sz=Math.round(sz*1.32);txt(f.str,f.x,f.y,f.col,sz)}else if(f.bx!=null){if(!lite&&s.fx.length<42)glow(f.col);line(f.x,f.y,f.bx,f.by,f.col,f.width);line(f.x,f.y,f.bx,f.by,'#fff',1.5);glow('',0)}else line(f.x,f.y,f.x+f.vx*.047,f.y+f.vy*.047,f.col,2)}
- front8();c.restore();atmosphere8();waypoints8();rain();score();rain5();
+ front8();playerBar87();c.restore();atmosphere8();waypoints8();rain();score();rain5();
  if(stick){ring(stick.x,stick.y,55,'#66ffffaa',3);ring(stick.x+stick.dx*38,stick.y+stick.dy*38,15,cyan,6)}
  if(p.hp<maxhp()*.3){c.globalAlpha=.45+.25*sin(wall*5);c.strokeStyle=red;c.lineWidth=18;c.strokeRect(0,0,W,H);c.globalAlpha=1}
  if(p.hp<maxhp()*.16){c.strokeStyle=red;c.lineWidth=9;c.strokeRect(0,0,W,H)}
@@ -251,9 +253,11 @@ function health86(){
 function hud(){
  health86()
  $('clock').innerHTML=time(s.t)+'<br><small>'+(s.boss?bosses[s.stage]+' '+Math.ceil(s.boss.hp/s.boss.max*100)+'%':['新品推广','同行入场','黑五大促'][s.stage]+'　'+time(s.period-s.progress))+'</small>';
+ const secs=entry87()-s.progress
+ if(!s.boss&&!v.beaten&&secs>0&&secs<=5)$('clock').innerHTML='⚠ 首领登场 '+Math.ceil(secs)+'s'
  $('xp').style.width=Math.min(100,s.xp/s.need*100)+'%';
  $('gear').innerHTML='<em>LV.'+s.lv+'　击破 '+s.kills+'　订单 '+s.orders+'　净利 '+cash(profit())+'</em><br>'+guns.map((g,i)=>s.gun[i]?evolved(i)?evo[i]:g+s.gun[i]:'').filter(Boolean).join(' / ')+'<br>'+tools.map((t,i)=>s.tool[i]?t+' '+s.tool[i]:'').filter(Boolean).join(' · ');
- dashButton85();
+ warning87();dashButton85();
  $('ult').textContent=s.ult>0?'E '+Math.ceil(s.ult)+'s':'E '+pilots[id][5];
  $('ult').classList.toggle('readyBtn8',s.ult<=0);dashboard3();hud4();hud5();hud6()
 }
@@ -268,6 +272,10 @@ function finish(win){
   health86()
   const h=v.lastHit85
   fatal='<div class="fatal86"><b>账号健康归零 · '+h.before+' → 0 HP</b><br>'+String(h.source).replace(/[<>&]/g,'')+' −'+h.hit+' HP　护盾 '+s.shield+'　冲刺 '+Math.max(0,s.dash).toFixed(1)+'s<br>公司余额 '+cash(s.money)+' · 资金耗尽不会直接战败</div>'
+ }
+ if(fatal){
+  const rows=v.hits87.slice(0,-1).map(h=>'<span>'+Math.max(0,s.t-h.t).toFixed(1)+' 秒前　'+String(h.source).replace(/[<>&]/g,'')+'　−'+h.hit+' HP</span>')
+  if(rows.length)fatal+='<div class="history87">受击记录 · 致命一击前'+rows.join('')+'</div>'
  }
  show('end',title,fatal+'<p>'+s.report.join('<br>')+'</p><button class="primary" onclick="start()">再战一局</button> <button class="shareAct8" onclick="openShare8(\'end\')">分享战绩</button> <button onclick="saveReport()">战报 PNG</button> <button onclick="home()">机库</button> <button onclick="archive3()">档案</button>',win?'通关　//　老板已下线':'账号停用　//　运营结束')
 }
